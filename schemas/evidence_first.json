@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "evidence": { "type": "string" },
+    "answer": { "type": "string" }
+  },
+  "required": ["evidence", "answer"],
+  "additionalProperties": false
+}

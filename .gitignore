@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Large or generated files
+outputs/
+hf_cache/
+data/raw/
+*.log
+
+# Papers (download them; do not commit PDFs)
+papers/*.pdf

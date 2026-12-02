@@ -1,0 +1,11 @@
+# Starting point only. Pin exact versions after the first working install (see HANDOFF.md, step 0).
+vllm
+transformers
+datasets
+pandas
+numpy
+scipy
+statsmodels
+pyarrow
+tqdm
+pytest
