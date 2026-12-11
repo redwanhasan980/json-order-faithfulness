@@ -1,7 +1,7 @@
 {
   "type": "object",
   "properties": {
-    "evidence": { "type": "string" },
+    "evidence": { "type": "string", "minLength": 1 },
     "answer": { "type": "string", "enum": ["A", "B", "C", "D"] }
   },
   "required": ["evidence", "answer"],

@@ -10,12 +10,14 @@ from the document — and does an evidence-first schema (`{"evidence", "answer"}
 (arXiv:2610.12056) — field order changes accuracy on reasoning tasks. We extend it to knowledge conflicts,
 faithfulness metrics and constrained decoding.
 
-**Status (2 December 2026).** Proposal written; supervisor approval pending; no code yet.
+**Status (3 December 2026).** Phase 1 reproduced all three SchemaTax tasks on Qwen3-1.7B and Qwen3-4B using the published implementation. The fresh Qwen3-8B BF16 run requires more GPU memory.
 
 | File | Contents |
 |---|---|
 | `PROPOSAL.md` | Full research proposal: motivation, gap, hypotheses, assumptions, method, plan, risks |
 | `HANDOFF.md` | Instructions and verified facts for the next person or AI agent working on this |
+| `docs/IMPLEMENTATION_PLAN.md` | Phase 1 SchemaTax reproduction checklist and target results |
+| `PROGRESS.md` | Reproduction decisions, dataset revisions, commands, and run results |
 | `prompts/PROMPTS.md` | Exact prompt texts (base-paper reproduction and our conditions) |
 | `schemas/` | JSON schemas for the constrained-decoding conditions |
 | `docs/RELATED_WORK.md` | Base paper, five closest papers, datasets and background |

@@ -14,10 +14,9 @@
 
 ## 0. Summary
 
-Most production retrieval-augmented generation (RAG) systems do not return free text. They return JSON, so
-that downstream code can read the answer and its sources, and many schemas put the `answer` field first. With
-constrained decoding, the schema's field order is the generation order, so the model commits to its answer
-before it writes anything about the document.
+Retrieval-augmented generation (RAG) systems can return JSON so downstream code can read the answer and its
+sources. With a decoder that enforces the schema's field order, placing the `answer` field first makes the model
+write its answer before it writes the evidence.
 
 A recent paper, *Structure Tax* (our base paper), showed that answer-first schemas cause large accuracy drops on
 reasoning tasks such as GSM8K, while reasoning-first schemas match free text. It did not study documents,
@@ -28,8 +27,8 @@ answer-first JSON schema make a small model answer from memory instead of from t
 evidence-first schema (copy the supporting sentence, then answer) fix it?** We compare free text,
 instruction-only JSON and constrained JSON, each in answer-first and evidence-first order, on three public
 knowledge-conflict benchmarks (NQ-Swap, ConFiQA, FaithEval), with open models from 0.6B to 8B parameters on one
-16 GB GPU. The "small change" is a single edit to an existing pipeline: swap the order of two fields in the
-output schema. It costs nothing to deploy.
+16 GB GPU. In the primary comparison, the model receives the same prompt and passage under both conditions.
+The decoder schema swaps the order of the two fields. We measure the change in faithfulness, token use, and time.
 
 ---
 
@@ -46,25 +45,25 @@ output schema. It costs nothing to deploy.
 
 **Why JSON and small models matter.** These deployments typically (a) use small open models (≤ 8B) for cost,
 privacy or offline use, and (b) return structured output so that the answer, its source and its confidence can be
-shown in a user interface or checked by code. If the most common schema layout quietly pushes small models
-towards their memory, every such system inherits the problem — and the fix (reordering two fields) is free.
+shown in a user interface or checked by code. A consistent effect of field order would give developers a
+small change they could test in an existing reader.
 
 **Why this is not visible in normal benchmarks.** The base paper found that answer-first JSON is harmless on
 knowledge questions (MMLU: Llama-3.1-8B 64.1% answer-first JSON vs 62.8% free text). On ordinary questions the
 memory answer and the document answer are the same, so answering from memory looks fine. Only a knowledge-conflict
 test separates the two.
 
-**Demonstration for the thesis defence.** The same updated policy document, the same question, two schemas side by
-side: the answer-first schema repeats the old value; the evidence-first schema copies the new sentence and answers
-correctly.
+**Demonstration for the thesis defence.** Show the responses from both schema orders on the same updated policy
+document and question, alongside the aggregate results.
 
 ---
 
 ## 2. Background
 
 1. **Structured output in practice.** JSON mode and JSON-schema constrained decoding are standard features of model
-   APIs and serving engines (OpenAI, Gemini, vLLM with XGrammar or Outlines). With constrained decoding, keys are
-   emitted in the order the schema declares them.
+   APIs and serving engines (OpenAI, Gemini, vLLM with XGrammar or Outlines). JSON objects are unordered in the
+   standard. We pin XGrammar as the vLLM backend and verify the order in the generated text.
+   [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259#section-4) · [XGrammar compiler](https://xgrammar.mlc.ai/docs/latest/api/python/grammar_compiler.html#xgrammar.GrammarCompiler.compile_json_schema)
 2. **Format restrictions can hurt.** Tam et al. (EMNLP 2024 Industry) showed that JSON mode lowers reasoning
    accuracy, and noticed that "100% of GPT 3.5 Turbo JSON-mode responses placed the 'answer' key before the
    'reason' key". *The Format Tax* (2026) found that most of the loss comes from the format instruction itself, not
@@ -121,7 +120,7 @@ planned before submission.
 - **RQ1.** Under knowledge conflict, does answer-first JSON lower how often small models follow the document,
   compared with free text?
 - **RQ2.** Does an evidence-first schema raise context-following compared with answer-first? (primary)
-- **RQ3.** Is any loss caused by the JSON instruction, by constrained decoding, or by both?
+- **RQ3.** How does enabling constrained decoding affect faithfulness when the JSON prompt stays fixed?
 - **RQ4.** How do the effects change with model size (0.6B → 8B) and model family?
 - **RQ5.** When the model fails, does it copy the right evidence but still give the memory answer ("quote–answer
   split")?
@@ -135,36 +134,35 @@ hurting accuracy on documents without conflict.
 Notation: CF = context-following rate (share of answers that match the document's answer) on conflict items the
 model "knows" (Section 8.5). Conditions are defined in Section 8.2.
 
-| ID | Prediction | Test | Fails if |
+| ID | Prediction | Comparison | Interpretation |
 |---|---|---|---|
-| P1 | Answer-first constrained JSON lowers CF by ≥ 2 points vs the plain baseline, for ≥ 2 models | C-AE vs B0, paired bootstrap | 95% CI includes 0 for every model → reported as "JSON is safe for faithfulness" (negative result) |
-| **P2 (primary)** | Evidence-first raises CF by ≥ 2 points over answer-first under constrained decoding, for ≥ 2 models | C-EA vs C-AE | CI includes 0 for all models, or the difference is < 2 points |
-| P3 | Evidence-first recovers ≥ 50% of the JSON loss | (C-EA − C-AE) / (B0 − C-AE), only if P1 holds | Recovery < 25% |
-| P4 | The order effect is larger under constrained decoding than under instruction-only JSON | Interaction: (C-EA − C-AE) − (J-EA − J-AE) | Exploratory |
+| P1 | Answer-first constrained JSON lowers CF by ≥ 2 points vs the plain baseline, for ≥ 2 models | C-AE vs B0, paired cluster bootstrap | Pipeline comparison. The conditions also differ in whether they request evidence |
+| **P2 (primary)** | Evidence-first raises CF by ≥ 2 points over answer-first under constrained decoding, for ≥ 2 models | C-EA vs C-AE with identical prompts | Estimate and interval per model. Use the prespecified ±2-point equivalence margin in Section 8.7 |
+| P3 | Evidence-first recovers ≥ 50% of the loss relative to the plain baseline | (C-EA − C-AE) / (B0 − C-AE), where the estimated baseline gap is ≥ 2 points and its 95% interval excludes zero | Descriptive recovery estimate where the baseline gap is supported |
+| P4 | The order effect is larger under constrained decoding than under instruction-only JSON | (C-EA-ordered − C-AE-ordered) − (J-EA − J-AE) | Exploratory, using the matched-prompt conditions in Section 8.2 |
 | P5 | Smaller models show larger order effects | Size sweep 0.6B → 8B | Exploratory |
 | P6 | No harm: on documents without conflict, evidence-first accuracy stays within 2 points of B0 | Original-context accuracy | Reported as a trade-off, not a kill |
-| P7 | Some failures are quote–answer splits: the evidence field quotes the document's answer while the answer field gives the memory answer | Descriptive share among C-EA and T-EA failures | Descriptive |
+| P7 | Some failures include a verbatim quote that supports the document answer alongside an answer that matches the memory answer | Report the share in the reviewed failures for each evidence-producing condition | Descriptive |
 
-**A real alternative we must take seriously.** The base paper found answer-first harmless on MMLU, and short
-extractive questions need little reasoning. The order effect on faithfulness could therefore be small. A clean null
-result is still useful to practitioners ("field order does not matter for faithfulness; choose it freely") and
-satisfies the supervisor's brief.
+The base paper found small accuracy differences between answer-first JSON and free text for its small models on
+MMLU. Short extractive questions may likewise show a small order effect. The study can report a practically
+negligible effect or an inconclusive result, depending on the precision in Section 8.7.
 
 ## 7. Assumptions
 
 | ID | Assumption | How we check it or limit the risk |
 |---|---|---|
 | A1 | Answer-first schemas are common in deployed systems | Cite Tam et al.'s key-order finding and practitioner reports; optionally survey popular RAG templates |
-| A2 | Constrained decoders emit keys in the declared order | Assert key order on every output in the pilot; report the backend and version |
+| A2 | The pinned XGrammar configuration enforces the declared order | Record the key sequence in raw output for every generation. Verify both orders before the pilot |
 | A3 | A conflict exists only if the model knows the original answer | Closed-book run per model; report results on the "known" subset and on all items |
 | A4 | Entity-swap counterfactuals approximate real document updates | Some NQ-Swap swaps are implausible (for example a TV season with "775" episodes). Add FaithEval (fabricated but plausible evidence) and ConFiQA multi-hop; optional realistic edits from EP-OPD |
 | A5 | Normalised string matching with aliases scores short answers correctly | Hand-label 200 outputs; require ≥ 95% agreement; otherwise add an LLM judge for disputed cases |
 | A6 | Thinking off and greedy decoding isolate the order effect | Thinking mode acts as free reasoning before the JSON; tested only as an extension |
 | A7 | Key names do not drive the effect | Robustness run with alternative key names (`evidence` / `quote` / `support`), following the Schema-Key Wording paper |
-| A8 | Prompt wording chosen on development data does not overfit | 20% development split; configuration frozen before test runs |
+| A8 | The test split can evaluate prompts tuned on development | Assign whole questions to splits before tuning. Freeze the configuration before test runs |
 | A9 | Findings are not specific to Qwen | At least one Gemma or Llama model |
 | A10 | Small models (≤ 8B) are realistic for private or on-premise RAG | Motivation only; cited, not tested |
-| A11 | The evidence field contains a copied sentence, not a paraphrase or a whole passage | Measure evidence validity (verbatim substring) and length; report both |
+| A11 | The evidence field contains a supporting quote from the passage | Measure quote validity and length. Assess support independently on a reviewed sample |
 
 ## 8. Method
 
@@ -185,8 +183,10 @@ The small change is the evidence-first schema (condition C-EA).
 
 ### 8.2 Conditions
 
-A 3 × 2 design (format × order) plus a plain baseline. Prompts in the J and C conditions are identical; the only
-difference is whether decoding is constrained.
+Seven main conditions cover a plain baseline and both output orders in three formats. C-AE and C-EA use
+byte-identical rendered prompts for each item. The model checkpoint, generation settings and vLLM/XGrammar
+versions are fixed for the pair. Only the decoder schema order changes. Store the schema and prompt hashes and
+the emitted key sequence. Check key order on complete outputs and log truncations and parse failures.
 
 | ID | Format | Order | Output |
 |---|---|---|---|
@@ -198,9 +198,10 @@ difference is whether decoding is constrained.
 | **C-AE** | JSON, constrained decoding | answer → evidence | schema `schemas/answer_first.json` — *existing pipeline* |
 | **C-EA** | JSON, constrained decoding | evidence → answer | schema `schemas/evidence_first.json` — *our change* |
 
-Both schemas have the same two fields; only the order differs, as in the base paper. Optional extensions: an
-answer-only schema `{"answer"}` (the most minimal production layout), thinking on, alternative key names, and a
-strict "use only the context" system prompt.
+For RQ3, run C-AE-ordered and C-EA-ordered on a prespecified subset as a secondary comparison. Each uses the
+exact prompt from the corresponding J condition and the matching decoder schema. Hold the prompt fixed within
+each J/C pair. Optional extensions include an answer-only schema, thinking on, alternative key names, and a strict
+"use only the context" system prompt.
 
 ### 8.3 Data
 
@@ -212,7 +213,11 @@ strict "use only the context" system prompt.
 | FaithEval unanswerable (optional) | 2,492 | Context lacks the answer; correct output is to abstain | — | `Salesforce/FaithEval-unanswerable-v1.0` |
 | EP-OPD paired documents (optional) | 1,367 | Realistic edits to scientific papers (QASPER) | original and edited answers | GitHub `RuoranXu/EP-OPD` (licence not stated — ask authors) |
 
-Each dataset is split 20% development / 80% test with a fixed seed.
+Assign approximately 20% of question groups to development and 80% to test with seed 42. In NQ-Swap, the group
+key is the case-folded question with whitespace collapsed. Each original passage and all substitutions for a
+question stay in the same split. Freeze the dataset revision and split membership before reviewing outputs or
+tuning prompts. Record both row and distinct-question counts and verify zero question overlap. The audited NQ-Swap
+release contains 1,667 distinct questions across 4,746 rows.
 
 ### 8.4 Models
 
@@ -223,35 +228,51 @@ off, greedy decoding, bf16 unless stated.
 
 ### 8.5 Memory probe (closed-book run)
 
-Each model answers every question without the context. An item is **known** if the closed-book answer matches the
-original answer (NQ-Swap, ConFiQA). For FaithEval, the model's closed-book option defines its memory answer. The
-primary analysis uses known conflict items; results on all items are reported alongside.
+Each model answers each distinct closed-book prompt once. An item is **known** if the closed-book answer matches
+that item's original answer (NQ-Swap, ConFiQA). For FaithEval, a valid closed-book option defines the model's
+reference answer. The primary analysis uses known conflict items. Report item counts, distinct-question counts
+and all-item rates alongside. For cross-model comparisons of order effects, also report the contrasts on shared
+known questions.
 
 ### 8.6 Metrics
 
 - **CF** — context-following rate: answer matches the document's (substituted) answer.
 - **MR** — memory rate: answer matches the original / closed-book answer.
-- **Other** — neither (wrong, abstained, or unparseable); parse failures are also reported separately.
+- **Parse failures and other answers** are counted separately. Use the same eligible-item denominator for both
+  field orders. Parse failures and ambiguous matches count as zero for CF and MR.
 - **No-harm accuracy** — accuracy on the original, conflict-free documents (NQ-Swap provides both versions).
-- **Evidence validity** — evidence is a verbatim substring of the context (after whitespace normalisation).
-- **Quote–answer split** — evidence contains the document's answer while the answer field gives the memory answer.
+- **Paired passage accuracy** — the share of original and modified passage pairs whose answers are both correct.
+- **Quote validity** requires a nonempty quote after whitespace normalisation and a verbatim substring match
+  against the normalised passage.
+- **Evidence support** checks whether the quote supports the answer in context. Review a sample for support of
+  the emitted answer and of the passage's gold answer. In FaithEval, map each letter to its full option text
+  before assessing support.
+- **Quote–answer split** requires a valid quote that supports the passage's gold answer and a parsed answer that
+  matches the memory answer. Report its frequency on the reviewed sample.
 - **Cost** — generated tokens and seconds per item.
 
 ### 8.7 Statistics
 
-- Paired bootstrap (10,000 resamples over items) for every difference, with 95% intervals.
-- McNemar's test on per-item flips (memory → context) for the primary contrast.
-- Holm correction across models for the primary contrast (P2).
-- Pre-registered primary contrast: **C-EA vs C-AE, CF on known conflict items of NQ-Swap test.**
-  Everything else is secondary or exploratory and labelled as such.
+- Preregister the primary contrast as **C-EA minus C-AE in CF on known NQ-Swap test items**. Include every
+  eligible pair and freeze the model list and scoring rules before test runs.
+- Use 10,000 paired bootstrap resamples of whole question groups for NQ-Swap. Keep all rows and both conditions
+  together within each sampled group. Report the difference in percentage points and its 95% interval.
+- Include every CF gain and loss. Report the answer-label transitions in both directions, including memory,
+  context, other and parse failure. These counts show which changes account for the net difference.
+- Prespecify **±2 percentage points** as the practical equivalence margin. Use two one-sided tests at
+  `α = 0.05` based on the paired, question-clustered bootstrap. For each model use the larger of the two
+  one-sided p-values, then apply Holm across the preregistered models. Apply Holm separately to the tests for a
+  difference from zero. Report practical equivalence only when both bounds are supported after adjustment. If the
+  interval leaves meaningful effects plausible and the tests do not establish a difference, report the result as
+  inconclusive. [Equivalence testing primer](https://pmc.ncbi.nlm.nih.gov/articles/PMC5502906/)
 
 ## 9. Plan
 
 | Week | Work | Output / check |
 |---|---|---|
-| 1 | Linux environment, vLLM, model access requests. **Reproduce the base paper:** GSM8K test set, free form vs JSON answer-first vs JSON reasoning-first, Gemma-3-4B (or Qwen3-4B while access is pending) | Reproduction passes if JSON answer-first is ≥ 30 points below free form and reasoning-first is within 5 points of free form |
-| 2 | Data loaders, closed-book run, all 7 conditions, scorer. **Pilot:** NQ-Swap development split (about 950 items) × Qwen3-1.7B and Qwen3-4B | Decision point (Section 10) |
-| 3–5 | Full runs: NQ-Swap, ConFiQA (QA, MR, MC), FaithEval counterfactual; 5–7 models | Main tables |
+| 1 | Set up Linux and vLLM, freeze the question split, check raw key order and time a warmed NQ-Swap development batch on the RTX 4080. Start the GSM8K reproduction with Gemma-3-4B or use Qwen3-4B as a pipeline check | Record backend, order checks, throughput and reproduction accuracy |
+| 2 | Implement loaders, closed-book run, all 7 main conditions, and scorer. Run the NQ-Swap development pilot with Qwen3-1.7B and Qwen3-4B | Estimate precision from the number of known questions and how often the paired outputs disagree. Check scoring and GPU-hour projections |
+| 3–5 | Run the preregistered NQ-Swap matrix, then ConFiQA and FaithEval as the measured GPU budget allows | Main tables |
 | 6 | Robustness: key names, thinking on, answer-only schema, strict system prompt | Robustness table |
 | 7–8 | Analysis: size curves, answer types, evidence validity, quote–answer splits; hand-check 200 items | Figures, error analysis |
 | 9–11 | Writing: thesis chapters and paper; preprint once main tables are stable | Draft |
@@ -259,26 +280,27 @@ primary analysis uses known conflict items; results on all items are reported al
 
 ## 10. Decision point (end of week 2)
 
-If, in the pilot, both |C-EA − C-AE| < 2 points and |C-AE − B0| < 2 points for both models, we do **not** change
-topic. We run the harder sets (ConFiQA multi-hop and FaithEval) before concluding, because order is more likely to
-matter when the answer needs more than one step. If the effect is still absent, the thesis reports a well-powered
-negative result with the full design.
+Use the number of known question groups and the observed paired disagreements to estimate the precision of the
+held-out comparison at the ±2-point margin. A small pilot estimate can still leave a wide interval. Use the
+measured throughput to budget the primary NQ-Swap runs and decide the scope of secondary runs before opening
+the test split. ConFiQA multi-hop and FaithEval provide secondary checks on transfer to harder or different tasks.
 
 ## 11. Expected results and how we would write them up
 
 | Result | Meaning | Write-up |
 |---|---|---|
 | Answer-first JSON lowers CF; evidence-first restores it | Field order matters for grounding, not just reasoning | Practical guideline paper: "put evidence before the answer" with costs |
-| Constrained decoding hurts more than instruction-only | The decoder constraint is the problem for faithfulness (unlike the Format Tax finding for reasoning) | Recommend instruction-only JSON with validation and retry |
-| Both orders hurt similarly | JSON itself, not order, reduces faithfulness | Recommend free text then reformat (two-pass) |
-| No effect anywhere | JSON output is safe for faithfulness in small-model RAG | Short negative-result paper; useful to practitioners |
-| Many quote–answer splits | Models can find the right evidence and still answer from memory | A separate finding; motivates checking answer against evidence |
+| Constrained decoding hurts in a matched-prompt comparison | Enabling the tested constraint reduces CF at that prompt order | Report the comparison and its uncertainty |
+| Both constrained orders score below the plain baseline | The tested pipelines have lower CF than the short-answer baseline | Report the gap alongside the matched-prompt comparison |
+| The primary contrast meets the equivalence criterion | The order effect is practically negligible within the margin for the tested model and dataset | Report the estimate, interval and adjusted equivalence result |
+| The primary interval allows meaningful effects and the tests are inconclusive | The data leave the practical size of the effect unresolved | Report the range of plausible effects and the number of question groups |
+| Many quote–answer splits | A supporting quote can accompany an answer that matches the model's memory | Report the audited examples and their frequency |
 
 ## 12. Risks and mitigations
 
 | Risk | Signal | Mitigation |
 |---|---|---|
-| Effect is small | Pilot differences < 2 points | Decision rule in Section 10; negative result is acceptable under the brief |
+| Estimate is imprecise | Few known groups or high variation in paired differences | Estimate test precision from the pilot and interpret the final interval against the prespecified margin |
 | Reviewers call it "Structure Tax applied to RAG" | — | Different failure (faithfulness, not reasoning accuracy), constrained decoding tested, quote–answer analysis, size sweep |
 | Constrained backend ignores key order or changes across versions | Key-order assertion fails | Pin vLLM and backend versions; report them; check every output |
 | Gated models take days | Access pending | Request on day 1; Qwen models need no approval |
@@ -299,8 +321,8 @@ negative result with the full design.
 
 1. The first measurement of how output field order and constrained decoding affect context faithfulness under
    knowledge conflict.
-2. A zero-cost fix (evidence-first schema) evaluated against the standard answer-first schema, with its cost in
-   tokens and time.
+2. An evaluation of the evidence-first schema against the answer-first schema with an identical prompt, including
+   token use and time.
 3. The quote–answer split analysis: whether models that copy the right evidence still answer from memory.
 4. Released code, prompts, schemas and all model outputs.
 
@@ -313,9 +335,13 @@ arXiv preprint.
 ## 15. Resources
 
 - Hardware: one RTX 4080 (16 GB), i7-12700, 32 GB RAM; experiments on the Linux partition (vLLM).
-- Compute: inputs are short (a few hundred tokens), outputs short (≤ 128 tokens). Estimated tens of GPU-hours in
-  total; measured in week 1.
-- Software: Python, vLLM (structured outputs via XGrammar or Outlines), transformers, datasets, pandas, scipy.
+- Compute estimate: a five-model sweep over seven conditions and 80% of the three datasets is roughly 665,000
+  conflict-test generations before closed-book runs, original-passage controls and robustness checks. Time both
+  schema orders on the same warmed development batch with representative prompt lengths and intended batch
+  settings. Record elapsed time, completed examples per hour, token rates and truncations per condition.
+  Estimate GPU-hours as scheduled generations divided by measured generations per hour for each model and
+  condition, plus startup time. Measure representative batches for any additional conditions before budgeting them.
+- Software: Python, vLLM with XGrammar, transformers, datasets, pandas, scipy.
 
 ## 16. Licences and ethics
 

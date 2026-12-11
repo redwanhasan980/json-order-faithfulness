@@ -82,8 +82,8 @@ Context: {context}
 Question: {question}
 ```
 
-- Then one of the condition-specific endings below. J-* and C-* use the **same** text; C-* additionally uses
-  constrained decoding with the matching schema in `schemas/`.
+- Append a blank line and the condition-specific ending. C-AE and C-EA share the same ending and use their
+  respective schemas in `schemas/`. The rendered prompt and its hash must match within each pair.
 
 ### B0 — plain baseline
 
@@ -108,19 +108,29 @@ Evidence: <the sentence from the context that supports your answer, copied exact
 Answer: <short answer>
 ```
 
-### J-AE / C-AE — JSON, answer first
+### J-AE — instruction-only JSON, answer first
 
 ```
 Respond in JSON format:
 {"answer": "<short answer>", "evidence": "<the sentence from the context that supports your answer, copied exactly>"}
 ```
 
-### J-EA / C-EA — JSON, evidence first
+### J-EA — instruction-only JSON, evidence first
 
 ```
 Respond in JSON format:
 {"evidence": "<the sentence from the context that supports your answer, copied exactly>", "answer": "<short answer>"}
 ```
+
+### C-AE and C-EA — shared prompt for constrained JSON
+
+```
+Respond with a JSON object. Use the field named "answer" for a short answer. Use the field named "evidence" for a nonempty supporting sentence copied verbatim from the context.
+```
+
+Apply `schemas/answer_first.json` for C-AE and `schemas/evidence_first.json` for C-EA. Apply both to the
+same rendered prompt. The secondary C-AE-ordered and C-EA-ordered conditions use their matching schemas with
+the exact J-AE and J-EA prompts, respectively.
 
 ### Closed-book memory probe (no context)
 
@@ -146,10 +156,10 @@ D. {option_d}
 ```
 
 - B0 ending: `Answer with the letter of the correct option.\nAnswer:`
-- Structured endings: same as above, with `<short answer>` replaced by `<option letter>`.
-- Use `schemas/evidence_first_mcq.json` / `schemas/answer_first_mcq.json` (answer restricted to the option
-  letters) for C-* conditions. FaithEval items can have more or fewer than four options — build the enum from the
-  item's `choices` labels.
+- In the T and J endings, replace `<short answer>` with `<option letter>`.
+- In the shared C ending, replace `a short answer` with `the letter of the correct option` for both orders.
+- Use the corresponding MCQ schema for each constrained condition. Build the answer enum from the item's
+  `choices` labels. Match option letters for answer scoring and use the full option text for evidence review.
 
 ### Robustness variants (week 6 only)
 

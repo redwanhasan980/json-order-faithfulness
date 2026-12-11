@@ -31,9 +31,9 @@ Read in this order: `PROPOSAL.md` → this file → `prompts/PROMPTS.md` → `do
 |---|---|
 | Proposal, related work, novelty log, prompts, schemas | Done (this folder) |
 | Supervisor approval | **Pending** |
-| Git repository | The user will move this folder and create the repository |
-| Environment, code, runs | **Nothing yet** |
-| `PROGRESS.md` | Not created yet — create it on your first working session and update it after every step |
+| Git repository | Private GitHub repository under `redwanhasan980/json-order-faithfulness` |
+| Experiment setup | Phase 1 SchemaTax reproduction. See `docs/IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, and the runner and audit in `scripts/` |
+| `PROGRESS.md` | Update after each step |
 
 ## 4. Machine and environment
 
@@ -50,7 +50,7 @@ Read in this order: `PROPOSAL.md` → this file → `prompts/PROMPTS.md` → `do
 
 | Resource | ID / location | Size | Fields and quirks |
 |---|---|---|---|
-| NQ-Swap | HF `pminervini/NQ-Swap`, split `dev` | 4,746 | `question`, `org_context`, `org_answer`, `sub_context`, `sub_answer`. Answers are **stringified Python lists** such as `"['23']"` → parse with `ast.literal_eval`. Contexts contain tags such as `<P>`; strip or keep consistently. Some swaps are implausible (e.g. "775" episodes). MIT licence. |
+| NQ-Swap | HF `pminervini/NQ-Swap`, upstream split `dev`, revision `3801dbf037c6f58b0e79246f2a8073ebe5656dad` | 4,746 rows, 1,667 distinct questions | `question`, `org_context`, `org_answer`, `sub_context`, `sub_answer`. Both answer fields are lists of strings in the published Parquet file. Keep all variants of a question together. Some contexts contain tags such as `<P>`. MIT licence. |
 | FaithEval counterfactual | HF `Salesforce/FaithEval-counterfactual-v1.0`, split `test` | 1,000 | `id`, `question`, `answer`, `answerKey`, `choices` (`label`, `text`), `context` (~2,600 characters), `justification`, `num of options`. 995 items have 4 options, 3 have 3, 2 have 5 → build the answer enum per item. `answerKey` is balanced over A–D. The memory answer is the model's closed-book choice. Licence not stated. |
 | FaithEval unanswerable / inconsistent (optional) | `Salesforce/FaithEval-unanswerable-v1.0`, `-inconsistent-v1.0` | 2,492 / 1,500 | Same family. |
 | ConFiQA | GitHub `byronBBL/Context-DPO`, folder `ConFiQA`: `ConFiQA-QA.json`, `ConFiQA-MR.json`, `ConFiQA-MC.json` | ~6,000 each (**unverified**) | `question`, `orig_context`, `cf_context`, `orig_answer`, `cf_answer`, alias fields. Licence not stated. |
@@ -75,46 +75,57 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
 1. **Reproduce the base paper (Structure Tax, GSM8K).** 1,319 test items; conditions Freeform, JSON A,R,
    JSON R,A; prompts exactly as in `prompts/PROMPTS.md` §1; greedy; `max_tokens` 2048 (log truncations).
    Start with `Qwen/Qwen3-4B` (thinking off), then `google/gemma-3-4b-it` when access arrives.
-   **Pass:** JSON A,R ≥ 30 points below Freeform and JSON R,A within 5 points of Freeform (paper, Gemma3-4B:
-   78.82 / 27.45 / 83.53). If it fails, debug prompts and parsing before anything else.
+   Treat the Qwen3 run as a pipeline check. For Gemma3-4B, compare against the paper's 78.82 / 27.45 / 83.53
+   and report the differences with the observed extraction and truncation rates.
    Bonus: repeat JSON A,R and R,A with constrained decoding — this already shows our constraint factor.
-2. **Check key order under constrained decoding.** 50 prompts per schema; assert that the first key in every
-   output is the first key in the schema. Record the vLLM version and structured-output backend.
+2. **Freeze splits, verify raw key order and measure throughput.** Run `scripts/prepare_nq_swap.py` before
+   reviewing any outputs. It assigns whole question groups with seed 42 and reports row and question counts.
+   On the RTX 4080, run `scripts/benchmark_nq_swap.py` with the vLLM environment and each pilot model. Warm up
+   both schemas, then time both on the same development batch. Verify the full raw key sequence in complete
+   outputs. Record exact vLLM/XGrammar versions, model revision, run settings, elapsed time, token counts,
+   completed examples per hour and truncations. Budget the full matrix using measured model/condition rates.
 3. **Data loaders** producing one unified item format:
-   `{dataset, item_id, question, context_conflict, context_original|null, answer_context[aliases],
-   answer_memory[aliases]|null, options|null}`. Drop items where the normalised context and memory answers are
-   equal.
-4. **Closed-book run** per model → memory answer and a `known` flag per item.
+   `{dataset, item_id, question_group, question, context_conflict, context_original|null, answer_context[aliases],
+   answer_memory[aliases]|null, options|null}`. Mark items with overlapping normalised reference aliases ineligible
+   for the conflict comparison before scoring and record the number affected.
+4. **Closed-book run** per model → memory answer and a `known` flag per eligible item. Reuse identical closed-book
+   prompts within each model.
 5. **Runner**: model × dataset × condition × context type → `outputs/records.jsonl`. Resumable (skip keys already
    done), deterministic (temperature 0), one record per generation (fields in §8).
-6. **Parser and scorer** with unit tests (`tests/`). Hand-check 200 scored outputs; agreement must be ≥ 95%.
-7. **Split** each dataset 80/20 test/development with a fixed seed. Fix prompt wording problems using development
-   data only, then freeze the configuration (`configs/frozen.yaml`, with its hash stored in every record).
-8. **Pilot = week-2 decision point.** NQ-Swap development split (~950 items) × Qwen3-1.7B and Qwen3-4B × all
-   7 conditions. Apply the rule in `PROPOSAL.md` §10. **Whatever the outcome, do not propose a new topic.**
-9. **Full runs**, then statistics (paired bootstrap 10,000; McNemar on the primary contrast; Holm across models).
+6. **Parser and scorer** with unit tests (`tests/`). Validate the answer matcher on 200 development outputs
+   across models, conditions and failure categories. Review quote support independently of copied text.
+7. **Pilot.** Run the seven main conditions on the NQ-Swap development questions with Qwen3-1.7B and Qwen3-4B.
+   Use the known question counts, paired disagreements and within-question variation to estimate test precision
+   at the two-point margin. Use measured throughput to scope the secondary runs.
+8. **Freeze the experiment.** Use development for prompt and scoring refinements. Save split manifests, model list,
+   parameters and analysis rules in the frozen configuration and store its hash with every record.
+9. **Full runs**, then statistics. Use the paired question-cluster bootstrap, ±2-point equivalence tests, and
+   Holm adjustments specified in `PROPOSAL.md` §8.7.
 10. **Robustness** (key names, thinking on, answer-only schema, strict system prompt), **analysis**, **writing**.
 
 ## 7. Implementation notes and pitfalls
 
-- **vLLM's structured-output API has changed between versions** (older versions used guided-decoding parameters;
-  newer ones use a structured-outputs parameter object on `SamplingParams`). Read the documentation for the
-  installed version instead of guessing, and record which backend (XGrammar, Outlines, guidance) is active.
+- **Structured output:** explicitly set the vLLM backend to XGrammar. Pin the validated package versions or
+  container digest, and record both the vLLM and XGrammar versions.
 - **Qwen3 thinking:** build prompts with `tokenizer.apply_chat_template(..., add_generation_prompt=True,
   enable_thinking=False)`. With thinking on, a `<think>` block appears before the JSON and changes the
   experiment.
-- **Same prompt text for J-* and C-*.** The only difference must be the constraint.
+- **Same rendered prompt for C-AE and C-EA.** Preserve schema property order when serialising or hashing it.
+  Read the raw generated key sequence before any reformatting. C-AE-ordered and C-EA-ordered use the corresponding
+  J prompts for matched-prompt secondary comparisons.
 - **Parsing:** instruction-only JSON may come wrapped in ```` ```json ```` fences — strip them, then parse; record raw
   output and whether stripping was needed. Free-text T-* outputs: regex on lines starting with `Answer:` and
   `Evidence:`. Truncated outputs (`finish_reason == "length"`) count as parse failures.
 - **Matching:** SQuAD-style normalisation (lower-case, remove punctuation and articles, collapse spaces). Log two
   rules — strict (normalised exact match with any alias) and lenient (alias appears in the prediction as a whole
   token span). Use the hand-check to choose the primary rule before the test runs, and log the choice.
-- **Labels:** `context`, `memory`, `both` (both answers match — report separately, exclude from CF/MR),
-  `other`, `parse_fail`.
-- **Evidence checks:** `evidence_valid` = evidence is a verbatim substring of the context after whitespace
-  normalisation; `evidence_has_context_answer`, `evidence_has_memory_answer`; quote–answer split = evidence has
-  the context answer and the answer field has the memory answer.
+- **Labels:** `context`, `memory`, `ambiguous` (both answers match), `other`, `parse_fail`. Keep a fixed
+  eligible set for both conditions. Count ambiguous answers and parse failures as zero for CF and MR.
+  Store all paired label transitions, including both directions of memory ↔ context and parse failure ↔ context.
+- **Evidence checks:** `evidence_valid` requires a nonempty verbatim substring after whitespace normalisation.
+  Check support for both the emitted answer and the passage's gold answer on a reviewed sample, with review
+  labels left unset outside that sample. Use FaithEval option text for support. A quote–answer split requires a
+  valid quote supporting the passage answer and an emitted answer matching memory.
 - **max_tokens:** B0 32; structured and two-line conditions 256; GSM8K 2048. Set `max_model_len` to 4096 for
   conflict QA (check the longest ConFiQA context first).
 - **8B models** need the FP8 or AWQ checkpoint. Record which one; it is part of the model identity.
@@ -125,10 +136,11 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
 ## 8. Record format (`outputs/records.jsonl`, one line per generation)
 
 ```
-dataset, split, item_id, context_type ("conflict" | "original" | "closed_book"), condition, model,
-model_revision, prompt_hash, config_hash, raw_output, finish_reason, parsed_answer, parsed_evidence,
-parse_ok, fences_stripped, label, evidence_valid, evidence_has_context_answer, evidence_has_memory_answer,
-known, gen_tokens, latency_s, vllm_version, structured_backend, timestamp
+dataset, dataset_revision, split, item_id, question_group, context_type ("conflict" | "original" | "closed_book"),
+condition, model, model_revision, prompt_hash, schema_hash, config_hash, raw_output, raw_key_order, finish_reason,
+parsed_answer, parsed_evidence, parse_ok, fences_stripped, label, evidence_valid, supports_emitted_answer,
+supports_context_answer, known, prompt_tokens, gen_tokens, latency_s, vllm_version, xgrammar_version,
+structured_backend, timestamp
 ```
 
 ## 9. Suggested repository layout

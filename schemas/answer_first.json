@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "answer": { "type": "string" },
-    "evidence": { "type": "string" }
+    "evidence": { "type": "string", "minLength": 1 }
   },
   "required": ["answer", "evidence"],
   "additionalProperties": false
