@@ -1,0 +1,1330 @@
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+Zhichao Geng
+Amazon Web Service Shanghai, China
+zhichaog@amazon.com
+Abstract
+While advanced foundation models like ModernBERT significantly outperform older architectures in dense retrieval, they surprisingly lag behind the aging BERT-base baseline in learned sparse retrieval (LSR). We identify the root cause as the Vocabulary Gap: modern tokenizers utilize raw, case-sensitive vocabularies designed for lossless reconstruction, which map single semantic units to redundant surface forms, wasting model capacity on morphological noise and hindering lexical matching. We formalize this intuition through a theoretical framework, demonstrating that appropriate vocabulary coarse-graining can tighten the generalization bounds by reducing complexity of the hypothesis class, provided that semantic integrity is preserved. To resolve this, we propose Vocabulary Transfer (VT), a model-agnostic framework that migrates advanced encoders to sparse-friendly, normalized vocabularies with minimal computational cost. VT utilizes a novel Semantic Initialization via spatial topology to preserve geometric structure and an Activation Potential Calibration (APC) mechanism to align pre-trained manifolds with sparsity constraints, preventing the dead neuron and dense collapse observed in standard fine-tuning. Empirically, VT is universally effective: it enables ModernBERT to achieve state-ofthe-art performance on the BEIR benchmark (52.4 nDCG, a +4.7 improvement), resuscitates failing models like RoBERTa-large, and generalizes seamlessly to inference-free architectures and specialized domains. These results confirm that the performance lag is not an architectural deficiency but a solvable vocabulary mismatch. We‚Äôve released our code and models.1
+CCS Concepts
+‚Ä¢ Information systems ‚Üí Retrieval models and ranking.
+Keywords
+SPLADE, learned sparse representations, passage retrieval
+ACM Reference Format: Zhichao Geng and Yang Yang. 2026. Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps. In Proceedings of the 49th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR ‚Äô26), July 20‚Äì24, 2026, Melbourne, VIC, Australia. ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/ 3805712.3809724
+1https://anonymous.4open.science/r/vocab-transfer/. All details included.
+This work is licensed under a Creative Commons Attribution 4.0 International License. SIGIR ‚Äô26, Melbourne, VIC, Australia ¬© 2026 Copyright held by the owner/author(s). ACM ISBN 979-8-4007-2599-9/2026/07 https://doi.org/10.1145/3805712.3809724
+
+Performance Gap with BERT-uncased (nDCG@10)
+
+Yang Yang
+Amazon Web Service Shanghai, China
+yych@amazon.com
+
++2
+
++2.2 +1.5
+
++0
+
+-2
+
+-1.8 -2.1
+
+-4
+-5.1
+
+ModernBERT
+
+-10
+
+RoBERTa
+
+RoBERTa-large
+
+-20
+
+DistilBERT
+
+BERT-cased
+
+-40
+
+BERT-uncased
+
+Dense Retrieval
+
+Baseline: BERT-uncased
+-0.8 -2.6 -2.9
+-40.0 -49.2 Sparse Retrieval
+
+-0.8 -1.9 -3.8
+-22.8 -49.8 Sparse Retrieval (Input Lowercased)
+
+Figure 1: The Vocabulary Gap anomaly. While advanced encoders like ModernBERT significantly outperform BERT in dense retrieval, they lag behind in sparse retrieval under standard fine-tuning.
+
+1 Introduction
+The landscape of neural information retrieval has bifurcated into two dominant paradigms: dense retrieval, which encodes queries and documents into continuous low-dimensional embeddings [21, 56], and learned sparse retrieval (LSR), which projects text into highdimensional, weighted lexical vectors [15, 33]. While dense retrievers excel at capturing semantic nuances, sparse retrievers‚Äîexemplified by models like SPLADE [15]‚Äîretain the interpretability and efficiency of inverted indices while mitigating the lexical mismatch problem of traditional BM25 [34, 47].
+In the dense retrieval paradigm, upgrading the backbone is a proven strategy. Modern foundations like ModernBERT [54] provide not only stronger representations but also architectural advantages like 8k context windows and FlashAttention compatibility.
+However, these architectural leaps remain inaccessible to sparse retrieval. We observe a puzzling anomaly: advanced encoders consistently underperform in sparse settings, often lagging behind the older BERT-base-uncased baseline. As illustrated in Figure 1, this performance degradation is pervasive. The most intuitive explanation attributes this to the BPE tokenizer differences in modern models. However, we observe that bert-base-cased, which uses the same WordPiece tokenizer as the effective bert-base-uncased baseline, performs equally poorly. This isolates the degree of vocabulary normalization as the critical variable. This regression persists despite identical training pipelines, suggesting that the architectural advancements of modern backbones are stifled by a fundamental incompatibility with the sparse retrieval objective.
+
+403
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Zhichao Geng and Yang Yang
+
+We identify the root cause as the vocabulary gap‚Äîspecifically, the shift in modern tokenization toward raw vocabularies (i.e., lacking normalization or pre-tokenization) designed for lossless reconstruction. These tokenizers map single semantic units to redundant surface variants (e.g., ‚ÄúToken‚Äù vs. ‚Äútoken‚Äù), forcing the model to waste capacity bridging these orthogonal dimensions‚Äîa burden dense models bypass. While forcing input lowercasing offers partial relief, it is insufficient; aggressive lowercasing on a case-sensitive tokenizer often fragments tokens (e.g., Halloween ‚Üí hall, ow, een), destroying semantic integrity.
+Compounding this challenge is the prohibitive cost of remediation. While training a model from scratch with a sparse-friendly vocabulary could theoretically solve the issue, it is computationally impractical. Modern foundation models are trained on massive corpora‚ÄîModernBERT, for instance, on 2 trillion tokens [54]. Replicating this pre-training scale simply to swap the vocabulary is infeasible for most applications. Consequently, the field faces a dilemma: we require the reasoning power and inference efficiency of modern backbones, yet their native vocabularies are ill-suited for sparse retrieval.
+In this work, we provide the answer to this lag and a method to resolve it. We argue that sparse retrieval requires a RepresentationCompatible vocabulary‚Äîone that normalizes surface forms while preserving semantic distinctions. We formalize this intuition through a theoretical framework showing that appropriate vocabulary coarsegraining improves the generalization bound of sparse retrievers by reducing hypothesis class complexity without sacrificing approximation power.
+Guided by this theory, we propose Vocabulary Transfer (VT), a recipe to migrate strong pre-trained backbones to a sparse-friendly vocabulary with minimal cost‚Äîusing < 0.2% of the original ModernBERT training tokens and achieving near-optimal performance with just 500 MLM steps. VT utilizes a novel Semantic Initialization via spatial topology and an Activation Potential Calibration mechanism. This aligns the advanced backbone with the sparsity constraints of models like SPLADE, preventing the ‚Äúdead neuron‚Äù and dense collapse observed in standard fine-tuning.
+Our contributions are as follows:
+
+2 Related Work 2.1 Neural Sparse Retrieval
+The evolution of information retrieval has seen a transition from exact matching heuristics, such as BM25 [46], to neural architectures that learn semantic representations. While dense retrieval [22, 57] encodes queries and documents into continuous low-dimensional spaces, Learned Sparse Retrieval (LSR) projects text into highdimensional sparse vectors, preserving the interpretability and efficiency of inverted indices.
+Early LSR approaches focused on estimating term weights or expanding documents with relevant terms. DeepCT [8] utilized BERT to predict context-aware term weights, mapping them back to the bag-of-words space. Similarly, docT5query [43] employed generative models to expand documents with potential queries. SparTerm [2] introduced a gating mechanism to explicitly learn term importance and enforce sparsity. COIL [17] bridged the gap between sparse and dense methods by storing efficient contextualized representations in inverted lists.
+The SPLADE family [13, 15, 26, 27] represented a paradigm shift by applying sparsity regularization directly on the Masked Language Model (MLM) logits, performing simultaneous expansion and weighting. Recent research has shifted towards inference-free architectures to reduce query-side latency. TILDE [59] and subsequent works [18, 51] pre-compute document representations while keeping query processing lightweight. However, these models are exposed to the Vocabulary Gap, as they lack the capacity to dynamically bridge lexical mismatches between the pre-trained backbone and the retrieval task.
+2.2 Pre-trained Backbones and Tokenization
+The efficacy of Pre-trained Language Models (PLMs) is inextricably linked to their tokenization strategies. Standard architectures like BERT [9] utilize WordPiece [49], while modern backbones such as RoBERTa [32] and ModernBERT [54] rely on BPE [50]. While techniques like Subword Regularization [25] and CharacterBERT [12] attempt to improve morphological robustness, the rigid distinctness of surface forms in standard subword vocabularies remains a fundamental bottleneck for sparse matching, necessitating significant model capacity to bridge these lexical gaps.
+
+‚Ä¢ Theoretical Analysis: We derive a generalization bound for sparse retrieval under vocabulary coarse-graining, introducing Representation Compatibility (RC) to explain why normalization improves learnability.
+‚Ä¢ Methodology: We propose VT, a model-agnostic procedure that transplants regularized vocabularies onto advanced en-
+coders using geometric initialization and discrepancy-aware
+adaptation. ‚Ä¢ Empirical Validation: We demonstrate that VT is univer-
+sally effective. It enables ModernBERT to achieve stateof-the-art results on BEIR [52] (52.4 nDCG, a +4.7 improvement), resuscitates failing models like RoBERTa-large, and generalizes seamlessly to inference-free architectures and domain-specific adaptation.
+
+2.3 Vocabulary Transfer and Adaptation
+Adapting pre-trained models to new vocabularies is a critical challenge. This problem has been extensively studied in the context of cross-lingual transfer, where vocabulary misalignment severely hampers performance [1]. To address this, various initialization strategies have been proposed to align new vocabularies with pretrained manifolds without full retraining. WECHSEL [37] used a shared bilingual static embedding space to map target subwords and initializes each new token embedding as a similarity-weighted average of its Ì†µÌ±ò nearest source subword embeddings. More recently, FOCUS [10] was brought up to transfer the vocabulary from monolingual language model to multilingual. It leveraged FastText [6] to derive similarity relations between the new token and anchor tokens, which are then used to weight the combination. Mundra et al.
+
+404
+
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+[39] provided a comprehensive empirical validation of these strategies, highlighting that leveraging the source embedding structure is crucial for convergence.
+In the specific context of Learned Sparse Retrieval (LSR), the impact of vocabulary design is profound yet only recently gaining attention. Lionis et al. [31] empirically confirmed the effect of vocabulary casing on sparse retrieval, and Lei et al. [29] explored enhancing lexicon-based embeddings with LLMs. Regarding adaptation, ESPLADE [11, 24] represents a recent attempt to transfer SPLADE capabilities to new vocabularies. However, ESPLADE relies on computationally expensive continuous Masked Language Modeling (MLM) on large corpus to align the new embedding space. Unlike these approaches, our work proposes a Representation-Compatible (RC) transfer method that utilizes geometric initialization to close the vocabulary gap with minimal adaptation cost.
+
+2.4 Theoretical Analysis of Retrieval Models
+Theoretical analyses of retrieval models traditionally focus on probabilistic relevance modeling and term-weighting schemes such as BM25 within the probabilistic relevance framework [34, 46]. For modern neural models, most available theory comes from general learning-theoretic tools rather than IR-specific analyses. In particular, Rademacher-complexity-based bounds for linear predictors with ‚Ñì1 and ‚Ñì2 constraints provide sharp estimates of sample complexity and margin-based generalization for sparse linear hypothesis classes [20]. These results underpin many later analyses of regularization, sparsity, and high-dimensional learning. For learned sparse retrieval, existing work has focused largely on empirical or architectural aspects. To the best of our knowledge, there is still little work that explicitly connects vocabulary design and normalization to capacity measures or sample complexity in LSR.
+
+3 Theoretical Analysis
+We give a unified analysis for sparse retrievers that operate in a shared discrete keyspace (tokens/terms) with nonnegative, sparse weights on both sides. To avoid overloading symbols, we reserve Ì†µÌ±ë for documents and use Ì†µÌ±ù for feature-space dimensionality throughout this section.
+
+3.1 Modeling via RC Coarse-Graining
+While neural sparse retrievers like SPLADE utilize dot-products between two learned encoders, we analyze the generalization capability of the document encoder by treating the query encoder as generating a distribution of linear weights. This standard reduction allows us to apply Rademacher complexity analysis to the sparse representation learning problem.
+
+Sparse keyspace. Let Ì†µÌ±â be a discrete keyspace. For query Ì†µÌ±û and document Ì†µÌ±ë, let Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±û, Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±ë ‚àà RÌ†µ‚â•Ì±â 0 be sparse encoder weights. We consider separable per-key features
+
+[Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë)]Ì†µÌ±° ‚âú Ì†µÌºì (Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±û (Ì†µÌ±° )) Ì†µÌºô (Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±ë (Ì†µÌ±° )),
+
+Ì†µÌ±¢Ì†µÌºÉ
+
+(Ì†µÌ±û, Ì†µÌ±ë)
+
+‚àà
+
+[0, Ì†µÌ±Ö] |Ì†µÌ±â
+
+|
+,
+
+where Ì†µÌºì, Ì†µÌºô : R‚â•0 ‚Üí R‚â•0 are non-decreasing. Assume ‚Ñì1 budgets (encouraged by sparsity regularization) ‚à•Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±û ‚à•1 ‚â§ Ì†µÌ±ÜÌ†µÌ±û, ‚à•Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±ë ‚à•1 ‚â§ Ì†µÌ±ÜÌ†µÌ±ë , which imply ‚à•Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë) ‚à•‚àû ‚â§ Ì†µÌ±Ö ‚âú Ì†µÌºì (Ì†µÌ±ÜÌ†µÌ±û)Ì†µÌºô (Ì†µÌ±ÜÌ†µÌ±ë ).
+
+Coarse-graining. A normalizer induces a many-to-one map Ì†µÌºã :
+
+Ì†µÌ±â
+
+‚Üí Ì†µÌ±â ‚Ä≤. Let Ì†µÌ∞∫
+
+‚àà
+
+|Ì†µÌ±â ‚Ä≤ | √ó |Ì†µÌ±â |
+R‚â•0
+
+be row-stochastic and Ì†µÌºã-respecting:
+
+Ì†µÌ∞∫Ì†µÌ±¢Ì†µÌ±° = 0 if Ì†µÌ±° ‚àâ Ì†µÌºã ‚àí1 (Ì†µÌ±¢) and Ì†µÌ±° ‚ààÌ†µÌºã ‚àí1 (Ì†µÌ±¢) Ì†µÌ∞∫Ì†µÌ±¢Ì†µÌ±° = 1. Define coarse-
+
+grained features
+
+‚Ä≤
+Ì†µÌ±¢
+Ì†µÌºÉ
+
+(Ì†µÌ±û, Ì†µÌ±ë)
+
+‚âú
+
+Ì†µÌ∞∫
+
+Ì†µÌ±¢Ì†µÌºÉ
+
+(Ì†µÌ±û, Ì†µÌ±ë)
+
+‚àà
+
+[0, Ì†µÌ±Ö] |Ì†µÌ±â ‚Ä≤ | .
+
+Hypothesis classes. With a shared ‚Ñì1 budget Ì†µÌ∞µ, define
+
+HÌ†µÌ±â = {‚ü®Ì†µÌªΩ, Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë)‚ü© : Ì†µÌªΩ ‚â• 0, ‚à•Ì†µÌªΩ ‚à•1 ‚â§ Ì†µÌ∞µ},
+
+(1)
+
+HÌ†µÌ±â ‚Ä≤
+
+=
+
+{‚ü®Ì†µÌªΩ
+
+‚Ä≤
+,
+
+‚Ä≤
+Ì†µÌ±¢
+
+(Ì†µÌ±û,
+
+Ì†µÌ±ë ) ‚ü©
+
+:
+
+Ì†µÌºÉ
+
+Ì†µÌªΩ‚Ä≤ ‚â• 0,
+
+‚à•Ì†µÌªΩ‚Ä≤ ‚à•1
+
+‚â§ Ì†µÌ∞µ}.
+
+(2)
+
+Representation-compatibility (RC). Overly aggressive coarse-graining
+
+(e.g., heavy stemming) can conflate meanings, so we focus on nor-
+
+malizers that mostly merge surface variants (e.g., case folding [34]).
+
+The aggregation Ì†µÌ∞∫ is RC if there exists Ì†µÌºÄRC ‚â• 0 such that for every
+
+Ì†µÌªΩ
+
+‚â•
+
+0
+
+with
+
+‚à•Ì†µÌªΩ ‚à•1
+
+‚â§
+
+Ì†µÌ∞µ
+
+there
+
+is
+
+‚Ä≤
+Ì†µÌªΩ
+
+‚â•
+
+0,
+
+‚à•Ì†µÌªΩ‚Ä≤ ‚à•1
+
+‚â§
+
+Ì†µÌ∞µ,
+
+satisfying
+
+sup
+
+‚ü®Ì†µÌªΩ,
+
+Ì†µÌ±¢Ì†µÌºÉ
+
+(Ì†µÌ±û,
+
+Ì†µÌ±ë ) ‚ü©
+
+‚àí
+
+‚ü®Ì†µÌªΩ
+
+‚Ä≤
+,
+
+‚Ä≤
+Ì†µÌ±¢
+Ì†µÌºÉ
+
+(Ì†µÌ±û,
+
+Ì†µÌ±ë ) ‚ü©
+
+‚â§ Ì†µÌºÄRC.
+
+(Ì†µÌ±û,Ì†µÌ±ë )
+
+(RC‚òÖ)
+
+3.2 Generalization under RC Coarse-Graining
+Rademacher tools. Let Ì†µÌ±ù ‚àà N, Ì†µÌ∞µ, Ì†µÌ±Ö > 0, and GÌ†µÌ±ù = {‚ü®Ì†µÌªΩ, Ì†µÌ±•‚ü© : Ì†µÌªΩ ‚â• 0, ‚à•Ì†µÌªΩ ‚à•1 ‚â§ Ì†µÌ∞µ}. For a vector class U ‚äÇ [0, Ì†µÌ±Ö]Ì†µÌ±ù , we use the ‚Ñì‚àû-type empirical Rademacher complexity
+
+Ì†µÌ±õ
+
+1 ‚àëÔ∏Å
+
+‚ÑúÀÜ Ì†µÌ±õ (U; ‚à• ¬∑ ‚à•‚àû) ‚âú EÌ†µÌºé sup
+
+Ì†µÌºéÌ†µÌ±ñ Ì†µÌ±¢ (Ì†µÌ±ßÌ†µÌ±ñ ) ,
+
+Ì†µÌ±¢ ‚àà U
+
+Ì†µÌ±õ
+Ì†µÌ±ñ =1
+
+‚àû
+
+where Ì†µÌ±ß1:Ì†µÌ±õ is the sample and Ì†µÌºé1:Ì†µÌ±õ are i.i.d. Rademacher signs. Then the following bounds hold [3, 38]:
+
+‚ÑúÀÜ Ì†µÌ±õ (GÌ†µÌ±ù ‚ó¶U) ‚â§ Ì†µÌ∞µ ‚ÑúÀÜ Ì†µÌ±õ (U; ‚à• ¬∑ ‚à•‚àû).
+
+(3)
+
+If Ì†µÌ∞∫
+
+‚àà
+
+Ì†µÌ±ù‚Ä≤ √óÌ†µÌ±ù
+R‚â•0
+
+is
+
+row-stochastic,
+
+then
+
+[19]
+
+‚ÑúÀÜ Ì†µÌ±õ (Ì†µÌ∞∫ ‚ó¶U; ‚à• ¬∑ ‚à•‚àû) ‚â§ ‚ÑúÀÜ Ì†µÌ±õ (U; ‚à• ¬∑ ‚à•‚àû).
+
+(4)
+
+Lemma 3.1 (Row-stochastic aggregation does not increase
+
+feature-class complexity). Consequences for Ì†µÌ±¢‚Ä≤
+Ì†µÌºÉ
+
+=
+
+Ì†µÌ∞∫ Ì†µÌ±¢Ì†µÌºÉ . Re-
+
+call WÌ†µÌ±â
+
+=
+
+{Ì†µÌ±¢Ì†µÌºÉ (¬∑)
+
+‚àà
+
+[0, Ì†µÌ±Ö] |Ì†µÌ±â | } and WÌ†µÌ±â ‚Ä≤
+
+=
+
+{Ì†µÌ±¢‚Ä≤ (¬∑)
+Ì†µÌºÉ
+
+= Ì†µÌ∞∫ Ì†µÌ±¢Ì†µÌºÉ (¬∑)
+
+‚àà
+
+[0, Ì†µÌ±Ö] |Ì†µÌ±â ‚Ä≤ | }, and the linear heads HÌ†µÌ±â , HÌ†µÌ±â ‚Ä≤ from (1)‚Äì(2). By (4),
+
+‚ÑúÀÜ Ì†µÌ±õ (WÌ†µÌ±â ‚Ä≤ ; ‚à• ¬∑ ‚à•‚àû) ‚â§ ‚ÑúÀÜ Ì†µÌ±õ (WÌ†µÌ±â ; ‚à• ¬∑ ‚à•‚àû),
+
+(5)
+
+Theorem 3.2 (Sample complexity improves under RC coarse‚Äì
+graining). Let ‚Ñì : R ‚Üí [0, 1] be Ì†µÌ∞ø-Lipschitz and let ‚ÑéÀÜÌ†µÌ∞∫ ‚àà HÌ†µÌ±â ‚Ä≤ be an ERM on Ì†µÌ±õ samples. Assume RC in (RC‚òÖ), which implies inf‚Ñé‚àà HÌ†µÌ±â ‚Ä≤ L (‚Ñé) ‚â§ inf‚Ñé‚àà HÌ†µÌ±â L (‚Ñé) + Ì†µÌ∞ø Ì†µÌºÄRC. Then for any Ì†µÌªø ‚àà (0, 1), with probability at least 1 ‚àí Ì†µÌªø,
+
+L (‚ÑéÀÜÌ†µÌ∞∫ ) ‚àí inf L (‚Ñé) ‚â§ Ì†µÌ∞ø Ì†µÌºÄRC + 4Ì†µÌ∞µÌ†µÌ∞ø ‚ÑúÀÜ Ì†µÌ±õ (WÌ†µÌ±â ‚Ä≤ ; ‚à• ¬∑ ‚à•‚àû)
+‚Ñé ‚àà HÌ†µÌ±â
+
+‚àöÔ∏É
+
++ 2Ì†µÌ∞∂gen
+
+log(1/Ì†µÌªø )
+.
+Ì†µÌ±õ
+
+(6)
+
+Moreover |Ì†µÌ±â ‚Ä≤| ‚â§ |Ì†µÌ±â | and (5) hold, hence the feature-class complexity
+
+term does not increase while the estimation error bound tightens. If,
+
+in addition, Ì†µÌºÄRC is sufficiently small, then the overall generalization bound under coarse-graining is tighter.
+
+The proof follows from standard Rademacher symmetrization, Ledoux‚ÄìTalagrand contraction, and McDiarmid‚Äôs inequality; full details are in Appendix B.
+
+405
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Corollary (pointwise & pairwise). The theorem holds verbatim for pointwise and pairwise training by replacing Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë) with the triplet difference Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë+) ‚àí Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë ‚àí). Consequently, the ‚Ñì‚àû‚Äìtype vector Rademacher complexity appearing in Theorem 3.2 does not
+increase by more than a factor of 2. Hence the generalization bound
+holds verbatim for both pointwise and pairwise training.
+
+3.3 Inference-Free as a Special Case
+For inference-free sparse retrievers [13, 18, 51], the query-side weights are fixed incidence vectors determined by the query text (i.e., Ì†µÌ±§Ì†µÌºÉ,Ì†µÌ±û is replaced by Ì†µÌ±§Ì†µÌ±û), so the preceding analysis applies verbatim. Under RC coarse-graining Ì†µÌ∞∫, the induced feature-class complexity under the ‚Ñì‚àû-type Rademacher measure does not increase, hence the estimation term in Theorem 3.2 is no larger.
+Takeaway. This result suggests a trade-off: coarse-graining (Ì†µÌ±â ‚Üí Ì†µÌ±â ‚Ä≤) prevents the inflation of the Rademacher complexity term inherent to large raw vocabularies, potentially tightening the bound if the approximation cost Ì†µÌºÄRC (introduced by merging tokens) is kept minimal.
+
+4 Vocabulary Transfer (VT): From Theory to Minimal Migration Cost
+
+4.1 Design Goals
+
+Advanced encoders such as ModernBERT often underperform in
+
+neural sparse retrieval due to vocabulary mismatch and excessive surface-form variability. Our theoretical analysis in Section 3 sug-
+
+gests that a representation-compatible, coarse-grained vocabulary
+
+yields better generalization guarantees. However, the theory de-
+
+scribes the destination, not the path. Training such a model from
+
+scratch is costly. Therefore, our goal is to migrate a pretrained
+
+backbone from its source vocabulary Ì†µÌ±â to a more regularized, exist-
+
+ing
+
+target
+
+vocabulary
+
+‚Ä≤
+Ì†µÌ±â
+
+(e.g.,
+
+bert-base-uncased)
+
+at
+
+minimal
+
+migration cost. Our method adheres to two principles: (1) Distri-
+
+butional Consistency, ensuring initialized parameters preserve
+
+the statistical priors of the target domain; and (2) Optimization
+
+Efficiency, prioritizing the adaptation of new semantic units to
+
+pre-condition the model for downstream sparsity constraints.
+
+4.2 Method: A Three-Step VT Recipe
+Let the source model be M = (Ì†µÌ±â , Ì†µÌ∞∏, b), where Ì†µÌ∞∏ ‚àà R|Ì†µÌ±â |√óÌ†µÌ±ë is the embedding matrix and b ‚àà R|Ì†µÌ±â | is the output bias vector representing unigram log-probabilities. The VT procedure produces M‚Ä≤ = (Ì†µÌ±â ‚Ä≤, Ì†µÌ∞∏‚Ä≤, b‚Ä≤) using the following steps.
+4.2.1 Step 1: Target Vocabulary Alignment. We align the model with a well-normalized, lowercased target vocabulary Ì†µÌ±â ‚Ä≤, selected
+from existing Language Models. This choice allows us to leverage
+their pre-trained word embeddings for semantic initialization.
+4.2.2 Step 2: Embedding and Bias Initialization. Let Ì†µÌ±Ç = Ì†µÌ±â ‚à© Ì†µÌ±â ‚Ä≤ denote overlapping tokens and Ì†µÌ±Å ‚Ä≤ = Ì†µÌ±â ‚Ä≤ \ Ì†µÌ±Ç new tokens. Simple topological initialization is insufficient as it ignores discrepancies
+in prior probabilities. We propose a joint initialization of spatial
+embeddings and biases:
+
+Zhichao Geng and Yang Yang
+
+Semantic Initialization via Spatial Topology. Our goal is to initialize Ì†µÌ∞∏‚Ä≤ ‚àà R|Ì†µÌ±â ‚Ä≤ |√óÌ†µÌ±ë so that (i) tokens shared by both vocabularies preserve the pretrained model‚Äôs geometry, and (ii) newly introduced units land in semantically plausible regions of the source embedding manifold, avoiding random starts that would otherwise
+require long adaptation. This initialization aims to minimize the rep-
+resentation discrepancy (related to Ì†µÌºÄRC in Theorem 3.2), ensuring that the starting point of the migration satisfies the compatibility
+assumptions made in our theoretical framework. For overlap tokens Ì†µÌ±¢ ‚àà Ì†µÌ±Ç, we keep the pretrained parameters unchanged: Ì†µÌ∞∏Ì†µ‚Ä≤Ì±¢ ‚Üê Ì†µÌ∞∏Ì†µÌ±¢ . For a new token Ì†µÌ±° ‚àà Ì†µÌ±Å ‚Ä≤, we transfer neighborhoods from the target embedding space into the source space using the overlap set Ì†µÌ±Ç as
+anchors. Let Ì†µÀúÌ∞∏ ‚àà R|Ì†µÌ±â ‚Ä≤ |√óÌ†µÌ±ë denote pretrained embeddings associated with
+the target vocabulary (e.g., bert-base-uncased). We first compute an affinity vector sÌ†µÌ±° ‚àà R|Ì†µÌ±Ç | between Ì†µÌ±° and each anchor Ì†µÌ±¢ ‚àà Ì†µÌ±Ç using cosine similarity:
+
+Ì†µÌ±†Ì†µÌ±°,Ì†µÌ±¢ = cos(Ì†µÀúÌ∞∏Ì†µÌ±° , Ì†µÀúÌ∞∏Ì†µÌ±¢ ) = Ì†µÀúÌ∞∏Ì†µ‚ä§Ì±° Ì†µÀúÌ∞∏Ì†µÌ±¢ .
+
+(7)
+
+‚à•Ì†µÀúÌ∞∏Ì†µÌ±° ‚à• ‚à•Ì†µÀúÌ∞∏Ì†µÌ±¢ ‚à•
+
+A dense interpolation over all anchors is undesirable: it blurs se-
+mantic neighborhoods and may introduce spurious mass on weakly related anchors, especially when |Ì†µÌ±Ç | is large. We therefore convert affinities into a sparse convex weighting Ì†µÌº∂ Ì†µÌ±° by projecting onto the simplex with sparsemax [35]:
+
+Ì†µÌº∂ Ì†µÌ±° = sparsemax(sÌ†µÌ±° ) = argmin ‚à•p ‚àí sÌ†µÌ±° ‚à•2,
+
+(8)
+
+p‚ààŒî|Ì†µÌ±Ç |‚àí1
+
+which yields Ì†µÌº∂ Ì†µÌ±° ‚â• 0, Ì†µÌ±¢ ‚ààÌ†µÌ±Ç Ì†µÌªºÌ†µÌ±°,Ì†µÌ±¢ = 1, and only a small subset of nonzero neighbors. Finally, we synthesize the source-space initialization by barycentric interpolation over the corresponding source
+
+anchors:
+
+‚Ä≤
+Ì†µÌ∞∏Ì†µÌ±°
+
+‚Üê
+
+‚àëÔ∏Å
+
+Ì†µÌªºÌ†µÌ±°,Ì†µÌ±¢
+
+Ì†µÌ∞∏Ì†µÌ±¢ .
+
+(9)
+
+Ì†µÌ±¢ ‚ààÌ†µÌ±Ç
+
+This constructs Ì†µÌ∞∏‚Ä≤ as the point whose local neighborhood (with
+Ì†µÌ±°
+
+respect to anchors) matches that of Ì†µÌ±° in the target space, effec-
+
+tively preserving relative semantic topology while staying on the
+
+pretrained source manifold. In practice, this produces meaningful
+
+embeddings before any MLM adaptation, substantially reducing
+
+the optimization burden for newly introduced tokens.
+
+Alternatively, for custom vocabularies lacking a corresponding
+
+pre-trained model, we employ Sub-token Initialization. We tok-
+
+enize each new token Ì†µÌ±° using the source tokenizer into constituent
+
+sub-tokens
+
+and
+
+initialize
+
+‚Ä≤
+Ì†µÌ∞∏
+
+as
+
+the
+
+mean
+
+of
+
+their
+
+source
+
+embeddings.
+
+Ì†µÌ±°
+
+This constructs a semantic approximation from the source model‚Äôs
+
+existing sub-word units. Prior-Aware Distribution Alignment. The output bias b captures
+
+unigram priors. To map the target vocabulary‚Äôs prior structure into
+the source model‚Äôs dynamic range, we apply a Z-score distribution transfer :
+
+b‚Ä≤
+
+‚Üê
+
+Ì†µÌºá (bÌ†µÌ±†Ì†µÌ±üÌ†µÌ±ê )
+
++
+
+Ì†µÌºé (bÌ†µÌ±†Ì†µÌ±üÌ†µÌ±ê )
+
+¬∑
+
+bÌ†µÌ±°Ì†µÌ±îÌ†µÌ±° ‚àí Ì†µÌºá (bÌ†µÌ±°Ì†µÌ±îÌ†µÌ±° ) Ì†µÌºé (bÌ†µÌ±°Ì†µÌ±îÌ†µÌ±° )
+
+(10)
+
+where Ì†µÌºá (¬∑) and Ì†µÌºé (¬∑) denote mean and standard deviation. This ensures common words in Ì†µÌ±â ‚Ä≤ receive higher initial biases while strictly
+adhering to the logit scale expected by the source Transformer.
+
+406
+
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+4.2.3 Step 3: Discrepancy-Aware Adaptation. We freeze the Transformer layers and update only the embedding layer via a short Masked Language Modeling (MLM) phase, utilizing two efficiency mechanisms: Overlap-Aware Masking Curriculum. Uniform masking is inefficient since tokens in Ì†µÌ±Ç are already well-learned. We use importance sampling for masking probabilities Ì†µÌ±Émask (Ì†µÌ±°) ‚àù Ì†µÌºîÌ†µÌ±° , where Ì†µÌºîÌ†µÌ±° = 1 if Ì†µÌ±° ‚àà Ì†µÌ±Ç and Ì†µÌºîÌ†µÌ±° = Ì†µÌºÜ if Ì†µÌ±° ‚àà Ì†µÌ±Å ‚Ä≤ (Ì†µÌºÜ > 1). This curriculum focuses gradients on unaligned regions to accelerate convergence while preventing catastrophic forgetting. Activation Potential Calibration. Sparse retrievers like SPLADE rely on ReLU to induce sparsity. However, improper initialization hinders adaptation: globally low logits lead to low activation rates and ‚Äúdead neurons,‚Äù while globally high logits result in high activation rates and large magnitudes, producing excessive inner products that cause ‚Äúdense collapse.‚Äù We shift the bias b‚Ä≤ by a scalar Ì†µÌ±ê after MLM (b‚Ä≤ ‚Üê b‚Ä≤ ‚àí Ì†µÌ±ê), where Ì†µÌ±ê is determined by probing a subset of the training data. This calibration places the activation rate within a moderate range and ensures that non-zero activations follow a long-tail distribution from zero to the maximum value, creating an ideal regime for margin-based distillation.
+5 Experimental Setup 5.1 Datasets and Evaluation Metrics
+Training Data. For the MLM adaptation phase, we use the combined English Wikipedia and BookCorpus [58] datasets, comprising approximately 6.2 million documents and 3.7 billion tokens. For the sparse retrieval fine-tuning, we utilize the MS MARCO Passage Retrieval dataset [42]. Specifically, we use the identical training data with SPLADE-EnsembleDistil, i.e., the msmarco-hard-negatives2 dataset, which includes hard negatives mined from MS MARCO and supervisory scores generated by a cross-encoder teacher model3.
+Evaluation Benchmarks. For in-domain evaluation, we report MRR@10 and Recall@1000 on the MS MARCO official development set (Dev). We also ensure robust evaluation using the TRECDL 2019 [7] query sets, reporting nDCG@10 and Recall@1000. To evaluate zero-shot generalization, we test on the BEIR benchmark [52]. Following previous work [13, 15, 18, 26, 27], we use a subset of 13 datasets: TREC-COVID, NFCorpus, NQ, HotpotQA, FiQA2018, ArguAna, Webis-Touch√©2020, DBPedia-Entity, SCIDOCS, FEVER, Climate-FEVER, SciFact, and Quora. We report nDCG@10.
+5.2 Models and Baselines
+Our analysis centers on the performance disparity between established encoders and modern architectures in sparse retrieval.
+Backbones. We utilize answerdotai/ModernBERT-base [54] as our primary modern backbone. To demonstrate our VT method, we migrate this model to the vocabulary of bert-base-uncased. In this transfer, overlapping tokens account for 56.4% of the vocabulary, while new tokens account for 43.6%. We compare these against standard BERT-based sparse implementations.
+2 https://huggingface.co/datasets/sentence-transformers/msmarco-hard-negatives
+3
+https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2
+
+Baselines. We compare our models against a comprehensive set of baselines categorized into two groups. Reference Baselines: These include the traditional lexical model BM25 and established dense and sparse neural retrievers such as DPR, CoCondenser, ColBERTv2, uniCOIL, DeepImpact [33], and DeeperImpact. Baseline results are sourced directly from their respective original publications. SPLADE Family & Derivatives: We compare against the standard SPLADE models, specifically CoCondenser-SelfDistil and CoCondenser-EnsembleDistil [14], as well as the recent SPLADEv3 [27] and ESPLADE [11]. To ensure a fair comparison and eliminate discrepancies arising from different evaluation pipelines, we re-evaluated all available open-source SPLADE checkpoints using our own evaluation pipeline.
+5.3 Implementation Details
+Training Protocol. For the VT Adaptation (MLM) phase, we train for 20k steps (approx. 1 epoch) on Wikipedia and BookCorpus. We use the AdamW optimizer with a learning rate of 3e-4, a cosine scheduler with 4,000 warmup steps, and a global batch size of 2,048. Input sequences are truncated to 128 tokens, and the MLM masking probability is set to 0.3. In the Overlap-Aware Masking Curriculum, the importance sampling weight for new tokens is set to Ì†µÌºÜ = 2. For the Activation Potential Calibration (APC), we set the scalar shift Ì†µÌ±ê = 5, which results in an initial activation rate of approximately 40%.
+For Sparse Retrieval Fine-tuning, our training pipeline and configuration align strictly with established protocols of SPLADEEnsembleDistil [14] to isolate the impact of the backbone and vocabulary. We employ a knowledge distillation approach. The model is fine-tuned using the MarginMSE loss combined with FLOPs regularization [44] to control sparsity. All models are trained with a maximum sequence length of 256 tokens.
+Evaluation Configuration. During Evaluation, document inputs are truncated to a maximum length of 512 tokens. We use OpenSearch4 as our lexical search engine to construct the inverted index and perform the retrieval process. Metrics are computed using the official BEIR evaluation toolkit.
+Reproducibility. To ensure reproducibility, we fix the random seed to 42 for all experiments. We execute training for a fixed 150k steps and select the final checkpoint for evaluation. The implementation are based on PyTorch [45] and HuggingFace transformers [55] library. All experiments were conducted on 8 NVIDIA A100 Tensor Core GPUs (80GB VRAM).
+6 Results and Analysis 6.1 RQ1: Effectiveness of Vocabulary Transfer
+We analyze VT‚Äôs effectiveness in enabling advanced encoders for sparse retrieval, comparing against baselines from Section 5. We include SPLADE-v3 as a reference point using publicly released checkpoints; however, SPLADE-v3 employs additional training structure changes and ensemble teacher scores, making it not strictly controlled under our training setting. Therefore, our main comparisons
+4
+https://opensearch.org/
+
+407
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Zhichao Geng and Yang Yang
+
+Table 1: Main Results on BEIR. We report efficiency metrics (document length and FLOPs) and nDCG10 performance for each dataset. ‚Ä† indicates models provided by us. The best performance results are bolded.
+
+Model
+
+Efficiency
+
+Performance per Dataset (nDCG10)
+
+Avg
+
+Doc_Len FLOPs Arg Cli DBP FEV FiQA Hot NFC NQ Quo SCI SciF Tou TREC nDCG
+
+Co-SelfDistil [14]
+Co-EnsembleDistil [14]
+SPLADE-v3 [27] BERT (Splade) ‚Ä† ModernBERT-VT ‚Ä†
+
+197.0 159.5 213.2 198.7 203.1
+
+11.1 49.3 26.2 44.1 81.6 36.2 69.3 35.4 54.2 85.0 16.0 71.5 24.8 72.4 51.2 7.8 50.8 24.4 43.6 80.0 35.5 68.7 35.3 53.9 83.4 15.8 70.8 27.3 72.5 50.9 8.0 48.7 25.6 45.1 81.0 38.1 69.2 36.3 58.7 81.4 15.6 71.6 31.2 73.1 52.0 13.0 51.6 24.7 43.4 81.0 35.1 69.2 34.9 53.8 80.7 15.7 71.3 25.8 70.8 50.6 9.1 49.0 27.8 45.1 84.4 36.3 68.8 35.8 55.9 83.6 15.6 70.5 33.0 75.9 52.4
+
+Table 2: Main Results on BEIR (OOD) and MS MARCO (InDomain). For SPLADE-based models, we report knowledge distillation (KD) teacher numbers. We report average nDCG10 on BEIR. ‚Ä† indicates models provided by us. For our primary model (ModernBERT-VT), subscripts denote the standard deviation over 5 random seeds; other entries use a single seed (42). The best results in each group are bolded, and the best overall results are underlined.
+
+Model
+
+Teach.
+
+Reference Baselines
+
+BM25
+
+-
+
+DPR [22]
+
+-
+
+CoCondenser [16]
+
+-
+
+ColBERTv2 [48]
+
+-
+
+uniCOIL [30, 53]
+
+-
+
+DeepImpact [33, 53]
+
+-
+
+DeeperImpact [5]
+
+-
+
+BERT (dense) ‚Ä†
+
+-
+
+ModernBERT (dense) ‚Ä†
+
+-
+
+BEIR
+43.7 37.5 42.0 50.0 44.1 41.5
+42.1 44.2
+
+MSM MRR10 R1k
+
+18.4 85.3
+
+31.9 94.1
+
+38.2 98.4 39.7 98.5
+
+35.1
+
+-
+
+32.7 94.8
+
+37.3 96.8
+
+32.9 93.3
+
+32.9 94.8
+
+DL-19 nDCG10 R1k
+
+50.6 74.5
+
+61.1 74.2
+
+67.4 82.0 74.4 88.2
+
+69.3
+
+-
+
+69.5
+
+-
+
+-
+
+-
+
+65.7 64.7
+
+63.7 65.7
+
+SPLADE Family & Derivates
+
+Co-SelfDistil [14]
+
+1
+
+Co-EnsembleDistil [14] 1
+
+ESPLADE [11]
+
+1
+
+SPLADE-v3 [27]
+
+5
+
+Our Results ‚Ä†
+
+BERT (Splade)
+
+1
+
++ further MLM
+
+1
+
+ModernBERT (Splade) 1
+
++ further MLM
+
+1
+
++ lowercase input
+
+1
+
+ModernBERT-VT
+
+1
+
+51.2
+
+37.5
+
+98.5
+
+73.5 83.4
+
+50.9
+
+38.3 98.3
+
+73.1 83.0
+
+51.2 38.1 98.3
+
+-
+
+-
+
+52.0 40.0 98.7
+
+72.7
+
+83.2
+
+50.6 50.5 47.7 47.5 46.8 52.40.04
+
+37.5 37.7 35.7 35.4 36.3 38.30.08
+
+98.2 98.1 98.0 97.8 97.9 98.40.02
+
+72.8 72.6 66.3 69.0 69.2 73.70.7
+
+82.1 82.2 79.9 79.4 80.5 83.00.3
+
+focus on SPLADE-ensemble-distill, which matches our supervision
+and pipeline.
+6.1.1 The Vocabulary Gap Anomaly. As shown in Table 2, the dense retrieval results confirm the superiority of modern architectures: ModernBERT (dense) achieves an average nDCG@10 of 44.2 on BEIR, outperforming BERT (dense) at 42.1. However, this advantage vanishes when applying standard sparse fine-tuning. Naive ModernBERT (Splade) lags behind the older Co-Ensemble Distil (47.7 vs 50.9 on BEIR; 35.7 vs 38.3 MRR on MS MARCO), confirming that
+advanced encoders with raw vocabularies are ill-suited for sparse
+retrieval without adaptation.
+6.1.2 Effectiveness of Vocabulary Transfer. Applying VT effectively bridges this gap. Our ModernBERT-VT model achieves a BEIR score of 52.4, representing a substantial improvement over the naive
+
+implementation. In our internal comparison of "controlled" implementations (rows marked with ‚Ä†), we observe distinct trends. Naive vs. Lowercase. Simply forcing the input to be lowercased (+ lowercase input) provides mixed results. While it offers a slight relief for in-domain matching (improving MRR from 35.7 to 36.3), it degrades zero-shot performance on BEIR (dropping from 47.7 to 46.8). This suggests that while preprocessing can help align some surface forms, it fails to fully leverage the semantic capacity of the backbone and breaks the token integrity required for generalization. Ineffectiveness of Further MLM. Simply continuing MLM on the target corpus (+ further MLM) fails to improve performance (BEIR drops to 47.5), confirming the gains stem from VT rather than extra computation. The VT Advantage. ModernBERT-VT outperforms both the naive and lowercased variants by a wide margin, validating that proper vocabulary adaptation is essential to release the potential of ModernBERT.
+6.1.3 Comparison with State-of-the-Art. ModernBERT-VT establishes a new state-of-the-art on BEIR compared to other sparse retrievers. On BEIR, ModernBERT-VT (52.4) outperforms Co-Ensemble Distil (50.9) and even SPLADE-v3 (52.0), despite the latter utilizing a complex 5-teacher ensemble training pipeline. Table 1 confirms these gains maintain efficiency comparable to SPLADE baselines, validating that VT effectively unlocks ModernBERT‚Äôs robust generalization capabilities. On MS MARCO, ModernBERT-VT (38.3 MRR@10) surpasses all baselines except SPLADE-v3 (40.0). Crucially, SPLADE-v3 benefits from orthogonal enhancements (multistage ensemble distillation), whereas we use a standard singleteacher setup to strictly isolate the backbone‚Äôs impact. To verify statistical reliability, we additionally train ModernBERT-VT with five random seeds: the resulting small standard deviations (BEIR: ¬±0.04; MRR@10: ¬±0.08) confirm that our reported gains over baselines are not due to seed variance.
+6.1.4 Summary. Results show the "lag" in advanced encoders is a vocabulary alignment issue, not architectural. VT unlocks ModernBERT‚Äôs reasoning power for sparse retrieval, retaining its superior generalization and achieving competitive in-domain performance, effectively closing the dense-sparse gap.
+6.2 RQ2: Impact of Initialization Strategies and VT Components
+To verify our VT recipe, we conduct ablation studies on BEIR (OOD) and MS MARCO (In-Domain), examining embedding initialization
+
+408
+
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Table 3: Ablation on BEIR (OOD) and MS MARCO (InDomain). We study initialization strategies and VT components. ‚ÄúDirect‚Äù denotes fine-tuning without MLM; ‚ÄúAdapted‚Äù applies 20k steps (approx. 1 epoch) MLM before fine-tuning.
+
+Direct FT Adapted
+
+Model
+
+BEIR MSM BEIR MSM
+
+Baselines & Init
+
+ModernBERT (Splade) 47.7 35.7 -
+
+-
+
+VT (RandAll-Init)
+
+39.4 26.8 51.7 37.8
+
+VT (RandNew-Init) VT (Mean-Init) VT (SubToken-Init) VT (Semantic-Init)
+500 steps MLM
+
+50.2 37.0 52.0 38.1
+
+49.7 36.9 51.8 38.2
+
+49.3 37.7 52.3 37.8 51.1 37.5 52.4 38.3
+
+-
+
+- 52.2 38.0
+
+Component Ablation (Semantic-Init)
+
+w/o PDA
+
+50.9 37.5 52.2 38.1
+
+w/o OMC
+
+-
+
+- 52.1 38.0
+
+w/o APC
+
+50.7 37.3 48.8 37.4
+
+strategies and adaptation objectives (PDA, OMC, APC). Results are
+summarized in Table 3.
+6.2.1 Impact of Initialization Strategies. We compare Semantic-Init against several baselines: Rand-All (randomizes all embeddings); Rand-New (randomizes only non-overlapping tokens); Mean-Init (sets new tokens to the overlapping vocabulary centroid); and SubToken-Init (averages constituent sub-tokens). We report results for two settings: ‚ÄúDirect‚Äù and ‚ÄúAdapted‚Äù. Semantic-Init is superior to all other methods. Table 3 shows that Semantic-Init consistently outperforms other strategies. In the Direct setting, it provides a strong ‚Äúwarm-start‚Äù (51.1 on BEIR).
+MLM adaptation further boosts this to optimal performance (52.4).
+Surprisingly, just 500 MLM steps yield near-optimal results (52.2),
+validating that our method offers a high-quality starting point re-
+quiring minimal gradient updates to align the vocabulary. SubToken-Init is robust but suffers from semantic collapse in Direct FT. SubToken-Init is a competitive baseline when target embeddings are missing, matching Semantic-Init after adaptation (52.3 vs 52.4 on BEIR). However, in Direct fine-tuning, its high In-
+Domain accuracy (37.7) contrasts with a significant OOD drop (49.3).
+This discrepancy implies ‚Äúsemantic collapse,‚Äù where embeddings
+overfit the training domain while drifting from intrinsic semantics. Table 4 illustrates why SubToken-Init can be suboptimal. While effective for clean splits (e.g., ‚Äúnationalists‚Äù), SubToken-Init fails on ambiguous fragments like ‚Äúclears‚Äù (‚Üí ‚Äúcle‚Äù, ‚Äúars‚Äù) or ‚Äúcentimetres‚Äù (‚Üí ‚Äúcent‚Äù, ‚Äúimet‚Äù, ‚Äúres‚Äù). In contrast, Semantic-Init identifies robust neighbors independent of surface forms. Normalization compensates for random initialization. Surprisingly, even Rand-New surpasses the ModernBERT (Splade) baseline in both settings. This suggests that the gains from normalizing
+the sparse output space outweigh the degradation caused by ran-
+domly initializing a portion of the vocabulary.
+6.2.2 Impact of Adaptation Components. We dissect the VT adaptation phase by removing specific components from the optimal Semantic-Init configuration.
+
+Table 4: Case study of sub-token decompositions and top-5 semantic neighbors and weights for new tokens.
+1) Word: collaborations Sub-tokens: ["ÀôGcollabor", "ations"] Top-5: (ÀôGcollaborate, 0.123), (GÀôcollaboration, 0.118), (GÀôcollaborators, 0.107), (ÀôGcollaborated, 0.098), (GÀôcollaborative, 0.090) 2) Word: nationalists Sub-tokens: ["GÀônational", "ists"] Top-5: (nationalist, 0.192), (nationalism, 0.126), (liberals, 0.056), (conservatives, 0.044), (militants, 0.039) 3) Word: clears Sub-tokens: ["GÀôcle", "ars"] Top-5: (cleared, 0.165), (clearing, 0.064), (clearer, 0.049), (removes, 0.043), (facilitates, 0.030) 4) Word: centimetres Sub-tokens: ["ÀôGcent", "imet", "res"] Top-5: (centimeters, 0.178), (cm, 0.169), (kilograms, 0.068), (inches, 0.056), (kilometres, 0.051)
+Table 5: Sensitivity analysis of APC target activation rate on ModernBERT-VT. We report BEIR (nDCG10), FLOPs, and MS MARCO (MRR10, R1k). Our default Ì†µÌ±ê=5 falls between the 30% and 40% activation rate settings.
+Act. Rate BEIR FLOPs MRR10 R1k 10% 51.8 10.69 38.5 98.4 20% 52.1 10.20 38.3 98.4 30% 52.2 9.56 38.0 98.4 40% 52.4 8.92 38.3 98.4 50% 52.4 7.96 38.0 98.5 60% 52.0 6.59 37.8 98.3 70% 51.0 5.29 37.4 98.3 80% 48.9 4.46 37.3 98.2 90% 48.0 4.25 37.2 98.1
+Prior-Aware Distribution Alignment (PDA) and Overlap-Aware Masking Curriculum (OMC). Both components are vital for performance. Removing PDA degrades in-domain (MS MARCO MRR: 38.3 ‚Üí 38.1) and OOD metrics, while removing OMC leads to suboptimal convergence. Together, they ensure the model learns new vocabulary effectively without overfitting or forgetting pre-trained knowledge of overlapping tokens. The Critical Role of Activation Potential Calibration (APC). Removing APC causes the most significant impact. We find that MLM adaptation sharpens output logits, making them ill-positioned for SPLADE‚Äôs ReLU activation. This causes instability: without APC, the ‚ÄúAdapted‚Äù model performs worse on BEIR (48.8) than the ‚ÄúDirect‚Äù baseline (50.7). APC realigns the activation potential, allowing sparsity regularization to operate effectively and translating semantic gains into retrieval performance. Sensitivity to APC Target Activation Rate. Table 5 reports results across target activation rates from 10% to 90%. BEIR performance forms a plateau in the 30‚Äì50% activation rate range (52.2‚Äì 52.4), indicating that the method is robust to the exact choice of Ì†µÌ±ê and does not require per-backbone tuning. Above 60% activation rate, excessive sparsity suppression starves the sparse representation of active dimensions, degrading OOD generalization sharply.
+
+409
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Zhichao Geng and Yang Yang
+
+Table 6: Full-vocabulary transfer vs. ESPLADE-style headonly adaptation.
+
+Model
+
+BEIR
+
+Direct Fine-tuning (No Adaptation)
+
+ModernBERT-ESPLADE
+
+49.4
+
+ModernBERT-VT (Ours)
+
+51.1
+
+Adapted Models
+
+ModernBERT-ESPLADE + EMLM 48.0
+
+ModernBERT-ESPLADE + SAP 50.5
+
+ModernBERT-VT (Ours)
+
+52.4
+
+MSM MRR10 R1k
+36.7 98.4 37.5 97.9
+35.6 98.3 37.6 98.3 38.3 98.4
+
+DL-19 nDCG10 R1k
+72.4 80.0 71.9 79.7
+69.1 79.6 71.4 81.9 73.7 83.0
+
+Below 20%, the increased activation density raises FLOPs without improving retrieval quality. In-domain MS MARCO metrics remain stable throughout (MRR@10: 37.2‚Äì38.5), confirming that APC primarily governs the effectiveness‚Äìefficiency trade-off for out-of-domain transfer. Our default Ì†µÌ±ê=5 falls between the 30% and 40% activation rate settings, sitting squarely within this plateau and balancing strong BEIR performance with moderate computational cost.
+6.3 RQ3: Full-Vocabulary Transfer vs. Head-Only Adaptation
+We compare full-vocabulary transfer (VT) against head-only adaptation, a natural alternative where the backbone tokenizer is kept intact while only the output decoder head is replaced to match the target vocabulary. This design, exemplified by ESPLADE [11], aims to decouple the encoder‚Äôs input space from its output feature space. Experimental Setup We implement ModernBERT-ESPLADE by replacing only the importance head with our semantic initialization. We further evaluate two adaptation strategies: (1) +EMLM, which applies the unsupervised task from [11]; and (2) +SAP, which distills sparse lexical representations from a strong teacher (SPLADE-v3) following MILCO [41]. VT Outperforms Head-only Adaptation As shown in Table 6, full-vocabulary transfer consistently dominates head-only designs. Even without adaptation, VT surpasses ModernBERT-ESPLADE by +1.7 BEIR nDCG@10, suggesting that aligning the input interface with the target domain is crucial. While SAP improves performance, it remains inferior to VT across all benchmarks (e.g., 50.5 vs. 52.4 on BEIR) and requires an additional dependency on a teacher model. The Alignment Bottleneck Notably, EMLM degrades performance in our setting (49.4 ‚Üí 48.0). We attribute this to the manyto-one mapping conflict: when the target vocabulary is more granular than the source (target tokens Ì†µÌ±Å > source tokens Ì†µÌ±Ä), ESPLADE‚Äôs ‚Äúfirst-overlap‚Äù supervision forces Ì†µÌ±Å labels onto a single source position. This ill-defined mapping creates ambiguous training signals that confuse the model. Importantly, this issue is avoided in the original EMLM setting, where the target vocabulary is a word-level unigram lexicon instead of sub-tokens. In contrast, VT unifies the input and output tokenization for MLM training. Conclusion Modifying only the language-model head is sub-optimal. Because the input embedding space remains unchanged, the encoder still organizes representations around the source subword units, and the new head must learn a difficult post-hoc translation into the target sparse vocabulary from sparse retrieval supervision
+
+Table 7: Generalization of VT Across Other Backbones. We report average nDCG10 on BEIR, and MRR/nDCG metrics for MS MARCO and DL-2019. The best results for each backbone are bolded.
+
+Model
+RoBERTa-base SPLADE
++ lowercase input VT (Ours)
+
+BEIR
+48.0 48.7 50.4
+
+MSM MRR10 R1k
+35.1 97.8 35.7 97.9 37.7 98.3
+
+DL-19 nDCG10 R1k
+69.4 78.6 70.5 80.0 74.3 82.5
+
+RoBERTa-large
+
+SPLADE
+
+1.4 0.7 19.9 0.2 4.6
+
++ lowercase input 0.8 0.1 8.9 0.0 0.6
+
+VT (Ours)
+
+51.3 38.7 98.3 73.0 81.6
+
+bert-base-cased
+
+SPLADE
+
+10.6 5.9 57.5 15.2 27.7
+
++ lowercase input 27.8 22.8 85.4 44.8 50.6
+
+VT (Ours)
+
+50.2 37.4 98.2 71.7 82.1
+
+alone. VT is essential to fully synchronize the model‚Äôs internal reasoning with the sparse retrieval objective.
+6.4 RQ4: Generalization Across Different Backbones
+To assess the universality of our approach, we extend VT to several widely used encoder architectures, including RoBERTa-base, RoBERTa-large, and BERT-base-cased. Note that RoBERTa models employ a case-sensitive BPE tokenizer with a vocabulary size of 50,265, while BERT-base-cased uses a case-sensitive WordPiece tokenizer with 28,996 tokens. In this section, we use VT to migrate each backbone‚Äôs native vocabulary to the vocabulary of bert-base-uncased, while keeping all other settings identical to those used in Table 2, including the training protocol and distillation pipeline. Specifically, for RoBERTa, overlapping tokens account for 59.6% and additional tokens for 40.4%; for BERT-base-cased, overlapping tokens constitute 60.9% and new tokens 39.1%. The results in Table 7 reveal several key insights: The vocabulary gap is universal. The performance degradation is not unique to ModernBERT: standard SPLADE fine-tuning on RoBERTa-base (48.0 nDCG@10 on BEIR) lags behind the BERT-base baseline (50.6). More strikingly, RoBERTa-large and BERT-basecased suffer from dense collapse due to universally high activation values, yielding near-zero performance (e.g., 1.4 and 10.6 on BEIR). This indicates that raw, case-sensitive vocabularies are fundamentally incompatible with sparse retrieval objectives across model families and scales. VT consistently restores and improves performance. Applying VT closes these gaps across all backbones. In particular, VT elevates RoBERTa-large from a non-functional regime (1.4) to strong performance (51.3 on BEIR), surpassing the BERT-base baseline and matching the gains observed with ModernBERT. VT is robust to model scale and tokenizer type. Its outstanding performance on both RoBERTa-large (355M parameters) and BERT-base-cased (wordpiece tokenizer) highlights VT‚Äôs ability to
+
+410
+
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Table 8: Performance of VT-adapted models on Inferencefree LSR tasks. Follow Shen et al. [51], we employ IDF enhancement [18] and ‚Ñì0 masked flops [51].
+
+Table 9: Effectiveness of Domain-Specific Vocabulary Transfer. Results are nDCG10 (Mean ¬± Std) over 5 runs. ‚ÄúFrag.‚Äù denotes the fragmentation rate (Tokens/Word).
+
+Model
+Baselines BM25 SPLADE-v3-doc [27]
+
++IDF +‚Ñì0 nDCG10 FLOPS doc_len
+
+‚Äì ‚Äì 44.5 ‚Äì ‚Äì 46.8
+
+‚Äì
+
+‚Äì
+
+3.3 240.3
+
+Inference-free Models
+
+Nardini et al. [40]
+
+‚úì ‚Äì 48.9
+
+Geng et al. [18]
+
+‚úì ‚Äì 50.4
+
+CoCondenser-IDF [51] ‚úì
+
+49.5
+
+CoCondenser-Ì†µÌ±ô0 [51] ‚úì ‚úì 50.3
+
+-
+
+-
+
+2.1 248.6
+
+2.4 327.2
+
+2.1 275.0
+
+ModernBERT Adaptation ‚Ä†
+
+ModernBERT (naive) ‚úì ‚úì 44.4
+
++ lowercase input
+
+‚úì ‚úì 49.5
+
+ModernBERT-VT ModernBERT-VT
+
+‚úì
+
+51.4
+
+‚úì ‚úì 51.5
+
+1.7 337.4 2.1 296.9 2.1 286.8 2.1 265.3
+
+seamlessly adapt to larger parameter spaces and diverse tokenization schemes, all without the need for any additional continuous pre-training.
+Overall, these results suggest that VT is a model-agnostic solution, providing a robust pathway for integrating diverse encoder architectures into the sparse retrieval paradigm by directly resolving the underlying lexical mismatch.
+6.5 RQ5: Generalization to Inference-Free Retrieval
+To verify the robustness of VT across different sparse retrieval architectures, we evaluate its performance in an inference-free setting [18, 51]. Following the experimental protocol of Shen et al. [51], we maintain an identical training pipeline, dataset, and hyperparameter configuration, replacing only the backbone encoder to ModernBERT to isolate the impact of VT. The results in Table 8 reveal several key insights: Persistence of the Vocabulary Gap. Similar to the standard SPLADE setting, the naive ModernBERT underperforms significantly in the inference-free regime, with its 44.4 NDCG@10 failing to even match the BM25 baseline. Notably, the naive model yields longer document lengths yet lower FLOPS than baselines, suggesting that the lexical mismatch of surface variants is more pronounced in the inference-free architecture. Effectiveness of VT. ModernBERT-VT effectively bridges this gap, achieving a state-of-the-art NDCG@10 of 51.5. This represents a substantial improvement over both the SPLADE-v3 baseline and the ‚Ñì0-enhanced models [51]. Efficiency Synergy. When combined with Ì†µÌ±ô0-flops and Ì†µÌ±ô0-activation, ModernBERT-VT achieves the best balance between effectiveness and efficiency, yielding the shortest average document length (265.3) and competitive FLOPs (2.1).
+These findings demonstrate that the benefits of VT are not limited to dual-encoder sparse retrievers but extend to high-efficiency, inference-free indices, allowing modern backbones to realize their full potential in latency-critical applications.
+
+Model
+ModernBERT-base ModernBERT-VT ModernBERT-VT ModernBERT-VT ModernBERT-VT ModernBERT-VT
+
+Vocab Size
+50k
+10k 20k 30k 40k 50k
+
+ChemHotpotQA Frag. nDCG10
+1.36 0.526 ¬± 0.081
+1.53 0.690 ¬± 0.010 1.40 0.720 ¬± 0.039 1.35 0.688 ¬± 0.025 1.32 0.756 ¬± 0.033 1.30 0.737 ¬± 0.026
+
+ChemNQ Frag. nDCG10
+1.33 0.271 ¬± 0.031
+1.49 0.412 ¬± 0.016 1.38 0.342 ¬± 0.023 1.33 0.329 ¬± 0.011 1.31 0.322 ¬± 0.045 1.30 0.307 ¬± 0.021
+
+6.6 RQ6: Domain Specialization via Vocabulary Transfer
+Learned Sparse Retrieval (LSR) is particularly sensitive to tokenization in specialized domains (e.g., Chemistry), where generalpurpose tokenizers often over-fragment technical terms. We investigate whether VT can effectively migrate a general backbone to a domain-specific vocabulary synthesized from scratch. Experimental Setup We train five BPE tokenizers (sizes 10k‚Äì50k) on the dolma-chem corpus [4], utilizing BERT-style normalization (lowercase, stripping accents). We migrate ModernBERT-base to these vocabularies using VT with sub-token initialization, followed by a brief MLM adaptation (3k steps). Models are fine-tuned on 200k chemistry query-document pairs using InfoNCE loss. We evaluate on ChemHotpotQA and ChemNQ [23]. Due to the limited size of the training data, we observed variance in model performance. To ensure the reliability of our results, we report the mean and standard deviation across five random seeds. Results and analysis VT markedly improves cross-domain transfer to chemistry, yielding large gains over the original generaldomain vocabulary on both datasets. Across vocab sizes, fragmentation decreases monotonically as expected, but retrieval performance does not: ChemHotpotQA peaks at 40k, whereas ChemNQ peaks at 10k. This decoupling indicates that reduced token fragmentation is beneficial but insufficient to predict adaptation quality. With limited domain MLM (3k steps) and only 200k supervised pairs, larger vocabularies introduce more rare sub-tokens whose embeddings and lexical weights are weakly trained, which can increase variance and hurt generalization (notably on ChemNQ). Overall, these results support VT as an effective mechanism for cross-domain adaptation of sparse retrievers, while highlighting that vocab-size selection remains a non-trivial trade-off between tokenization adequacy and parameter/data efficiency.
+7 Conclusion
+In this work, we demonstrate that the performance degradation of advanced encoders in sparse retrieval is not an architectural deficiency but a consequence of the vocabulary gap. By shifting from lossless-reconstruction-oriented modern tokenization to normalized, representation-compatible vocabularies, we unlock the reasoning power of next-generation backbones for lexical matching. Our proposed VT method provides a robust and efficient solution, allowing models like ModernBERT and RoBERTa to adapt to
+
+411
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+sparse-friendly vocabularies via geometric initialization and minimal adaptation steps. VT not only restores the competitiveness of these models but establishes new state-of-the-art results across outof-domain benchmarks and inference-free architectures. Ultimately, our findings highlight that vocabulary design is a fundamental bottleneck in neural sparse retrieval and offer a universal recipe to bridge the divide between modern foundation models and sparse retrieval objectives.
+A Per-Seed Results for ModernBERT-VT
+
+Table 10: Per-seed results for ModernBERT-VT. We report
+BEIR nDCG10, MS MARCO MRR10 / R1k, and TREC DL-19 nDCG10 / R1k. The last two rows summarize mean and standard deviation over the five seeds.
+
+Seed
+42 1 2 3 4
+
+BEIR nDCG10
+52.44 52.36 52.38 52.36 52.35
+
+MS MARCO
+
+DL-19
+
+MRR10 R1k nDCG10 R1k
+
+38.38 38.27 38.17 38.32 38.23
+
+98.37 98.40 98.41 98.39 98.40
+
+73.90 72.93 73.15 74.73 73.98
+
+83.10 83.30 83.02 82.66 82.77
+
+Mean 52.38 38.27 98.39 73.74 82.97
+
+Std
+
+0.04 0.08 0.02 0.69 0.27
+
+To support the mean ¬± std statistics reported for ModernBERTVT in Table 2, we list the raw per-seed results in Table 10. All five runs share identical training configurations, differing only in the random seed used for data shuffling and parameter initialization of non-transferred components. The seed originally reported in the main text is 42; the additional four seeds (1, 2, 3, 4) were run post-hoc to quantify variance.
+
+B Proof of Theorem 3.2
+
+For a score class F , write the empirical Rademacher complexity
+
+‚ÑúÀÜ Ì†µÌ±õ (F ) = EÌ†µÌºé
+
+1
+
+sup
+Ì†µÌ±ì
+
+‚ààF
+
+Ì†µÌ±õ
+
+Ì†µÌ±õ Ì†µÌ±ñ =1
+
+Ì†µÌºéÌ†µÌ±ñ
+
+Ì†µÌ±ì
+
+(Ì†µÌ±ßÌ†µÌ±ñ
+
+)
+
+.
+
+Lemma B.1 (Uniform generalization for bounded Ì†µÌ∞ø-Lipschitz
+losses). Let ‚Ñì : R ‚Üí [0, 1] be Ì†µÌ∞ø-Lipschitz and F be any real-valued score class. Then for any Ì†µÌªø ‚àà (0, 1), with probability at least 1 ‚àí Ì†µÌªø,
+
+‚àöÔ∏É
+
+sup L (Ì†µÌ±ì ) ‚àí LÀÜÌ†µÌ±õ (Ì†µÌ±ì )
+
+‚â§ 2Ì†µÌ∞ø ‚ÑúÀÜ Ì†µÌ±õ (F ) + Ì†µÌ∞∂gen
+
+log(1/Ì†µÌªø )
+,
+Ì†µÌ±õ
+
+Ì†µÌ±ì ‚àà F
+
+for a universal constant Ì†µÌ∞∂gen > 0.
+
+Proof. Let G = {‚Ñì ‚ó¶ Ì†µÌ±ì : Ì†µÌ±ì ‚àà F } ‚äÇ [0, 1]. Standard sym-
+
+metrization gives E
+
+sup
+Ì†µÌ±î
+
+‚àà
+
+G
+
+(PÌ†µÌ±î
+
+‚àí
+
+PÀÜÌ†µÌ±î)
+
+‚â§ 2‚ÑúÀÜÌ†µÌ±õ (G), and Ledoux‚Äì
+
+Talagrand contraction yields ‚ÑúÀÜÌ†µÌ±õ (G) ‚â§ Ì†µÌ∞ø ‚ÑúÀÜÌ†µÌ±õ (F ) (e.g., [28, 38]). Since G ‚äÇ [0, 1], changing one sample changes the supremum by
+
+at most 1/Ì†µÌ±õ, so McDiarmid‚Äôs inequality converts the expectation
+
+bound to the stated high-probability form, absorbing numerical
+
+constants into Ì†µÌ∞∂gen [36].
+
+‚ñ°
+
+Zhichao Geng and Yang Yang
+
+Lemma B.2 (RC transfer between Ì†µÌ±â and Ì†µÌ±â ‚Ä≤). Under (RC‚òÖ) and Ì†µÌ∞ø-Lipschitz ‚Ñì,
+
+inf L (‚Ñé) ‚â§ inf L (‚Ñé) + Ì†µÌ∞ø Ì†µÌºÄRC.
+
+‚Ñé ‚àà HÌ†µÌ±â ‚Ä≤
+
+‚Ñé ‚àà HÌ†µÌ±â
+
+Proof. Fix Ì†µÌªΩ ‚â• 0 with ‚à•Ì†µÌªΩ ‚à•1 ‚â§ Ì†µÌ∞µ. By (RC‚òÖ), there exists Ì†µÌªΩ‚Ä≤ ‚â• 0,
+
+‚à•Ì†µÌªΩ‚Ä≤ ‚à•1
+
+‚â§
+
+Ì†µÌ∞µ
+
+such
+
+that
+
+sup(Ì†µÌ±û,Ì†µÌ±ë )
+
+|‚ü®Ì†µÌªΩ, Ì†µÌ±¢Ì†µÌºÉ (Ì†µÌ±û, Ì†µÌ±ë)‚ü©
+
+‚àí
+
+‚ü®Ì†µÌªΩ‚Ä≤, Ì†µÌ±¢‚Ä≤ (Ì†µÌ±û, Ì†µÌ±ë)‚ü©|
+Ì†µÌºÉ
+
+‚â§
+
+Ì†µÌºÄRC.
+
+Applying Ì†µÌ∞ø-Lipschitz ‚Ñì, taking expectations, and then taking infima
+
+over feasible Ì†µÌªΩ proves the claim.
+
+‚ñ°
+
+Proof of Theorem 3.2. Let ‚ÑéÀÜÌ†µÌ∞∫ ‚àà HÌ†µÌ±â ‚Ä≤ be an ERM and let ‚Ñé‚òÖ ‚àà arg min‚Ñé‚àà HÌ†µÌ±â ‚Ä≤ L (‚Ñé). By ERM optimality,
+
+L (‚ÑéÀÜÌ†µÌ∞∫ ) ‚àí L (‚Ñé‚òÖ) ‚â§ L (‚ÑéÀÜÌ†µÌ∞∫ ) ‚àí LÀÜÌ†µÌ±õ (‚ÑéÀÜÌ†µÌ∞∫ ) + LÀÜÌ†µÌ±õ (‚Ñé‚òÖ) ‚àí L (‚Ñé‚òÖ)
+
+‚â§ 2 sup L (‚Ñé) ‚àí LÀÜÌ†µÌ±õ (‚Ñé) .
+
+(11)
+
+‚Ñé ‚àà HÌ†µÌ±â ‚Ä≤
+
+Applying Lemma B.1 to HÌ†µÌ±â ‚Ä≤ and using (3) gives, with prob. ‚â• 1 ‚àí Ì†µÌªø,
+
+‚àöÔ∏É
+
+L (‚ÑéÀÜÌ†µÌ∞∫ ) ‚àí inf L (‚Ñé) ‚â§ 4Ì†µÌ∞ø ‚ÑúÀÜ Ì†µÌ±õ (HÌ†µÌ±â ‚Ä≤ ) + 2Ì†µÌ∞∂gen
+‚Ñé ‚àà HÌ†µÌ±â ‚Ä≤
+
+log(1/Ì†µÌªø ) Ì†µÌ±õ
+
+‚àöÔ∏É
+
+‚â§ 4Ì†µÌ∞µÌ†µÌ∞ø ‚ÑúÀÜ Ì†µÌ±õ (WÌ†µÌ±â ‚Ä≤ ; ‚à• ¬∑ ‚à•‚àû) + 2Ì†µÌ∞∂gen
+
+log(1/Ì†µÌªø )
+.
+Ì†µÌ±õ
+
+(12)
+
+Finally, Lemma B.2 yields inf‚Ñé‚àà HÌ†µÌ±â ‚Ä≤ L (‚Ñé) ‚â§ inf‚Ñé‚àà HÌ†µÌ±â L (‚Ñé) + Ì†µÌ∞øÌ†µÌºÄRC,
+
+and combining with (12) proves (6).
+
+‚ñ°
+
+References
+[1] Mikel Artetxe, Sebastian Ruder, and Dani Yogatama. 2020. On the cross-lingual transferability of monolingual representations. In Proceedings of the 58th annual meeting of the association for computational linguistics. 4623‚Äì4637.
+[2] Yang Bai, Xiaoguang Li, Gang Wang, Chaoliang Zhang, Lifeng Shang, Jun Xu,
+Zhaowei Wang, Fangshan Wang, and Qun Liu. 2020. SparTerm: Learning termbased sparse representation for fast text retrieval. arXiv preprint arXiv:2010.00768 (2020).
+[3] Peter L. Bartlett and Shahar Mendelson. 2002. Rademacher and Gaussian complexities: Risk bounds and structural results. Journal of Machine Learning Research 3 (2002), 463‚Äì482.
+[4] BASF-AI. 2025. dolma-chem-only-query-generated. Hugging Face
+Datasets. https://huggingface.co/datasets/BASF-AI/dolma-chem-only-query-
+generated Chemistry-focused query-generated subset; accessed 2025-12-26.
+[5] Soyuj Basnet, Jerry Gou, Antonio Mallia, and Torsten Suel. 2024. Deeperimpact: Optimizing sparse learned index structures. arXiv preprint arXiv:2405.17093 (2024).
+[6] Piotr Bojanowski, Edouard Grave, Armand Joulin, and Tomas Mikolov. 2017. Enriching word vectors with subword information. Transactions of the association for computational linguistics 5 (2017), 135‚Äì146.
+[7] Nick Craswell, Bhaskar Mitra, Emine Yilmaz, Daniel Campos, Jimmy Lin, Ellen M
+Voorhees, and Ian Soboroff. 2025. Overview of the TREC 2022 deep learning track. arXiv preprint arXiv:2507.10865 (2025). [8] Zhuyun Dai and Jamie Callan. 2020. Context-aware term weighting for first stage passage retrieval. In Proceedings of the 43rd International ACM SIGIR conference on research and development in Information Retrieval. 1533‚Äì1536. [9] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. 2019. Bert:
+Pre-training of deep bidirectional transformers for language understanding. In Proceedings of the 2019 conference of the North American chapter of the association for computational linguistics: human language technologies, volume 1 (long and short papers). 4171‚Äì4186. [10] Konstantin Dobler and Gerard de Melo. 2023. FOCUS: Effective Embedding Initialization for Monolingual Specialization of Multilingual Models. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, Houda Bouamor, Juan Pino, and Kalika Bali (Eds.). Association for Computational
+Linguistics, Singapore, 13440‚Äì13454. doi:10.18653/v1/2023.emnlp-main.829
+[11] Jeffrey M Dudek, Weize Kong, Cheng Li, Mingyang Zhang, and Michael Bender-
+sky. 2023. Learning Sparse Lexical Representations Over Specified Vocabularies for Retrieval. In Proceedings of the 32nd ACM International Conference on Information and Knowledge Management. 3865‚Äì3869.
+
+412
+
+Why Advanced Encoders Lag on Sparse Retrieval? The Answer and an Approach to Bridging Vocabulary Gaps
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+[12] Hicham El Boukkouri, Olivier Ferret, Thomas Lavergne, Hiroshi Noji, Pierre
+Zweigenbaum, and Jun‚Äôichi Tsujii. 2020. CharacterBERT: Reconciling ELMo
+and BERT for word-level open-vocabulary representations from characters. In Proceedings of the 28th international conference on computational linguistics. 6903‚Äì 6915.
+[13] Thibault Formal, Carlos Lassance, Benjamin Piwowarski, and St√©phane Clinchant.
+2021. SPLADE v2: Sparse Lexical and Expansion Model for Information Retrieval.
+doi:10.48550/ARXIV.2109.10086
+[14] Thibault Formal, Carlos Lassance, Benjamin Piwowarski, and St√©phane Clinchant.
+2022. From distillation to hard negative sampling: Making sparse neural ir models more effective. In Proceedings of the 45th international ACM SIGIR conference on research and development in information retrieval. 2353‚Äì2359. [15] Thibault Formal, Benjamin Piwowarski, and St√©phane Clinchant. 2021. SPLADE: Sparse lexical and expansion model for first stage ranking. In Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval. 2288‚Äì2292. [16] Luyu Gao and Jamie Callan. 2021. Condenser: a Pre-training Architecture for Dense Retrieval. In Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing. 981‚Äì993. [17] Luyu Gao, Zhuyun Dai, and Jamie Callan. 2021. COIL: Revisit exact lexical match in information retrieval with contextualized inverted list. arXiv preprint arXiv:2104.07186 (2021). [18] Zhichao Geng, Yiwen Wang, Dongyu Ru, and Yang Yang. 2024. Towards competitive search relevance for inference-free learned sparse retrievers. arXiv preprint arXiv:2411.04403 (2024). [19] Roger A. Horn and Charles R. Johnson. 2013. Matrix Analysis (2 ed.). Cambridge University Press.
+[20] Sham M. Kakade, Karthik Sridharan, and Ambuj Tewari. 2008. On the Com-
+plexity of Linear Prediction: Risk Bounds, Margin Bounds, and Regularization. In Advances in Neural Information Processing Systems 21, Daphne Koller, Dale Schuurmans, Yoshua Bengio, and L√©on Bottou (Eds.). Curran Associates, Inc.,
+Vancouver, Canada, 793‚Äì800. https://proceedings.neurips.cc/paper/2008/hash/
+5b69b9cb83065d403869739ae7f0995e- Abstract.html
+[21] Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey
+Edunov, Danqi Chen, and Wen-tau Yih. 2020. Dense Passage Retrieval for OpenDomain Question Answering. In Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP). Association for Computational Linguistics, Online, 6769‚Äì6781.
+[22] Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey
+Edunov, Danqi Chen, and Wen-tau Yih. 2020. Dense Passage Retrieval for OpenDomain Question Answering. In Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP). 6769‚Äì6781. [23] Ali Shiraee Kasmaee, Mohammad Khodadad, Mohammad Arshi Saloot, Nick
+Sherck, Stephen Dokas, Hamidreza Mahyar, and Soheila Samiee. 2024. ChemTEB:
+Chemical Text Embedding Benchmark, an Overview of Embedding Models Performance & Efficiency on a Specific Domain. arXiv preprint arXiv:2412.00532 (2024).
+[24] Hiun Kim, Tae Kwan Lee, and Taeryun Won. 2025. The Role of Vocabularies in Learning Sparse Representations for Ranking. arXiv preprint arXiv:2509.16621 (2025).
+[25] Taku Kudo. 2018. Subword regularization: Improving neural network translation models with multiple subword candidates. arXiv preprint arXiv:1804.10959 (2018).
+[26] Carlos Lassance and St√©phane Clinchant. 2022. An efficiency study for SPLADE models. In Proceedings of the 45th International ACM SIGIR Conference on Research and Development in Information Retrieval. 2220‚Äì2226.
+[27] Carlos Lassance, Herv√© D√©jean, Thibault Formal, and St√©phane Clinchant. 2024. SPLADE-v3: New baselines for SPLADE. arXiv preprint arXiv:2403.06789 (2024).
+[28] Michel Ledoux and Michel Talagrand. 1991. Probability in Banach Spaces: Isoperimetry and Processes. Springer.
+[29] Yibin Lei, Tao Shen, Yu Cao, and Andrew Yates. 2025. Enhancing lexicon-based text embeddings with large language models. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). 18986‚Äì19001.
+[30] Jimmy Lin and Xueguang Ma. 2021. A few brief notes on deepimpact, coil, and a conceptual framework for information retrieval techniques. arXiv preprint arXiv:2106.14807 (2021).
+[31] Emmanouil Georgios Lionis, Jia-Huei Ju, Angelos Nalmpantis, Casper Thuis, Sean
+MacAvaney, and Andrew Yates. 2026. To Case or Not to Case: An Empirical Study in Learned Sparse Retrieval. In European Conference on Information Retrieval. Springer, 512‚Äì528.
+[32] Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer
+Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov. 2019. RoBERTa: A Robustly Optimized BERT Pretraining Approach. arXiv preprint arXiv:1907.11692 (2019). https://arxiv.org/abs/1907.11692
+[33] Antonio Mallia, Omar Khattab, Torsten Suel, and Nicola Tonellotto. 2021. Learning Passage Impacts for Inverted Indexes. In Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval. Association for Computing Machinery, Virtual Event, Canada, 1723‚Äì1727.
+
+[34] Christopher D. Manning, Prabhakar Raghavan, and Hinrich Sch√ºtze. 2008. Introduction to Information Retrieval. Cambridge University Press.
+[35] Andre Martins and Ramon Astudillo. 2016. From softmax to sparsemax: A sparse model of attention and multi-label classification. In International conference on machine learning. PMLR, 1614‚Äì1623.
+[36] Colin McDiarmid. 1989. On the Method of Bounded Differences. In Surveys in Combinatorics. Vol. 141. Cambridge University Press, 148‚Äì188.
+[37] Benjamin Minixhofer, Fabian Paischer, and Navid Rekabsaz. 2022. WECHSEL:
+Effective initialization of subword embeddings for cross-lingual transfer of monolingual language models. In Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. 3992‚Äì4006. [38] Mehryar Mohri, Afshin Rostamizadeh, and Ameet Talwalkar. 2018. Foundations of Machine Learning (2 ed.). MIT Press, Cambridge, MA. https://mitpress.mit. edu/9780262039406/foundations- of- machine- learning/
+[39] Nandini Mundra, Aditya Nanda Kishore Khandavally, Raj Dabre, Ratish Pudup-
+pully, Anoop Kunchukuttan, and Mitesh M Khapra. 2024. An empirical compari-
+son of vocabulary expansion and initialization approaches for language models. In Proceedings of the 28th Conference on Computational Natural Language Learning. 84‚Äì104.
+[40] Franco Maria Nardini, Thong Nguyen, Cosimo Rulli, Rossano Venturini, and
+Andrew Yates. 2025. Effective inference-free retrieval for learned sparse representations. In Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval. 2936‚Äì2940. [41] Thong Nguyen, Yibin Lei, Jia-Huei Ju, Eugene Yang, and Andrew Yates. 2025.
+Milco: Learned Sparse Retrieval Across Languages via a Multilingual Connector. arXiv preprint arXiv:2510.00671 (2025). [42] Tri Nguyen, Mir Rosenberg, Xia Song, Jianfeng Gao, Saurabh Tiwary,
+Rangan Majumder, and Li Deng. 2016. MS MARCO: A Human Gen-
+erated MAchine Reading COmprehension Dataset. (November 2016).
+https://www.microsoft.com/en- us/research/publication/ms- marco- human-
+generated- machine- reading- comprehension- dataset/
+[43] Rodrigo Nogueira, Wei Yang, Jimmy Lin, and Kyunghyun Cho. 2019. Document expansion by query prediction. arXiv preprint arXiv:1904.08375 (2019).
+[44] Biswajit Paria, Chih-Kuan Yeh, Ian EH Yen, Ning Xu, Pradeep Ravikumar, and
+Barnab√°s P√≥czos. 2020. Minimizing flops to learn efficient sparse representations. arXiv preprint arXiv:2004.05665 (2020). [45] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory
+Chanan, Trevor Killeen, Zeming Lin, Natalia Gimelshein, Luca Antiga, et al. 2019. Pytorch: An imperative style, high-performance deep learning library. Advances in neural information processing systems 32 (2019). [46] Stephen Robertson, Hugo Zaragoza, et al. 2009. The probabilistic relevance framework: BM25 and beyond. Foundations and Trends¬Æ in Information Retrieval 3, 4 (2009), 333‚Äì389.
+[47] Stephen E Robertson, Steve Walker, Susan Jones, Micheline M Hancock-Beaulieu, Mike Gatford, et al. 1995. Okapi at TREC-3. British Library Research and Development Department.
+[48] Keshav Santhanam, Omar Khattab, Jon Saad-Falcon, Christopher Potts, and Matei
+Zaharia. 2022. ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction. In Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. 3715‚Äì3734.
+[49] Mike Schuster and Kaisuke Nakajima. 2012. Japanese and korean voice search. In 2012 IEEE international conference on acoustics, speech and signal processing (ICASSP). IEEE, 5149‚Äì5152.
+[50] Rico Sennrich, Barry Haddow, and Alexandra Birch. 2016. Neural machine translation of rare words with subword units. In Proceedings of the 54th annual meeting of the association for computational linguistics (volume 1: long papers). 1715‚Äì1725.
+[51] Xinjie Shen, Zhichao Geng, and Yang Yang. 2025. Exploring l0 Sparsification for Inference-free Sparse Retrievers. In Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval. 2572‚Äì 2576.
+[52] Nandan Thakur, Nils Reimers, Andreas R√ºckl√©, Abhishek Srivastava, and Iryna
+Gurevych. 2021. Beir: A heterogenous benchmark for zero-shot evaluation of information retrieval models. arXiv preprint arXiv:2104.08663 (2021). [53] Nandan Thakur, Kexin Wang, Iryna Gurevych, and Jimmy Lin. 2023. Sprint: A
+unified toolkit for evaluating and demystifying zero-shot neural sparse retrieval. In Proceedings of the 46th International ACM SIGIR Conference on Research and Development in Information Retrieval. 2964‚Äì2974. [54] Benjamin Warner, Antoine Chaffin, Benjamin Clavi√©, Orion Weller, Oskar Hall-
+str√∂m, Said Taghadouini, Alexis Gallagher, Raja Biswas, Faisal Ladhak, Tom
+Aarsen, et al. 2025. Smarter, better, faster, longer: A modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). 2526‚Äì2547. [55] Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue,
+Anthony Moi, Pierric Cistac, Tim Rault, R√©mi Louf, Morgan Funtowicz, et al.
+
+413
+
+SIGIR ‚Äô26, July 20‚Äì24, 2026, Melbourne, VIC, Australia
+
+Zhichao Geng and Yang Yang
+
+2019. Huggingface‚Äôs transformers: State-of-the-art natural language processing. arXiv preprint arXiv:1910.03771 (2019). [56] Lee Xiong, Chenyan Xiong, Ye Li, Kwok-Fung Tang, Jialin Liu, Paul N. Bennett,
+Junaid Ahmed, and Arnold Overwijk. 2021. Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval. In Proceedings of the 9th International Conference on Learning Representations (ICLR). arXiv:2007.00808. [57] Lee Xiong, Chenyan Xiong, Ye Li, Kwok-Fung Tang, Jialin Liu, Paul Bennett,
+Junaid Ahmed, and Arnold Overwijk. 2020. Approximate nearest neighbor negative contrastive learning for dense text retrieval. arXiv preprint arXiv:2007.00808
+
+(2020).
+[58] Yukun Zhu, Ryan Kiros, Rich Zemel, Ruslan Salakhutdinov, Raquel Urtasun,
+Antonio Torralba, and Sanja Fidler. 2015. Aligning books and movies: Towards story-like visual explanations by watching movies and reading books. In Proceedings of the IEEE international conference on computer vision. 19‚Äì27. [59] Shengyao Zhuang and Guido Zuccon. 2021. TILDE: Term independent likelihood moDEl for passage re-ranking. In Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval. 1483‚Äì1492.
+
+414
+
+

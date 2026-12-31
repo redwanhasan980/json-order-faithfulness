@@ -1,0 +1,212 @@
+[
+ {
+  "id": "P01",
+  "pages": 12,
+  "words": 7886,
+  "lines": 517,
+  "file": "papers/Base/REALM - Retrieval-Augmented Language Model Pre-Training - Guu et al. (2020).pdf"
+ },
+ {
+  "id": "P02",
+  "pages": 19,
+  "words": 9829,
+  "lines": 582,
+  "file": "papers/Base/Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks - Lewis et al. (2020).pdf"
+ },
+ {
+  "id": "P03",
+  "pages": 13,
+  "words": 8644,
+  "lines": 486,
+  "file": "papers/Base/Dense Passage Retrieval for Open-Domain Question Answering - Karpukhin et al. (2020).pdf"
+ },
+ {
+  "id": "P04",
+  "pages": 6,
+  "words": 3494,
+  "lines": 421,
+  "file": "papers/Base/Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering - Izacard and Grave (2020).pdf"
+ },
+ {
+  "id": "P05",
+  "pages": 21,
+  "words": 15421,
+  "lines": 867,
+  "file": "papers/Base/Retrieval-Augmented Generation for Large Language Models - A Survey - Gao et al. (2023).pdf"
+ },
+ {
+  "id": "P06",
+  "pages": 30,
+  "words": 16105,
+  "lines": 1087,
+  "file": "papers/Base/Self-RAG - Learning to Retrieve, Generate, and Critique through Self-Reflection - Asai et al. (2023).pdf"
+ },
+ {
+  "id": "P07",
+  "pages": 16,
+  "words": 8991,
+  "lines": 741,
+  "file": "papers/SOTA/Self-Reflective and Corrective RAG/Corrective Retrieval Augmented Generation - Yan et al. (2024).pdf"
+ },
+ {
+  "id": "P08",
+  "pages": 26,
+  "words": 13657,
+  "lines": 1094,
+  "file": "papers/SOTA/Graph-Based and Structured RAG/From Local to Global - A Graph RAG Approach to Query-Focused Summarization - Edge et al. (2024).pdf"
+ },
+ {
+  "id": "P09",
+  "pages": 16,
+  "words": 8534,
+  "lines": 621,
+  "file": "papers/SOTA/Graph-Based and Structured RAG/LightRAG - Simple and Fast Retrieval-Augmented Generation - Guo et al. (2024).pdf"
+ },
+ {
+  "id": "P10",
+  "pages": 23,
+  "words": 11369,
+  "lines": 774,
+  "file": "papers/SOTA/Graph-Based and Structured RAG/RAPTOR - Recursive Abstractive Processing for Tree-Organized Retrieval - Sarthi et al. (2024).pdf"
+ },
+ {
+  "id": "P11",
+  "pages": 19,
+  "words": 12186,
+  "lines": 989,
+  "file": "papers/SOTA/Graph-Based and Structured RAG/From RAG to Memory - Non-Parametric Continual Learning for Large Language Models - Guti\u00e9rrez et al. (2025).pdf"
+ },
+ {
+  "id": "P12",
+  "pages": 31,
+  "words": 15406,
+  "lines": 1155,
+  "file": "papers/SOTA/Agentic RL-Trained Search/Search-R1 - Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning - Jin et al. (2025).pdf"
+ },
+ {
+  "id": "P13",
+  "pages": 23,
+  "words": 11815,
+  "lines": 847,
+  "file": "papers/SOTA/Agentic RL-Trained Search/Search-o1 - Agentic Search-Enhanced Large Reasoning Models - Li et al. (2025).pdf"
+ },
+ {
+  "id": "P14",
+  "pages": 19,
+  "words": 10580,
+  "lines": 1122,
+  "file": "papers/SOTA/Agentic RL-Trained Search/DeepResearcher - Scaling Deep Research via Reinforcement Learning in Real-World Environments - Zheng et al. (2025).pdf"
+ },
+ {
+  "id": "P15",
+  "pages": 21,
+  "words": 9768,
+  "lines": 668,
+  "file": "papers/SOTA/Agentic RL-Trained Search/Beyond Ten Turns - Unlocking Long-Horizon Agentic Search with Large-Scale Asynchronous RL - Gao et al. (2025).pdf"
+ },
+ {
+  "id": "P16",
+  "pages": 26,
+  "words": 11646,
+  "lines": 716,
+  "file": "papers/SOTA/Multimodal and Visual-Document RAG/ColPali - Efficient Document Retrieval with Vision Language Models - Faysse et al. (2024).pdf"
+ },
+ {
+  "id": "P17",
+  "pages": 25,
+  "words": 13010,
+  "lines": 1207,
+  "file": "papers/SOTA/Multimodal and Visual-Document RAG/VisRAG - Vision-Based Retrieval-Augmented Generation on Multi-Modality Documents - Yu et al. (2024).pdf"
+ },
+ {
+  "id": "P18",
+  "pages": 30,
+  "words": 12622,
+  "lines": 636,
+  "file": "papers/SOTA/Scaling and Fundamental Limits/Inference Scaling for Long-Context Retrieval Augmented Generation - Yue et al. (2024).pdf"
+ },
+ {
+  "id": "P19",
+  "pages": 23,
+  "words": 11975,
+  "lines": 1152,
+  "file": "papers/SOTA/Scaling and Fundamental Limits/On the Theoretical Limitations of Embedding-Based Retrieval - Weller et al. (2025).pdf"
+ },
+ {
+  "id": "P20",
+  "pages": 42,
+  "words": 15075,
+  "lines": 851,
+  "file": "papers/SOTA/Surveys/Agentic Retrieval-Augmented Generation - A Survey on Agentic RAG - Singh et al. (2025).pdf"
+ },
+ {
+  "id": "P21",
+  "pages": 26,
+  "words": 16162,
+  "lines": 1689,
+  "file": "papers/SOTA/Surveys/Towards Agentic RAG with Deep Reasoning - A Survey of RAG-Reasoning Systems in LLMs - Li et al. (2025).pdf"
+ },
+ {
+  "id": "P22",
+  "pages": 27,
+  "words": 12581,
+  "lines": 1450,
+  "file": "papers/Retrieval as a Decision - Training-Free Adaptive Gating for Efficient RAG - Wang, Wei, and Ling (2025).pdf"
+ },
+ {
+  "id": "P23",
+  "pages": 51,
+  "words": 20418,
+  "lines": 1116,
+  "file": "papers/2026_works/Beyond Semantic Similarity - Rethinking Retrieval for Agentic Search via Direct Corpus Interaction - Li et al. (2026).pdf"
+ },
+ {
+  "id": "P24",
+  "pages": 19,
+  "words": 11028,
+  "lines": 1260,
+  "file": "papers/2026_works/Do We Still Need GraphRAG - Benchmarking RAG and GraphRAG for Agentic Search Systems - Fan et al. (2026).pdf"
+ },
+ {
+  "id": "P25",
+  "pages": 31,
+  "words": 15537,
+  "lines": 1920,
+  "file": "papers/2026_works/HiPRAG - Hierarchical Process Rewards for Efficient Agentic Retrieval Augmented Generation - Wu et al. (2025).pdf"
+ },
+ {
+  "id": "P26",
+  "pages": 62,
+  "words": 29286,
+  "lines": 3148,
+  "file": "papers/2026_works/Is Complex Agentic Memory Always Needed - Naive RAG Is Stronger Than We Thought - Bao et al. (2026).pdf"
+ },
+ {
+  "id": "P27",
+  "pages": 30,
+  "words": 19245,
+  "lines": 3070,
+  "file": "papers/2026_works/LatentRAG - Latent Reasoning and Retrieval for Efficient Agentic RAG - Zheng and Worring (2026).pdf"
+ },
+ {
+  "id": "P28",
+  "pages": 26,
+  "words": 13166,
+  "lines": 1900,
+  "file": "papers/2026_works/Q-RAG - Long Context Multi-Step Retrieval via Value-Based Embedder Training - Sorokin et al. (2025).pdf"
+ },
+ {
+  "id": "P29",
+  "pages": 31,
+  "words": 13928,
+  "lines": 1835,
+  "file": "papers/2026_works/ViDoRe V3 - A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios - Loison et al. (2026).pdf"
+ },
+ {
+  "id": "P30",
+  "pages": 12,
+  "words": 10124,
+  "lines": 1329,
+  "file": "papers/2026_works/Why Advanced Encoders Lag on Sparse Retrieval - The Answer and an Approach to Bridging Vocabulary Gaps - Geng and Yang (2026).pdf"
+ }
+]
