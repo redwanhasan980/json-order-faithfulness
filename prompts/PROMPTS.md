@@ -160,6 +160,9 @@ D. {option_d}
 - In the shared C ending, replace `a short answer` with `the letter of the correct option` for both orders.
 - Use the corresponding MCQ schema for each constrained condition. Build the answer enum from the item's
   `choices` labels. Match option letters for answer scoring and use the full option text for evidence review.
+- The options block starts on the line after the question. Items whose options are labelled 1–4 keep those
+  labels in the prompt and the enum (19 items; their letter answer keys are mapped by position, see `PROGRESS.md`,
+  30 December 2026).
 
 ### Robustness variants (week 6 only)
 

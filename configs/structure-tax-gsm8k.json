@@ -1,0 +1,41 @@
+{
+  "name": "structure-tax-gsm8k",
+  "description": "Structure Tax (Kumar et al., 2026) Table 1 GSM8K comparison: free form, JSON answer-first and JSON reasoning-first by prompting, plus the two constrained variants. All 1,319 test problems, one greedy run.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "dataset": {
+    "source": "https://huggingface.co/datasets/openai/gsm8k",
+    "config": "main",
+    "split": "test",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "file": "data/raw/gsm8k/test-00000-of-00001.parquet",
+    "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59"
+  },
+  "formats": [
+    "freeform",
+    "json_ar",
+    "json_ra",
+    "json_ar_constrained",
+    "json_ra_constrained"
+  ],
+  "temperature": 0.0,
+  "max_tokens": 2048,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "models": {
+    "gemma-3-4b-it": {
+      "hf_id": "google/gemma-3-4b-it",
+      "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/gemma-3-4b-it",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.8
+    },
+    "llama-3.1-8b-instruct": {
+      "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Llama-3.1-8B-Instruct",
+      "dtype": "to be decided: BF16 weights do not fit the 16 GB GPU",
+      "gpu_memory_utilization": 0.85
+    }
+  }
+}

@@ -1,11 +1,15 @@
-# Starting point only. Pin exact versions after the first working install (see HANDOFF.md, step 0).
-vllm
-transformers
-datasets
-pandas
-numpy
-scipy
-statsmodels
-pyarrow
-tqdm
-pytest
+# Phase 2 client (Windows, Python 3.11.18), as installed in K:\My Work\Json-Field-Order\phase2\.venv.
+# Full freeze: phase2/records/windows-client-freeze.txt. Install this repository with `pip install -e .`.
+huggingface-hub==2.8.0
+httpx==0.29.0
+jinja2==3.1.6
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==27.0.0
+pytest==9.2.0
+tokenizers==0.23.3
+transformers==5.27.1
+
+# Inference server (WSL2 distribution SchemaTax-Phase1, Python 3.12.3), installed for Phase 1:
+# vllm==0.29.0, xgrammar==0.2.9, torch==2.13.0+cu132, transformers==5.25.1, flashinfer-python==0.6.18.
+# Full freeze: phase1/records/linux-server-freeze.txt. Launch with scripts/serve_vllm.sh.

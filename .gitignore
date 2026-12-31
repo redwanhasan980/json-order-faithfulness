@@ -5,6 +5,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
+*.egg-info/
 
 # Secrets
 .env
@@ -16,4 +17,4 @@ data/raw/
 *.log
 
 # Papers (download them; do not commit PDFs)
-papers/*.pdf
+papers/**/*.pdf
