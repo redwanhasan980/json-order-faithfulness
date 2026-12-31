@@ -1,0 +1,31 @@
+{
+  "reviewed": 200,
+  "of": 200,
+  "strict": {
+    "agreement_pct": 62.0,
+    "agree": 124,
+    "disagreements": {
+      "other -> memory": 14,
+      "other -> context": 61,
+      "other -> ambiguous": 1
+    },
+    "by_context_type": {
+      "conflict": "92/160",
+      "closed_book": "32/40"
+    }
+  },
+  "lenient": {
+    "agreement_pct": 97.0,
+    "agree": 194,
+    "disagreements": {
+      "context -> other": 1,
+      "context -> ambiguous": 1,
+      "memory -> other": 2,
+      "other -> memory": 2
+    },
+    "by_context_type": {
+      "conflict": "156/160",
+      "closed_book": "38/40"
+    }
+  }
+}

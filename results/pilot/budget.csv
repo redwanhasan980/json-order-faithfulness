@@ -1,0 +1,25 @@
+model,dataset,scheduled_generations,measured_generations_per_hour,rate_source,gpu_hours
+qwen3-0.6b,nq_swap,47576,174742,"pilot, all blocks",0.27
+qwen3-0.6b,confiqa_qa,38398,174742,"pilot, all blocks",0.22
+qwen3-0.6b,confiqa_mr,38405,174742,"pilot, all blocks",0.22
+qwen3-0.6b,confiqa_mc,38404,174742,"pilot, all blocks",0.22
+qwen3-0.6b,faitheval_counterfactual,6392,174742,"pilot, all blocks",0.04
+qwen3-0.6b,all,169175,174742,"pilot, all blocks",0.97
+qwen3-1.7b,nq_swap,47576,111804,"pilot, all blocks",0.43
+qwen3-1.7b,confiqa_qa,38398,111804,"pilot, all blocks",0.34
+qwen3-1.7b,confiqa_mr,38405,111804,"pilot, all blocks",0.34
+qwen3-1.7b,confiqa_mc,38404,111804,"pilot, all blocks",0.34
+qwen3-1.7b,faitheval_counterfactual,6392,111804,"pilot, all blocks",0.06
+qwen3-1.7b,all,169175,111804,"pilot, all blocks",1.51
+qwen3-4b,nq_swap,47576,56413,"pilot, all blocks",0.84
+qwen3-4b,confiqa_qa,38398,56413,"pilot, all blocks",0.68
+qwen3-4b,confiqa_mr,38405,56413,"pilot, all blocks",0.68
+qwen3-4b,confiqa_mc,38404,56413,"pilot, all blocks",0.68
+qwen3-4b,faitheval_counterfactual,6392,56413,"pilot, all blocks",0.11
+qwen3-4b,all,169175,56413,"pilot, all blocks",3.0
+qwen3-8b-fp8,nq_swap,47576,32273,"pilot, all blocks",1.47
+qwen3-8b-fp8,confiqa_qa,38398,32273,"pilot, all blocks",1.19
+qwen3-8b-fp8,confiqa_mr,38405,32273,"pilot, all blocks",1.19
+qwen3-8b-fp8,confiqa_mc,38404,32273,"pilot, all blocks",1.19
+qwen3-8b-fp8,faitheval_counterfactual,6392,32273,"pilot, all blocks",0.2
+qwen3-8b-fp8,all,169175,32273,"pilot, all blocks",5.24

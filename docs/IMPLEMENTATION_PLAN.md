@@ -1,4 +1,6 @@
-# Phase 1 SchemaTax Reproduction Plan
+# Phase 1 Pipeline Check Plan
+
+The thesis base paper is Structure Tax (Kumar et al., 2026), which released no code. Phase 1 checked the inference pipeline against the released code and results of a later field-order study, SchemaTax (Ashter, 2026), described below. The Structure Tax GSM8K comparison itself is step 1 of `HANDOFF.md` §6.
 
 Reproduce Ali Ashter’s SchemaTax experiments using the author’s code, datasets, prompts, schemas, and scoring rules. Start with Qwen3-1.7B on GSM8K. Then reproduce the other published model and task combinations as hardware allows. The Phase 1 deliverable is a reproduction report with the run configuration, fresh outputs, and a comparison against the archived results. [SchemaTax paper](https://github.com/alleyxd/SchemaTax/blob/main/paper/schematax.pdf) · [Source repository](https://github.com/alleyxd/SchemaTax)
 
