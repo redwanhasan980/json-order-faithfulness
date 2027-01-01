@@ -10,14 +10,19 @@ from the document — and does an evidence-first schema (`{"evidence", "answer"}
 (arXiv:2610.12056) — field order changes accuracy on reasoning tasks. We extend it to knowledge conflicts,
 faithfulness metrics and constrained decoding.
 
-**Status (3 December 2026).** Phase 1 reproduced all three SchemaTax tasks on Qwen3-1.7B and Qwen3-4B using the published implementation. The fresh Qwen3-8B BF16 run requires more GPU memory.
+**Status (31 December 2026).** The supervisor approved the proposal and confirmed Structure Tax as the base paper. Phase 1 checked the inference pipeline on Qwen3-1.7B and Qwen3-4B against published field-order results, using released code from a later study because Structure Tax has none. Phase 2 has prepared the datasets, frozen the development/test splits and run the NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. The test runs wait on the decisions listed in `results/pilot/README.md`.
 
 | File | Contents |
 |---|---|
 | `PROPOSAL.md` | Full research proposal: motivation, gap, hypotheses, assumptions, method, plan, risks |
 | `HANDOFF.md` | Instructions and verified facts for the next person or AI agent working on this |
-| `docs/IMPLEMENTATION_PLAN.md` | Phase 1 SchemaTax reproduction checklist and target results |
-| `PROGRESS.md` | Reproduction decisions, dataset revisions, commands, and run results |
+| `docs/IMPLEMENTATION_PLAN.md` | Phase 1 pipeline-check checklist and target results |
+| `PROGRESS.md` | Decisions, dataset revisions, commands and run results for both phases |
+| `results/pilot/` | NQ-Swap development pilot: decision-point summary, tables and the matcher hand check |
+| `src/jof/`, `tests/` | Experiment code (loaders, prompts, parser, scorer, runner, statistics) and unit tests |
+| `scripts/` | Dataset preparation, vLLM launcher, throughput benchmark, pilot analysis, budget, Phase 1 runner and audit |
+| `configs/` | Run configurations for the pilot and the development checks |
+| `data/splits/` | Frozen split membership for NQ-Swap, ConFiQA and FaithEval (IDs only) |
 | `prompts/PROMPTS.md` | Exact prompt texts (base-paper reproduction and our conditions) |
 | `schemas/` | JSON schemas for the constrained-decoding conditions |
 | `docs/RELATED_WORK.md` | Base paper, five closest papers, datasets and background |

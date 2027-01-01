@@ -1,6 +1,8 @@
-# SchemaTax reproduction progress
+# Progress log
 
-The RTX 4080 reproduced the full Qwen3-1.7B and Qwen3-4B matrices with **8,400 fresh benchmark requests** across GSM8K, AG News, and CoNLL-2003, plus 360 smoke requests. All benchmark cells matched the authors’ 300 item IDs, and their scores differed from the archives by at most 1.7 percentage points. Neither model had a key-order mismatch among complete constrained GSM8K responses. Fresh Qwen3-8B BF16 inference is pending a GPU with more VRAM.
+**Phase 2 (30 December 2026).** The datasets are prepared and their splits frozen, the experiment code is written and tested, and the NQ-Swap development pilot has run on Qwen3-0.6B, 1.7B, 4B and 8B-FP8 (50,652 generations). The test split has not been run. The pilot's decision-point summary is [results/pilot/README.md](results/pilot/README.md), and the decisions it needs are listed under 30 December below.
+
+**Phase 1 (2–3 December 2026), pipeline check.** Structure Tax, the base paper, released no code, so this phase checked the inference pipeline against the released code and results of a later field-order study (SchemaTax, Ashter 2026). The RTX 4080 reproduced the full Qwen3-1.7B and Qwen3-4B matrices with **8,400 fresh benchmark requests** across GSM8K, AG News, and CoNLL-2003, plus 360 smoke requests. All benchmark cells matched the authors’ 300 item IDs, and their scores differed from the archives by at most 1.7 percentage points. Neither model had a key-order mismatch among complete constrained GSM8K responses. Fresh Qwen3-8B BF16 inference is pending a GPU with more VRAM.
 
 | Model | Fresh GSM8K order gap | Fresh paired 95% interval | Archived gap |
 |---|---:|---:|---:|
@@ -203,3 +205,139 @@ The final verification checked both 4,200-row journals and both 180-row smoke jo
 ### Qwen3-8B hardware requirement
 
 The Qwen3-8B safetensors index reports 16,381,470,720 bytes (15.26 GiB) for the checkpoint tensors. At the successful Qwen3-1.7B server launch, the RTX 4080 had 14.69 GiB free out of 15.99 GiB total. An 8B run also needs device memory for activations, CUDA graphs and the key-value cache, so the published BF16 GPU setup requires a larger GPU. The archived 8B scores and re-scoring checks are available while fresh 8B inference remains pending. [Qwen3-8B checkpoint tensor index](https://huggingface.co/Qwen/Qwen3-8B/raw/main/model.safetensors.index.json)
+
+## 30 December 2026: Phase 2 dataset preparation and NQ-Swap development pilot
+
+### Storage and client environment
+
+Phase 2 has its own storage root, `K:\My Work\Json-Field-Order\phase2`, so the Phase 1 environment and records stay unchanged. It holds `data/raw` (pinned downloads), `data/processed` (unified items and manifests), `outputs` (raw run records), `records` (server identity files, logs, timings, benchmarks, model hashes), `models` (Qwen3-0.6B and Qwen3-8B-FP8) and the client virtual environment `.venv` (Python 3.11.18). The client package versions are pinned in `requirements.txt`, and the full freeze is `records/windows-client-freeze.txt`. Install this repository into the environment with `pip install -e .`.
+
+### Datasets
+
+Downloaded each dataset at a pinned revision. The NQ-Swap and FaithEval files match the Hugging Face LFS SHA-256 values.
+
+| Dataset | Source and revision | Rows | Question groups | Dev rows / groups | Test rows / groups | Ineligible |
+|---|---|---:|---:|---:|---:|---:|
+| NQ-Swap | `pminervini/NQ-Swap` `3801dbf0` | 4,746 | 1,667 | 952 / 333 | 3,794 / 1,334 | 19 |
+| ConFiQA-QA | `byronBBL/Context-DPO` `557dadee` | 6,000 | 5,998 | 1,200 / 1,200 | 4,800 / 4,798 | 139 |
+| ConFiQA-MR | same | 6,000 | 5,997 | 1,199 / 1,199 | 4,801 / 4,798 | 518 |
+| ConFiQA-MC | same | 6,000 | 5,996 | 1,199 / 1,199 | 4,801 / 4,797 | 522 |
+| FaithEval counterfactual | `Salesforce/FaithEval-counterfactual-v1.0` `e655f7c8` | 1,000 | 999 | 201 / 200 | 799 / 799 | 0 |
+
+`scripts/prepare_datasets.py` builds the unified items and freezes the splits. It assigns 20% of question groups to development with seed 42, where a group is the case-folded question with whitespace collapsed. Development and test share no group. The split membership (item ID, group ID, split, ineligibility reason; no text) is committed in `data/splits/`, and a rerun reproduced those files byte for byte. The full items are written to `phase2/data/processed/` with a manifest giving revisions, file hashes and counts.
+
+Decisions and data findings:
+
+- **Ineligible items.** An item is ineligible when its passage answer and original answer overlap under either matching rule, because then the output cannot separate the two. This affects 3 NQ-Swap rows and 139, 518 and 522 ConFiQA rows. Most ConFiQA-MR and MC cases have a "counterfactual" answer identical to the original. The 16 exact duplicate rows in NQ-Swap are kept in the data but marked ineligible.
+- **Flags only, no exclusion.** In 16 NQ-Swap rows and 108, 883 and 633 ConFiQA rows, the conflict passage still contains the original answer. The original answer appears in the question in 33 NQ-Swap rows and in 205, 355 and 326 ConFiQA rows. These are recorded as item flags and do not change eligibility.
+- **NQ-Swap details.** The 1,667 questions have 2,146 distinct original passages, so the no-harm runs use one prompt per question and passage (418 on development), merging the original-answer aliases. Some answers contain left-to-right marks (U+200E), which normalisation removes.
+- **FaithEval labels.** 19 items label their options 1–4 but give a letter key. In all 19, the letter's position matches the answer text (A→1, and so on), so the key is mapped by position and the item flagged `answer_key_remapped`. The options keep their own labels, as `prompts/PROMPTS.md` specifies, and the options block follows the question on the next line.
+- **ConFiQA counts.** ConFiQA has 6,000 rows per subset, confirming the figure `HANDOFF.md` marked unverified.
+- **Prompt lengths.** NQ-Swap prompts run up to 4,077 tokens because of table-heavy passages, and nine do not fit in 4,096 tokens with the 256-token output budget. The server therefore keeps Phase 1's 8,192-token limit. The longest ConFiQA prompt is 2,277 tokens and the longest FaithEval prompt 818.
+
+### Experiment code
+
+`src/jof/` holds the experiment code:
+
+- `data.py`: loaders, splits, eligibility, and the original-passage and closed-book prompt units.
+- `prompts.py`: the exact `PROMPTS.md` texts and the nine conditions.
+- `parse.py` and `score.py`: parsing, normalisation, the two matching rules, labels and quote checks.
+- `evaluate.py`: one raw output to parsed fields and labels.
+- `run.py`: the resumable runner.
+- `stats.py`: the paired question-cluster bootstrap, ±2-point equivalence tests and Holm adjustment.
+- `analysis.py`: re-scoring and rates.
+
+`tests/` has 36 unit tests, all passing. One of them checks every prompt string against `prompts/PROMPTS.md`.
+
+The runner renders each prompt locally with the model's chat template (thinking off) and sends the text to the completions endpoint. C-AE and C-EA therefore receive byte-identical prompts and differ only in the decoder schema. Before each run it checks the served model, the vLLM version, and that the local rendering tokenises exactly like the server's own chat template for every condition. Temperature 0 is set explicitly, because the Qwen3 generation config defaults to temperature 0.6 with top-k and top-p sampling. Each record has the fields in `HANDOFF.md` §8, labels under both rules, and the batch settings. The analysis always re-scores from the raw output.
+
+Matching follows SQuAD normalisation, extended to drop Unicode format characters, fold accents and treat Unicode punctuation and symbols as punctuation. Answers are compared with spaces removed, so NQ's tokenised gold answers ("women 's") match ordinary text ("women's"). The strict rule requires the whole answer to equal an alias. The lenient rule requires an alias to appear as a run of whole tokens.
+
+### Server
+
+`scripts/serve_vllm.sh` serves Phase 2 models from the `SchemaTax-Phase1` WSL distribution with the Phase 1 runtime: vLLM 0.29.0, XGrammar 0.2.9, PyTorch 2.13.0+cu132, BF16 and an 8,192-token context. It sets XGrammar explicitly as the structured-output backend and enables the development endpoint used to reset the prefix cache. It writes the package versions and server arguments to `phase2/records/server-<model>.json`, which the runner checks. Optional flags are `invariant` (`VLLM_BATCH_INVARIANT=1`) and `compact` (no free whitespace in constrained JSON).
+
+```powershell
+wsl -d SchemaTax-Phase1 -- bash /mnt/c/json-order-faithfulness/scripts/serve_vllm.sh Qwen3-4B 0.75
+python -m jof.run --config configs/pilot.json --model qwen3-4b
+```
+
+Qwen3-0.6B (`c1899de2`) and Qwen3-8B-FP8 (`220b46e3`) were downloaded to `phase2/models`, and every file matches the Hugging Face size and SHA-256 (`records/qwen3-0.6b-model.json`, `records/qwen3-8b-fp8-model.json`). The 8B-FP8 checkpoint loads on the RTX 4080 with memory utilisation 0.8. vLLM reports that the GPU has no native FP8 compute for these block-quantised weights and uses weight-only FP8 (Marlin), which leaves 14,432 tokens of KV cache.
+
+### Checks before the pilot
+
+- **Smoke run.** A five-item smoke run (`outputs/smoke-qwen3-1.7b.jsonl`) exercised every condition and context type.
+- **Throughput benchmark.** `scripts/benchmark_nq_swap.py` warmed both schemas, then ran C-AE and C-EA on the same 128 development items from a cold prefix cache in the order AE, EA, EA, AE. Every model had zero key-order mismatches. Results are in `records/benchmark-<model>.json`.
+- **Run-to-run agreement.** At concurrency 64, repeating identical prompts gave identical raw text for 89–98% of outputs and identical labels for 97–100%. At concurrency 1, all 32 repeats were identical for every model. With `VLLM_BATCH_INVARIANT=1` (Qwen3-1.7B), 128 of 128 outputs were identical at concurrency 64. On full 952-item blocks this mode was 6–14% slower (C-AE 91,141 against 106,327 per hour, C-EA 106,588 against 113,836).
+- **Whitespace.** Most constrained-JSON truncations for Qwen3-1.7B were the model emitting blank lines until it hit the token cap: 14–21 of 23–30 per constrained condition. Instruction-only JSON never did this. vLLM 0.29.0 ignores `disable_any_whitespace` in a request, because the XGrammar backend reads it only from the server configuration, so that run (`outputs/nqswap-dev-request-whitespace-option-ignored-qwen3-1.7b.jsonl`) matched the default output exactly. With the server-level `compact` flag, the runaways disappeared and C-AE truncations fell from 25 to 6, but throughput halved (45,721 per hour), 6–8% of labels changed, and C-EA's verbatim-quote rate fell from 27.3% to 17.5%. The pilot keeps the default.
+
+### Pilot runs
+
+`configs/pilot.json` (config hash `c0118216…`) ran Qwen3-1.7B and Qwen3-4B. `configs/pilot-extra-models.json` ran Qwen3-0.6B and Qwen3-8B-FP8 with identical settings; only the model entries differ. Each model ran 333 closed-book prompts, then 952 conflict passages and 418 original passages under each of the nine conditions, all at concurrency 64 in default batching mode. The runs took 4.3, 6.8, 13.5 and 23.5 minutes (175,000, 112,000, 56,000 and 32,000 generations per hour). Records are in `phase2/outputs/nqswap-dev-pilot-<model>.jsonl` and block timings in `phase2/records/`.
+
+### Parser refinements on development outputs
+
+Reading the development outputs led to three parser changes. All three are covered by tests and need sign-off before freezing.
+
+1. **Unlabelled answer line.** Qwen3-1.7B wrote its T-AE answer without the `Answer:` label in 476 of 477 failures, and Qwen3-0.6B often put both labels on one line. The parser now takes the first unlabelled line as the answer (flagged `answer_label_missing`) and starts a new line at any mid-line label. T-AE parse failures fell from 51% to 1% for Qwen3-1.7B and from 96% to 27% for Qwen3-0.6B. Most of 0.6B's remaining failures are outputs with only an `Evidence:` line.
+2. **Copied placeholder.** An answer that only repeats `<short answer>` is a parse failure ("placeholder copied"), not a wrong answer. Qwen3-4B did this in 114 of 952 T-AE conflict outputs. Both labels count as zero for CF.
+3. **No change for unescaped quotes.** Instruction-only JSON that quotes HTML attributes without escaping (`colspan="2"`) stays a parse failure. This is a real format failure that constrained decoding prevents.
+
+### Hand check of the matcher
+
+`scripts/analyze_pilot.py` draws a frozen, stratified sample of 200 development outputs from all four models. It has 160 conflict outputs, 70 of them drawn from outputs where the two rules disagreed, and 40 closed-book answers. Later runs keep the sample and refresh its labels. Claude labelled every row as a first pass (`results/pilot/handcheck_review.csv`), and the students checked the file and accepted the labels on 31 December. Against that review, the lenient rule agreed on 97.0% (194/200) and the strict rule on 62.0%. Strict fails on any answer written as a sentence. The six lenient misses are a surname alone ("Foster"), a digit for a number word ("4 seas"), alias tokens echoed from the question (two cases), a garbled answer naming both people, and an answer with no location. The sample over-represents rule disagreements, so these are not population rates. If the students change any label later, rerun `python scripts/score_handcheck.py results/pilot/handcheck_review.csv`.
+
+### Pilot results (development only)
+
+Full tables are in `results/pilot/`, and the summary with the decisions is `results/pilot/README.md`. The main numbers under the lenient rule:
+
+| Model | Known groups (of 333) | C-EA − C-AE, CF on known items | All eligible items | Projected test 95% half-width |
+|---|---:|---:|---:|---:|
+| Qwen3-0.6B | 23 | −3.4 (−20.6 to 10.0) | +2.8 (−0.4 to 6.0) | ±7.7 |
+| Qwen3-1.7B | 53 | +1.4 (−5.0 to 8.3) | +2.6 (−0.1 to 5.4) | ±3.3 |
+| Qwen3-4B | 70 | +10.1 (−1.0 to 20.8) | +5.8 (2.7 to 8.9) | ±5.5 |
+| Qwen3-8B-FP8 | 110 | +4.9 (0.3 to 9.7) | +2.7 (0.3 to 5.3) | ±2.3 |
+
+- **Constrained key order.** All 21,628 complete constrained outputs used the schema's order, and 292 (1.3%) were truncated.
+- **Plain baseline.** B0 had a lower CF than C-AE on known items for every model (by 5.1, 13.9, 14.4 and 5.2 points) and the highest or joint-highest memory rate. This is the opposite of prediction P1.
+- **No harm.** On original passages, C-EA accuracy was within +1.0 to +3.6 points of B0, and every interval included zero.
+- **Quotes.** C-EA quotes were verbatim for 14%, 27%, 70% and 73% of parsed outputs across the four model sizes.
+- **Budget.** Projected from the pilot throughput, the full test matrix is about 10.7 GPU hours for the four Qwen models: NQ-Swap test with all nine conditions, original passages and the closed-book probe; ConFiQA and FaithEval with the seven main conditions and the closed-book probe (`results/pilot/budget.csv`). ConFiQA and FaithEval prompts are longer than NQ-Swap's median, so their share is a lower bound.
+
+### Decisions needed before the test runs
+
+1. **Primary matching rule.** I recommend the lenient rule, after the students confirm the hand check.
+2. **Precision.** The known sets give projected test intervals of ±2.3 to ±7.7 points. Practical equivalence at ±2 is therefore unlikely to be supportable on NQ-Swap alone. Keep the preregistered contrast and report the interval for each model. Decide with the supervisor whether ConFiQA joins the preregistered analysis. This does not change the topic (`HANDOFF.md` §10).
+3. **Reproducibility.** I recommend running the test split with `serve_vllm.sh <model> <memory> 8129 invariant` and recording it.
+4. **Whitespace.** I recommend keeping XGrammar's default and reporting the runaway truncations.
+5. **T-AE format failures.** I recommend keeping the prompt and reporting the failures. The other option is to reword the T and J templates on development data before freezing.
+6. **Gemma-3-4B or Llama-3.1-8B.** These still need Hugging Face access.
+
+After these decisions, freeze `configs/frozen.json` (the model list, conditions, rule, server mode and split manifests) and store its hash with every test record, as `HANDOFF.md` step 8 describes.
+
+## 31 December 2026: supervisor decisions
+
+The students reported the supervisor's decisions:
+
+- **Approval.** The proposal is approved. The supervisor gave no detailed instructions for the experiments.
+- **Base paper.** Structure Tax (Kumar et al., 2026) remains the base paper, and the thesis is framed and cited on it. The SchemaTax code (Ashter, 2026) is only a tool for the Phase 1 pipeline check, and it is acknowledged in one line where that check is described. Its Phase 1 numbers are not presented as a Structure Tax reproduction. The supervisor also asked for a comparison of the two papers.
+- **Datasets.** Any further datasets the experiment needs may be used. ConFiQA and FaithEval can therefore join the main analysis to increase the number of known questions, which addresses the precision limit found in the pilot. The exact preregistered design is fixed at the freeze.
+- **Parser fixes.** The students accepted the three development-data parser changes of 30 December: the unlabelled answer line, mid-line labels, and copied placeholders. They affect only how outputs are parsed, not the prompts.
+
+Updated `PROPOSAL.md` (status and base-paper note), `README.md`, `HANDOFF.md` (sections 3, 10 and 11), `Base Paper/README.md`, `docs/IMPLEMENTATION_PLAN.md` and `results/pilot/README.md`. Progress Report 07 is already with the supervisor and is unchanged.
+
+The students also accepted the technical recommendations: the lenient matching rule, batch-invariant serving for the test runs, XGrammar's default whitespace, and the T-AE prompt unchanged.
+
+The students checked `results/pilot/handcheck_review.csv` and accepted the labels for now, so the lenient rule is the primary rule (97.0% agreement against the 95% required by assumption A5). With this, Phase 2 (`HANDOFF.md` §6, steps 2–7 and the decision point) is complete.
+
+Still open:
+- a working load of Gemma-3-4B (access is granted; see below), needed for the non-Qwen model and for the Structure Tax GSM8K comparison (`HANDOFF.md` §6, step 1).
+
+### Gated models and the Structure Tax GSM8K setup (31 December, evening)
+
+- **Access.** The students' Hugging Face token (user `redwan980`, fine-grained, saved by `hf auth login` under `C:\Users\User\.cache\huggingface`) reaches both `google/gemma-3-4b-it` and `meta-llama/Llama-3.1-8B-Instruct`.
+- **Gemma-3-4B** (`093f9f38`) is downloaded to `phase2/models/gemma-3-4b-it`. All 15 files match the published sizes and SHA-256 (`records/gemma-3-4b-it-model.json`, written by the new `scripts/verify_model_files.py`).
+- **Llama-3.1-8B-Instruct** (`0e9e39f2`, without the `original/` folder) stopped part-way: the downloader crashed at 20:20 with only a few hundred MB of the weights written. The download resumes with the same `hf download` command.
+- **Structure Tax GSM8K code.** `src/jof/structure_tax.py` and `scripts/reproduce_structure_tax.py`, with `configs/structure-tax-gsm8k.json`, run the paper's Table 1 comparison on all 1,319 GSM8K test problems (`openai/gsm8k` `740312ad`, SHA-256 checked). The formats are free form, JSON answer-first and JSON reasoning-first by prompting, plus constrained versions of the two JSON formats, in one greedy run. A test checks that the prompts match `prompts/PROMPTS.md` §1, which copies the paper's Appendix A.1. The paper states 1,319 test problems, temperature 0 and the mean of five runs, but gives no token limit. Its Gemma3-4B GSM8K values are all exact multiples of 1/255 (for example 201/255 = 78.82%), which does not fit 1,319 problems; note this when comparing.
+- **Launcher.** `scripts/serve_vllm.sh` gained the flags `fp8` (vLLM online FP8, which quantises one layer at a time while loading, for Llama-3.1-8B) and `textonly` (`--language-model-only`, no image inputs, for Gemma). `configs/pilot-non-qwen.json` adds both models to the development pilot.
+- **Gemma would not load.** Four attempts (batch-invariant, default, and text-only modes) all failed at the start of weight loading. GPU memory rose to 14.7–15.5 GB of 16.4 GB before any weights were read, the WSL virtual machine crashed, and on the last attempt the NVIDIA driver reset and Windows ran short of memory. The likely cause is host memory. Windows reports 15.7 GB of RAM, because one of the two 16 GB sticks is away on a warranty claim, with about 4.6 GB free, and on Windows a GPU that runs out of its own memory borrows system RAM. The Qwen models loaded with about 5.3 GB free. **Next:** restart the PC, close large programs (Android Studio, Discord, spare browser tabs), then load Gemma alone with nothing else running.

@@ -1,0 +1,28 @@
+{
+  "name": "nqswap-dev-default-json",
+  "description": "C-AE and C-EA on the development split, run on the batch-invariant server with default whitespace: the comparison for pilot-compact-json.json and for the default-mode pilot.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "dataset": "nq_swap",
+  "split": "dev",
+  "context_types": [
+    "conflict"
+  ],
+  "conditions": [
+    "C-AE",
+    "C-EA"
+  ],
+  "temperature": 0.0,
+  "max_model_len": 8192,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "models": {
+    "qwen3-1.7b": {
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-1.7B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    }
+  }
+}

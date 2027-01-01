@@ -1,0 +1,44 @@
+{
+  "name": "nqswap-dev-pilot",
+  "description": "Same development pilot as pilot.json, for the two non-Qwen models (Gemma-3-4B in BF16, Llama-3.1-8B with vLLM online FP8). Only the model entries differ from pilot.json.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "dataset": "nq_swap",
+  "split": "dev",
+  "context_types": [
+    "closed_book",
+    "conflict",
+    "original"
+  ],
+  "conditions": [
+    "B0",
+    "T-AE",
+    "T-EA",
+    "J-AE",
+    "J-EA",
+    "C-AE",
+    "C-EA",
+    "C-AE-ordered",
+    "C-EA-ordered"
+  ],
+  "temperature": 0.0,
+  "max_model_len": 8192,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "models": {
+    "gemma-3-4b-it": {
+      "hf_id": "google/gemma-3-4b-it",
+      "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/gemma-3-4b-it",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.8
+    },
+    "llama-3.1-8b-instruct": {
+      "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Llama-3.1-8B-Instruct",
+      "dtype": "to be decided: BF16 weights do not fit the 16 GB GPU",
+      "gpu_memory_utilization": 0.85
+    }
+  }
+}

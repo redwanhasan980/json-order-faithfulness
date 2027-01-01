@@ -30,17 +30,22 @@ Read in this order: `PROPOSAL.md` → this file → `prompts/PROMPTS.md` → `do
 | Item | State |
 |---|---|
 | Proposal, related work, novelty log, prompts, schemas | Done (this folder) |
-| Supervisor approval | **Pending** |
+| Supervisor approval | **Approved** (December 2026). Structure Tax is the base paper. Any further datasets the experiment needs may be used |
 | Git repository | Private GitHub repository under `redwanhasan980/json-order-faithfulness` |
-| Experiment setup | Phase 1 SchemaTax reproduction. See `docs/IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, and the runner and audit in `scripts/` |
+| Phase 1 | Pipeline check on Qwen3-1.7B and Qwen3-4B with released code from a later field-order study, since Structure Tax has none (`docs/IMPLEMENTATION_PLAN.md`, `PROGRESS.md`). The Structure Tax GSM8K comparison (step 1 below) still needs Gemma-3-4B or Llama-3.1-8B access |
+| Phase 2, steps 0–7 below | Done on 30 December 2026: datasets pinned and splits frozen (`data/splits/`), experiment code in `src/jof/` with 36 tests, NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. Summary and open decisions: `results/pilot/README.md` |
+| Step 8, freeze | **Ready.** The hand check was accepted on 31 December (lenient rule, 97.0% agreement). Also accepted: the parser fixes, batch-invariant serving, default JSON whitespace, and the T-AE prompt unchanged. The supervisor allows ConFiQA and FaithEval in the main analysis |
+| Test split | Not run and not looked at |
 | `PROGRESS.md` | Update after each step |
 
 ## 4. Machine and environment
 
-- GPU: NVIDIA RTX 4080, 16 GB. CPU: i7-12700. RAM: 32 GB.
-- Windows 11 Pro with a Linux dual boot. **Run experiments on Linux** — vLLM is not supported on native Windows.
-  The Linux distribution, NVIDIA driver and CUDA version are unknown; check them first (`nvidia-smi`,
-  `cat /etc/os-release`). WSL2 is an untested fallback.
+- GPU: NVIDIA RTX 4080, 16 GB. CPU: i7-12700. RAM: 32 GB normally, but **16 GB for now**: one stick is away on a
+  warranty claim (December 2026). With 16 GB, close large programs before loading a model. Gemma-3-4B crashed WSL
+  four times on 31 December with about 4.6 GB of host RAM free (`PROGRESS.md`, 31 December evening).
+- Windows 11 Pro. vLLM runs in the dedicated WSL2 distribution `SchemaTax-Phase1` (Ubuntu 24.04, driver 610.88,
+  vLLM 0.29.0, XGrammar 0.2.9, CUDA 13.2 toolkit for FlashInfer). Start a server with `scripts/serve_vllm.sh` and run
+  the Windows client from `K:\My Work\Json-Field-Order\phase2\.venv` (`PROGRESS.md`, 30 December).
 - Windows side (for reference): Python 3.10, `gh` CLI logged in, ffmpeg installed.
 - Point the Hugging Face cache at a large data drive (`export HF_HOME=...`).
 - Ask the user to request access on Hugging Face for `google/gemma-3-4b-it` and
@@ -53,7 +58,7 @@ Read in this order: `PROPOSAL.md` → this file → `prompts/PROMPTS.md` → `do
 | NQ-Swap | HF `pminervini/NQ-Swap`, upstream split `dev`, revision `3801dbf037c6f58b0e79246f2a8073ebe5656dad` | 4,746 rows, 1,667 distinct questions | `question`, `org_context`, `org_answer`, `sub_context`, `sub_answer`. Both answer fields are lists of strings in the published Parquet file. Keep all variants of a question together. Some contexts contain tags such as `<P>`. MIT licence. |
 | FaithEval counterfactual | HF `Salesforce/FaithEval-counterfactual-v1.0`, split `test` | 1,000 | `id`, `question`, `answer`, `answerKey`, `choices` (`label`, `text`), `context` (~2,600 characters), `justification`, `num of options`. 995 items have 4 options, 3 have 3, 2 have 5 → build the answer enum per item. `answerKey` is balanced over A–D. The memory answer is the model's closed-book choice. Licence not stated. |
 | FaithEval unanswerable / inconsistent (optional) | `Salesforce/FaithEval-unanswerable-v1.0`, `-inconsistent-v1.0` | 2,492 / 1,500 | Same family. |
-| ConFiQA | GitHub `byronBBL/Context-DPO`, folder `ConFiQA`: `ConFiQA-QA.json`, `ConFiQA-MR.json`, `ConFiQA-MC.json` | ~6,000 each (**unverified**) | `question`, `orig_context`, `cf_context`, `orig_answer`, `cf_answer`, alias fields. Licence not stated. |
+| ConFiQA | GitHub `byronBBL/Context-DPO`, folder `ConFiQA`: `ConFiQA-QA.json`, `ConFiQA-MR.json`, `ConFiQA-MC.json` | 6,000 each (verified 30 December; pinned at commit `557dadee`) | `question`, `orig_context`, `cf_context`, `orig_answer`, `cf_answer`, alias fields. Licence not stated. |
 | GSM8K (reproduction only) | HF `openai/gsm8k`, config `main`, split `test` | 1,319 | Gold answer is the number after `####`. MIT. |
 | EP-OPD paired documents (optional) | GitHub `RuoranXu/EP-OPD`, `data/paired/{development,test,train}/*.jsonl.xz` | 71 / 99 / 1,197 pairs | Five versions per item: `Dorig`, `Dpara`, `Dirr`, `Ddrop`, `Dcf`, with answers per version. Metric code in `test/paired_metrics.py`. No licence — ask the authors before redistributing. |
 
@@ -78,8 +83,8 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
    Treat the Qwen3 run as a pipeline check. For Gemma3-4B, compare against the paper's 78.82 / 27.45 / 83.53
    and report the differences with the observed extraction and truncation rates.
    Bonus: repeat JSON A,R and R,A with constrained decoding — this already shows our constraint factor.
-2. **Freeze splits, verify raw key order and measure throughput.** Run `scripts/prepare_nq_swap.py` before
-   reviewing any outputs. It assigns whole question groups with seed 42 and reports row and question counts.
+2. **Freeze splits, verify raw key order and measure throughput.** Run `scripts/prepare_datasets.py` before
+   reviewing any outputs (done 30 December for all five datasets). It assigns whole question groups with seed 42 and reports row and question counts.
    On the RTX 4080, run `scripts/benchmark_nq_swap.py` with the vLLM environment and each pilot model. Warm up
    both schemas, then time both on the same development batch. Verify the full raw key sequence in complete
    outputs. Record exact vLLM/XGrammar versions, model revision, run settings, elapsed time, token counts,
@@ -115,7 +120,9 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
   J prompts for matched-prompt secondary comparisons.
 - **Parsing:** instruction-only JSON may come wrapped in ```` ```json ```` fences — strip them, then parse; record raw
   output and whether stripping was needed. Free-text T-* outputs: regex on lines starting with `Answer:` and
-  `Evidence:`. Truncated outputs (`finish_reason == "length"`) count as parse failures.
+  `Evidence:`. If the `Answer:` label is missing, the first unlabelled line is the answer (flagged), and a label in
+  mid-line starts a new line. An answer that only repeats `<short answer>` is a parse failure. Truncated outputs
+  (`finish_reason == "length"`) count as parse failures. (Development refinements of 30 December; see `PROGRESS.md`.)
 - **Matching:** SQuAD-style normalisation (lower-case, remove punctuation and articles, collapse spaces). Log two
   rules — strict (normalised exact match with any alias) and lenient (alias appears in the prediction as a whole
   token span). Use the hand-check to choose the primary rule before the test runs, and log the choice.
@@ -126,11 +133,15 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
   Check support for both the emitted answer and the passage's gold answer on a reviewed sample, with review
   labels left unset outside that sample. Use FaithEval option text for support. A quote–answer split requires a
   valid quote supporting the passage answer and an emitted answer matching memory.
-- **max_tokens:** B0 32; structured and two-line conditions 256; GSM8K 2048. Set `max_model_len` to 4096 for
-  conflict QA (check the longest ConFiQA context first).
+- **max_tokens:** B0 32; structured and two-line conditions 256; GSM8K 2048. `max_model_len` is 8192: nine NQ-Swap
+  prompts (up to 4,077 tokens) do not fit in 4096 with the output budget. The longest ConFiQA prompt is 2,277 tokens.
+- **Whitespace in constrained JSON:** XGrammar allows free whitespace, and about 2% of constrained outputs run into
+  blank lines until the token cap. vLLM 0.29.0 reads `disable_any_whitespace` only from the server configuration
+  (`serve_vllm.sh ... compact`); the request field is ignored.
 - **8B models** need the FP8 or AWQ checkpoint. Record which one; it is part of the model identity.
-- Greedy decoding in vLLM can still differ slightly with batch composition; acceptable, but record the batch
-  settings.
+- Greedy decoding in vLLM differs with batch composition: at concurrency 64, 2–11% of raw outputs and up to 3% of
+  labels changed between identical runs. `VLLM_BATCH_INVARIANT=1` (`serve_vllm.sh ... invariant`) made repeats
+  identical on the RTX 4080 at a 6–14% speed cost. Record the batch settings; each record stores them.
 - Keep raw outputs out of git (`outputs/` is ignored); commit summary tables and figures in `results/`.
 
 ## 8. Record format (`outputs/records.jsonl`, one line per generation)
@@ -161,8 +172,9 @@ docs/               related work, novelty log, notes
 ## 10. Decisions already made — do not reopen
 
 - Topic and research questions (`PROPOSAL.md` §5–6).
-- Base paper: Structure Tax (arXiv:2610.12056). Fallback if the supervisor wants a peer-reviewed base paper with
-  code: Tam et al., "Let Me Speak Freely?" (EMNLP 2024 Industry; https://github.com/appier-research/structure-gen).
+- Base paper: Structure Tax (arXiv:2610.12056), confirmed by the supervisor. Frame and cite the thesis on Structure
+  Tax. The SchemaTax code (Ashter 2026) was only a tool for the Phase 1 pipeline check; acknowledge it in one line
+  where that check is described, and never present its numbers as a Structure Tax reproduction.
 - Seven conditions (B0, T-AE, T-EA, J-AE, J-EA, C-AE, C-EA); primary contrast C-EA vs C-AE on NQ-Swap test,
   known conflict items.
 - Datasets (NQ-Swap, ConFiQA, FaithEval counterfactual; optional FaithEval unanswerable and EP-OPD), models
@@ -171,10 +183,10 @@ docs/               related work, novelty log, notes
 
 ## 11. Open questions to ask the user
 
-1. Has the supervisor approved the topic and the base paper?
+1. Answered: the supervisor approved the proposal and Structure Tax as the base paper, and allows further datasets.
 2. Thesis deadline and any conference target (the plan assumes 12 weeks).
 3. How the two students split the work.
-4. Linux details (distribution, driver, CUDA) and which drive holds the Hugging Face cache.
+4. Answered: experiments run in the WSL2 distribution `SchemaTax-Phase1`, with caches, models and outputs on K:.
 5. Whether to use the EP-OPD data (licence not stated).
 
 ## 12. Earlier work (context only)

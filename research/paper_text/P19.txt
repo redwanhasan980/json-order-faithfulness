@@ -1,0 +1,1153 @@
+arXiv:2508.21038v2 [cs.IR] 12 Mar 2026
+
+Published as a conference paper at ICLR 2026
+ON THE THEORETICAL LIMITATIONS OF EMBEDDING-BASED RETRIEVAL
+Orion Weller1,2 Michael Boratko1 Iftekhar Naim1 Jinhyuk Lee1
+1Google DeepMind, 2Johns Hopkins University
+oweller@cs.jhu.edu,jinhyuklee@google.com
+ABSTRACT
+Vector embeddings have been tasked with an ever-increasing set of retrieval tasks over the years, with a nascent rise in using them for reasoning, instruction-following, coding, and more. These new benchmarks push embeddings to work for any query and any notion of relevance that could be given. While prior works have pointed out theoretical limitations of vector embeddings, there is a common assumption that these difficulties are exclusively due to unrealistic queries, and those that are not can be overcome with better training data and larger models. In this work, we demonstrate that we may encounter these theoretical limitations in realistic settings with extremely simple queries. We connect known results in learning theory, showing that the number of top-k subsets of documents capable of being returned as the result of some query is limited by the dimension of the embedding. We empirically show that this holds true even if we directly optimize on the test set with free parameterized embeddings. We then create a realistic dataset called LIMIT that stress tests embedding models based on these theoretical results, and observe that even state-of-the-art models fail on this dataset despite the simple nature of the task. Our work shows the limits of embedding models under the existing single vector paradigm and calls for future research to develop new techniques that can resolve this fundamental limitation.
+1 INTRODUCTION
+Over the last two decades, information retrieval (IR) has moved from models dominated by sparse techniques (such as BM25 Robertson et al. (1995)) to those that use neural language models (LM) as their backbones (Lee et al., 2019; Craswell et al., 2020; Izacard et al., 2021; Wang et al., 2022). These neural models are predominantly used in a single vector capacity, where they output a single embedding representing the entire input (also known as dense retrieval). These embedding models are capable of generalizing to new retrieval datasets and have been tasked with solving increasingly complicated retrieval problems (Thakur et al., 2021; Enevoldsen et al., 2025; Lee et al., 2025). In recent years this has been pushed even further with the rise of instruction-following retrieval benchmarks, where models are asked to represent any relevance definition for any query (Weller et al., 2025a;c; Song et al., 2025; Xiao et al., 2024; Su et al., 2024). For example, the QUEST dataset (Malaviya et al., 2023) uses logical operators to combine different concepts, studying the difficulty of retrieval for complex queries (e.g., “Moths or Insects or Arthropods of Guadeloupe”). On the other hand, datasets such as BRIGHT (Su et al., 2024) explore the challenges arising from different definitions of relevance by defining relevance in ways that require reasoning. One subtask includes reasoning over a given Leetcode problem (the query) to find other Leetcode problems that share a subtask (e.g. others problems using dynamic programming). Although models cannot solve these benchmarks yet, the community has proposed these problems in order to push the boundaries of what dense retrievers are capable of—which is now implicitly every task that could be defined. Rather than proposing empirical benchmarks to gauge what embedding models can achieve, we seek to understand at a more fundamental level what the limitations are. Since embedding models use
+1
+
+Published as a conference paper at ICLR 2026
+
+Query-Document Relevance
+
+LIMIT: A real-world instantiation
+
+Random Attributes
+
+d1 d2 d3 d4 d5 d6 d7 d8 d9
+…
+
+Jon Ovid Leslie
+
+q1 Quokkas q2 Apples q3
+
+…
+
+…
+Can embeddings represent all combinations of relevance?
+
+Who likes Quokkas?
+Jon Durben likes Quokkas and Apples. Ovid Rahm likes Quokkas and Rabbits. Leslie Laham likes Apples and Candy.
+…
+
+Figure 1: A depiction of the LIMIT dataset creation process, based on theoretical limitations. We test all combinations of relevance for N documents (i.e. in the figure, all combinations of relevance for three documents with two relevant documents per query) and instantiate it using a simple mapping.
+
+vector representations in geometric space, there exist well-studied fields of mathematical research (Papadimitriou & Sipser, 1982) that could be used to analyze these representations.
+Our work aims to bridge this gap, connecting known theoretical results in linear algebra with modern advancements in neural information retrieval. We draw upon research in high-dimensional geometry to provide a lower bound on the embedding dimension needed to represent a given combination of relevant documents and queries. Specifically, we show that for a given embedding dimension d there exist top-k combinations of documents that cannot be returned—no matter the query— highlighting a theoretical and fundamental limit to embedding models.
+To show that this theoretical limit is true for any retrieval model or training dataset, we test a setting where the vectors themselves are directly optimized with the test data. This allows us to empirically show how the embedding dimension enables the solving of retrieval tasks. We find that there exists a crucial point for each embedding dimension (d) where the number of documents is too large for the embedding dimension to encode all combinations. We then gather these crucial points for a variety of d and show that this relationship can be modeled empirically with a polynomial function.
+We also go one step further and construct a realistic but simple dataset based on these theoretical limitations (called LIMIT).1 Despite the simplicity of the task (e.g., who likes Apples? and Jon likes Apples, ...), we find it is very difficult for even state-of-the-art embedding models (Lee et al., 2025; Zhang et al., 2025) on MTEB (Enevoldsen et al., 2025), and practically impossible for models with small embedding dimensions using standard optimization techniques.
+Overall, our work contributes: (1) a theoretical basis for the fundamental limitations of embedding models, (2) a best-case empirical analysis showing that this proof holds for any dataset instantiation (by free embedding optimization), and (3) a simple real-world natural language instantiation called LIMIT that even state-of-the-art embedding models cannot solve.
+These results imply interesting findings for the community: on one hand we see neural embedding models becoming immensely successful. However, academic benchmarks test only a small amount of the queries that could be issued (and these queries are often overfitted to), hiding these limitations. Our work shows that as the tasks given to embedding models require returning ever-increasing combinations of top-k relevant documents (e.g., through instructions connecting previously unrelated documents with logical operators), we will reach a limit of combinations they can represent.
+Thus, the community should be aware of these limitations, both when creating evals and also by using alternate architectures—such as cross-encoders / multi-vector / more expressive similarity functions —when trying to handle the full range of instruction queries, i.e. any query and relevance definition.
+
+1Data and code are available at https://github.com/google-deepmind/limit 2
+
+Published as a conference paper at ICLR 2026
+2 RELATED WORK
+2.1 NEURAL EMBEDDING MODELS
+There has been immense progress on embedding models in recent years (Lee et al., 2019; Craswell et al., 2020; BehnamGhader et al., 2024), moving from simple web search (text-only) to advanced instruction-following and multi-modal representations. These models generally followed advancements in language models, such as pre-trained LMs (Hoffmann et al., 2022), multi-modal LMs (Li et al., 2024; Team, 2024), and advancements in instruction-following (Zhou et al., 2023; Ouyang et al., 2022). Some of the prominent examples in retrieval include CoPali (Faysse et al., 2024) and DSE (Ma et al., 2024) which focus on multimodal embeddings, Instructor (Su et al., 2022) and FollowIR (Weller et al., 2024a) for instruction following, and GritLM (Muennighoff et al., 2024) and Gemini Embeddings (Lee et al., 2025) for pre-trained LMs turned embedders.
+Our work, though focused solely on textual representations for simplicity, applies to all modalities of single vector embeddings for any domain of dataset. As the space of things to represent grows (through instructions or multi-modality) they will increasingly run into these theoretical limitations.
+2.2 EMPIRICAL TASKS PUSHING THE LIMITS OF DENSE RETRIEVAL
+Retrieval models have been pushed beyond their initial use cases to handle a broad variety of areas. Notable works include efforts to represent a wide group of domains (Thakur et al., 2021; Lee et al., 2024), a diverse set of instructions (Weller et al., 2024a; Zhou et al., 2024; Oh et al., 2024; Weller et al., 2025b), and to handle reasoning over the queries (Xiao et al., 2024; Su et al., 2024). This has pushed the focus of embedding models from basic keyword matching to embeddings that can represent the full semantic meaning of language. As such, it is more common than ever to connect what were previously unrelated documents into the top-k relevant set,2 increasing the number of combinations that models must be able to represent. This has motivated our interest in understanding the limits of what embeddings can represent, as current work expects it to handle every task.
+Previous work has explored empirically the limits of models: Reimers & Gurevych (2020) showed that smaller dimension embedding models have more false positives, especially with larger-scale corpora. Ormazabal et al. (2019) showed the empirical limitations of models in the cross-lingual setting and Yin & Shen (2018) showed how embedding dimensions relate to the bias-variance tradeoff. In contrast, our work provides a theoretical connection between the embedding dimension and the top-k sets it can retrieve, while also showing empirical limitations.
+2.3 THEORETICAL LIMITS OF VECTORS IN GEOMETRIC SPACE
+Understanding and finding nearest neighbors in semantic space has a long history in mathematics research, with early work such as the Voronoi diagram being studied as far back as 1644 and formalized in 1908 (Voronoi, 1908). The order-k version of the Voronoi diagram (i.e. the Voronoi diagram partitioning the space into regions based on their closest k points) is obviously connected to information retrieval and has been studied for many years (Clarkson, 1988). The number of such regions is equal to the number of unique retrieval sets of size k, however this quantity is notoriously difficult to bound tightly (Bohler et al., 2015; Lee, 1982; Chen et al., 2023).
+We approach this problem from a different angle, asking not how many k-subsets a given configuration realizes, but rather what embedding dimension is necessary to realize all k-subsets with a guaranteed score margin. By applying a classical sphere-packing volume argument (Vershynin, 2018; Conway et al., 1999), we obtain a lower bound on the embedding dimension in terms of n, k, and the margin γ. Our result is conceptually related to the Johnson–Lindenstrauss lemma (Johnson et al., 1984), which gives a sufficient dimension to preserve pairwise distances among n points; in contrast, our bound gives a necessary dimension to realize all retrieval sets with a margin. The role of the margin in controlling the complexity of realizable configurations also parallels classical results in statistical learning theory, including the fat-shattering dimension (Kearns & Schapire, 1994) and margin-based generalization bounds for linear classifiers (Bartlett, 2002; Vapnik, 1998), where larger margins similarly constrain the capacity of the hypothesis class.
+2You can imagine an easy way to connect any two documents merely by using logical operators, i.e. X and Y.
+3
+
+Published as a conference paper at ICLR 2026
+
+3 REPRESENTATIONAL CAPACITY OF VECTOR EMBEDDINGS
+In this section we formally define the minimum embedding dimension required to satisfy a given retrieval objective, and draw on classical sphere-packing results from high-dimensional geometry to establish a lower bound. We note that this will be an extreme lower bound, as practical models have to deal with other constraints such as learning through gradient descent and using LM tokenization.
+Setup. Let v1, . . . , vn ∈ Rd be unit3 document vectors, and let queries be unit vectors u ∈ Rd. Fix γ > 0. A k-subset S ⊆ [n] is realized with margin γ if there exists a unit query uS such that
+
+min⟨uS, vi⟩ ≥ max⟨uS, vj⟩ + 2γ.
+
+(1)
+
+i∈S
+
+j∈/S
+
+Since ⟨u, vi⟩ ∈ [−1, 1] for unit vectors, any score gap is at most 2, hence equation 1 is feasible only for 0 < γ ≤ 1. Throughout, log denotes the natural logarithm.
+Theorem 1 (Dimension lower bound). Assume 1 ≤ k < n and that every k-subset S ⊆ [n] is realized with margin γ as in equation 1. Then
+
+n
+
+1d
+
+≤ 1+ ,
+
+hence
+
+d≥
+
+log
+
+n k
+
+.
+
+(2)
+
+k
+
+γ
+
+log 1 + 1/γ
+
+Proof. Fix two distinct k-subsets S ≠ T and choose i ∈ S \ T and j ∈ T \ S. Applying equation 1 to S and to T gives
+
+⟨uS, vi − vj⟩ ≥ 2γ, ⟨uT , vj − vi⟩ ≥ 2γ.
+
+Adding yields ⟨uS − uT , vi − vj⟩ ≥ 4γ. By Cauchy–Schwarz and (universally, for any unit vectors)
+
+∥vi − vj∥ ≤ ∥vi∥ + ∥vj∥ = 2, we obtain ∥uS − uT ∥ ≥ 2γ. Thus the M =
+
+n k
+
+unit queries {uS}
+
+are pairwise 2γ-separated, so the open balls B(uS, γ) are disjoint. Moreover, since ∥uS∥ = 1, each
+
+B(uS, γ) ⊆ B(0, 1 + γ), and therefore
+
+M · vol Bd(γ) ≤ vol Bd(1 + γ) .
+
+Using vol(Bd(r)) = Cd rd for a constant Cd depending only on d (which cancels), we get M γd ≤
+
+(1 + γ)d, i.e.
+
+n k
+
+≤
+
+(1 + γ)/γ d =
+
+1 + 1/γ d. Rearranging yields equation 2.
+
+Corpus size n
+102 103 104 105 106 107 108 109 1010 1011
+
+k=2
+4 6 8 10 12 14 16 17 19 21
+
+k = 10
+13 23 33 42 52 61 71 81 90 100
+
+k = 100
+trivial 135 233 329 425 521 617 713 809 905
+
+k = 1000
+— trivial 1354 2334 3296 4257 5217 6177 7137 8098
+
+Table 1: Lower bounds for embedding dimension from Theorem 1 for γ = 0.1. When n and k are
+
+both 1000, the result is trivial because
+
+1000 1000
+
+= 1 (there is only one k-subset, hence no “irrelevant”
+
+items to separate). We see for large k and n values these dimension requirements are already greater
+
+than those currently used for web-scale search. If these numbers are inflated by a small multiple
+
+due to constraints on gradient learning or other LM-based constraints (e.g. tokenization,
+
+generalization) these bounds are outside of any reasonable embedding dimension.
+
+3For simplicity, as nearly all SoTA retrieval models use unit vectors.
+
+4
+
+Published as a conference paper at ICLR 2026
+
+3.0.1 IMPLICATIONS
+
+Numerical instantiation We can illustrate the effects of this lower bound using γ = 0.1 (score gap
+
+2γ = 0.2), which is approximately standard for models based on empirical usage. Thus, equation 2
+
+becomes d ≥
+
+log
+
+n k
+
+/ log 11
+
+, with a table for various k and n values in Table 1.
+
+For n ≫ k, log
+
+n k
+
+≈ k log(en/k), so equation 2 forces
+
+k log(en/k)
+
+d=Ω
+
+.
+
+log(1 + 1/γ)
+
+A stricter margin requirement (larger γ) demands higher dimension, since log(1 + 1/γ) decreases with γ (feasibility requires γ ≤ 1, so the denominator is at least log 2).
+
+Consequences Due to space and speed requirements, most embeddings used for web-scale search are quantized or truncated (e.g. through Matryoshka embeddings (Kusupati et al., 2022)) to less than 1k dimensions, while the largest embeddings used in research are around 4096 (Zhang et al., 2025). We see that even with a moderate margin, which is needed to handle noise from messy data or quantization, the lower bounds in Table 1 can already be larger than what is used in practice.
+Additional constraints on real-world models (such as needing to generalize, learn from gradient descent, and use natural language and tokenization) will make the dimension required in practice much higher. As Table 1 shows, even a small multiple of this lower bound would make the embedding dimension requirement infeasible. This multiple seems well-founded, as we will show in the next section from the best-case optimization setting (e.g. free embeddings).
+
+4 EMPIRICAL CONNECTION: BEST CASE OPTIMIZATION
+
+Having established a theoretical limitation of embedding models based on their embedding dimension d, we seek to show that this holds empirically also.
+To show the strongest optimization case possible, we design experiments where the vectors themselves are directly optimizable with gradient descent.4 We call this “free embedding” optimization, as the embeddings are free to be optimized and not constrained by natural language, which imposes constraints on any realistic embedding model. Thus, this shows whether it is feasible for any embedding model to solve this problem: if the free embedding optimization cannot solve the problem, real retrieval models will not be able to either. It is also worth noting that we do this by directly optimizing the embeddings over the target qrel matrix (test set). This will not generalize to a new dataset, but is done to show the highest performance that could possibly occur.
+
+Experimental Settings We create a random document matrix (size n) and a random query matrix
+
+with top-k sets (of all combinations, i.e. size m =
+
+n k
+
+),
+
+both
+
+with
+
+unit
+
+vectors.
+
+We
+
+then
+
+directly
+
+optimize for solving the constraints with the Adam optimizer (Kingma & Ba, 2014).5 Each gradient
+
+update is a full pass through all correct triples (i.e. full dataset batch-size) with the InfoNCE loss
+
+function (Oord et al., 2018),6 with all other documents as in-batch negatives (i.e. full dataset in batch).
+
+As nearly all embedding models use normalized vectors, we do also (via projected gradient descent).
+
+We perform early stopping when there is no improvement in the loss for 1000 iterations. We gradually
+
+increase the number of documents (and thus the binomial amount of queries) until the optimization is
+
+no longer able to solve the problem (i.e. achieve 100% accuracy). We call this the critical-n point.
+
+We focus on relatively small sizes for n, k, and d due to the combinatorial explosion of combinations with larger document values (i.e. 50k docs with top-k of 100 gives 7.7e+311 combinations, which would be equivalent to the number of query vectors of dimension d in that free embedding experiment).
+
+4This could also be viewed as an embedding model where each query/doc are a separate vector via lookup.
+
+5We found similar results with SGD, but we use Adam for speed and similarity with existing training methods.
+
+6In preliminary experiments, we found that InfoNCE performed best, beating MSE and Margin. As we are
+
+directly
+
+optimizing
+
+the
+
+vectors
+
+with
+
+full-dataset
+
+batches,
+
+this
+
+is
+
+Ltotal
+
+=
+
+−
+
+1 M
+
+M i=1
+
+log
+
+dr ∈Ri exp(sim(qi,dr )/τ ) dk ∈D exp(sim(qi,dk )/τ )
+
+where D is all docs, dr is the relevant documents for query qi and dk are the non-relevant documents. For
+
+experiments with sigmoid learning functions (e.g. Bangachev et al. (2025), see Appendix C)
+
+5
+
+Published as a conference paper at ICLR 2026
+
+We use k = 2 and increase n by one for each d value until it breaks. We fit a polynomial regression line to the data so we can model and extrapolate results outwards.
+
+Results Figure 2 shows that the curve fits a 600
+
+3rd degree polynomial curve, with formula y =
+
+−10.5322 + 4.0309d + 0.0520d2 + 0.0037d3 (r2=0.999). Extrapolating this curve outward
+
+400
+
+Critical Points Regression (Degree 3)
+
+Critical n
+
+gives the critical-n values (for embedding size): 500k (512), 1.7m (768), 4m (1024), 107m 200
+
+(3072), 250m (4096). We note that this is the
+
+best case: a real embedding model cannot directly optimize the query and document vectors to match the test qrel matrix (and is constrained
+
+0
+
+10
+
+20 d 30
+
+40
+
+by factors such as “modeling natural language”). The results also show that the lower bounds in the previous section are a gross underestimate of real-world performance, as Table 1 shows a lower bound of 4 for n = 100 whereas we see
+
+Figure 2: The critical-n value where the dimensionality is too small to successfully represent all the top-2 combinations. We plot the trend line as a polynomial function.
+
+the free embeddings needing d > 18 (e.g. a 4.5 multiplier even in the no-generalization or natural
+
+language case). Overall, these numbers already show that for web-scale search, even the largest
+
+embedding dimensions with ideal test-set optimization are not enough to model all combinations.
+
+5 EMPIRICAL CONNECTION: REAL-WORLD DATASETS
+The free embedding experiments provide empirical evidence that our theoretical results hold true. However, they still are abstract - what does this mean for real embedding models? In this section we (1) draw connections from this theory to existing datasets and (2) create a trivially simple yet extremely difficult retrieval task for existing SOTA models.
+
+5.1 CONNECTION TO EXISTING DATASETS
+
+Existing retrieval datasets typically use a static evaluation set with limited numbers of queries, as
+
+relevance annotation is expensive to do for each query. This means practically that the space of
+
+queries used for evaluation is a very small sample of the number of potential queries. For example, the
+
+QUEST dataset (Malaviya et al., 2023) has 325k documents and queries with 20 relevant documents
+
+per query, with a total of 3357 queries. The number of unique top-20 document sets that could
+
+be returned with the QUEST corpus would be
+
+325k 20
+
+which is equal to 7.1e+91 (larger than the
+
+estimate of atoms in the observable universe, 1082). Thus, the 3k queries in QUEST can only cover
+
+an infinitesimally small part of the qrel combination space.
+
+Although it is not possible to instantiate all combinations when using large-scale corpora, search evaluation datasets are a proxy for what any user would ask for and ideally would be designed to test many combinations, as users will do. In many cases, developers of new evaluations simply choose to use fewer queries due to cost or computational expense of evaluation. For example, QUEST’s query “Novels from 1849 or George Sand novels” combines two categories of novels with the “OR” operator – one could instantiate new queries to relate concepts through OR’ing other categories together. Similarly, with the rise of search agents, we see greater usage of hyper-specific queries: BrowseComp (Wei et al., 2025) has 5+ conditions per query, including range operators. With these tools, it is possible to sub-select any top-k relevant set with the right operators if the documents are sufficiently expressive (i.e. non-trivial). Thus, that existing datasets choose to only instantiate some of these combinations is mainly for practical reasons and not because of a lack of existence.
+
+In contrast to these previous works, we seek to build a dataset that evaluates all combinations of top-k sets for a small number of documents. Rather than using difficult query operators like QUEST, BrowseComp, etc. (which are already difficult for reasons outside of the qrel matrix) we choose very simple queries and documents to highlight the difficulty of representing all top-k sets themselves.
+
+6
+
+Published as a conference paper at ICLR 2026
+
+Score
+
+Recall@2
+
+Recall@10
+
+Recall@100
+
+0.8
+
+0.6
+
+0.4
+
+0.2
+
+0.0
+
+32 512 1024 2048 3072 4096 32 512 1024 2048 3072 4096 32 512 1024 2048 3072 4096
+
+Embed Dim
+
+Embed Dim
+
+Embed Dim
+
+E5-Mistral 7B Snowflake Arctic L
+
+GritLM 7B Promptriever Llama3 8B
+
+Qwen3 Embed Gemini Embed
+
+BM25 GTE-ModernColBERT
+
+Figure 3: Scores on the LIMIT task. Despite the simplicity of the task we see that SOTA models struggle. We also see that the dimensionality of the model is a limiting factor and that as the dimension increases, so does performance. Even multi-vector models struggle. Lexical models like BM25 do very well due to their higher dimensionality. Stars indicate models trained with MRL.
+
+5.2 THE LIMIT DATASET
+
+Dataset Construction In order to have a natural language version of this dataset, we need some way to map combinations of documents into something that could be retrieved with a query. One simple7 way to do this is to create a synthetic version with latent variables for queries and documents and then instantiate it with natural language. For this mapping, we choose to use attributes that someone could like (i.e. Jon likes Hawaiian pizza, sports cars, etc. ) as they are plentiful and don’t present issues w.r.t. other items: one can like Hawaiian pizza but dislike pepperoni, all preferences are valid. We then enforce two constraints for realism: (1) users shouldn’t have too many attributes, thus keeping the documents short (less than 50 per user) and (2) each query should only ask for one item to keep the task simple (i.e. “who likes X”). We gather a list of attributes a person could like through prompting Gemini 2.5 Pro. We then clean it to a final 1850 items by iteratively asking it to remove duplicates/hypernyms, while also checking the top failures with BM25 to ensure no overlap.
+
+We choose to use 50k documents in order to have a hard but relatively small corpus and 1000 queries to maintain statistical significance while still being fast to evaluate. For each query, we choose to use two relevant documents (i.e. k=2), both for simplicity in instantiating and to mirror previous work (i.e. NQ, HotpotQA, etc. (Kwiatkowski et al., 2019; Yang et al., 2018)).
+
+Our last step is to choose a qrel matrix to instantiate these attributes. Although we could not prove
+
+the hardest qrel matrix definitively with theory, we intuit that our theoretical results imply that the
+
+more interconnected the qrel matrix is (e.g. dense with all combinations) the harder it would be for
+
+models to represent. Following this, we use the qrel matrix with the highest number of documents
+
+for which all combinations would be just above 1000 queries for a top-k of 2 (46 docs, since
+
+46 2
+
+is
+
+1035, the smallest above 1k).
+
+We then assign random natural language attributes to the queries, adding these attributes to their respective relevant documents (c.f. Figure 1). We give each document a random first and last name from open-source lists of names. Finally, we randomly sample new attributes for each document until all documents have the same number of attributes. As this setup has many more documents than those that are relevant to any query (46 relevant documents, 49.95k non-relevant to any query) we also create a “small” version with only the 46 documents that are relevant to one of the 1000 queries.
+
+Models We evaluate the state-of-the-art embedding models including GritLM (Muennighoff et al., 2024), Qwen 3 Embeddings (Zhang et al., 2025), Promptriever (Weller et al., 2024b), Gemini Embeddings (Lee et al., 2025), Snowflake’s Arctic Embed Large v2.0 (Yu et al., 2024), and E5-
+
+7This is just one way, designed to be realistic and simple. However, our framework allows for any way of instantiation – not stuck to this arbitrary natural language design.
+
+7
+
+Score
+Recall@2
+
+Published as a conference paper at ICLR 2026
+
+Recall@2
+1.0
+
+Recall@10
+
+Recall@20
+
+0.8
+
+0.6
+
+0.4
+
+0.2
+
+0.0 32 512 1024 2048 3072 4096 32 512 1024 2048 3072 4096 32 512 1024 2048 3072 4096
+
+Embed Dim
+
+Embed Dim
+
+Embed Dim
+
+E5-Mistral 7B Snowflake Arctic L
+
+GritLM 7B Promptriever Llama3 8B
+
+Qwen3 Embed Gemini Embed
+
+BM25 GTE-ModernColBERT
+
+Figure 4: Scores on the LIMIT small task (N=46) over embedding dimensions. Despite having just 46 documents, models struggle even with recall@10 and cannot solve the task even with recall@20.
+
+Mistral Instruct (Wang et al., 2022; 2023). These models range in embedding dimension (1024 to
+4096) as well as in training style (instruction-based, hard negative optimized, etc.). We also evaluate
+three non-single vector models to show the distinction: BM25 (Robertson et al., 1995; Lù, 2024), gte-ModernColBERT (Chaffin, 2025a; Chaffin & Sourty, 2024), and a token-wise TF-IDF.8
+
+We show results at the full embedding dimension and also with truncated embedding dimension (typically used with matryoshka learning, aka MRL (Kusupati et al., 2022)). For models not trained with MRL this will result in sub-par scores, thus, models trained with MRL are indicated with stars in the plots. However, as there are no LLMs with an embedding dimension smaller than 384, we include MRL for all models to small dimensions (32) to show the impact of embedding dimensionality.
+
+Results Figure 3 shows the results on the full LIMIT while Figure 4 shows the results on the small (46 document) version. The results are surprising - models severely struggle even though the task is trivially simple. For example, in the full setting models struggle to reach even 20% recall@100 and in the 46 document version models cannot solve the task even with recall@20.
+
+We see that model performance depends crucially on the
+
+1.0
+
+embedding dimensionality (better performance with big-
+
+ger dimensions). Interestingly, models trained with more
+
+0.8
+
+diverse instruction, such as Promptriever, perform better, perhaps because their training allows them to use more
+
+0.6
+
+of their embedding space (compared to models which are
+
+0.4
+
+trained with MRL and on a smaller range of tasks that can perhaps be consolidated into a smaller embedding
+
+0.2
+
+Trained on:
+Test Train
+
+manifold).
+For alternative architectures, GTE-ModernColBERT does significantly better than single-vector models (although far
+
+0.0 32128 256 384 512 768 1024
+Embed Dim
+
+from solving the task) while BM25 comes close to perfect Figure 5: Training on LIMIT train does scores. Both of these alterative architectures (sparse and not significantly help, indicating the multi-vector) offer various trade-offs, see §5.3 for analysis. issue is not domain shift. But models
+
+Is this Domain Shift? Although our queries look similar can solve it if they overfit to the test set.
+
+to standard web search queries, we wondered whether
+
+there could be some domain shift causing the low performance. If so, we would expect that training
+
+on a training set of similar examples would significantly improve performance. On the other hand, if
+
+the task was intrinsically hard, training on the training set would provide little help whereas training
+
+on the test set would allow the model to overfit to those tokens (similar to the free embeddings).
+
+To test this we take an off-the-shelf embedding model and train it on either the training set (created synthetically using non-test set attributes) or the official test set of LIMIT. We use lightonai/modernbert-embed-large (Chaffin, 2025c) and fine-tune it on these splits, us-
+
+8This model turns each unique item into a token and then does TF-IDF. We build it to show that it gets 100% on all tasks (as it reverse engineers our dataset construction) and thus we do not include it in future charts.
+
+8
+
+Recall@2
+
+Published as a conference paper at ICLR 2026
+
+100 97.8
+
+75
+
+50
+
+25
+
+10.6
+
+0 BM25
+
+83.5
+
+54.3
+
+25.6
+
+12.8
+
+GTE-ColBERT Promptriever 8B
+
+38.4 14.3
+GritLM 7B
+
+LIMIT-Small LIMIT-Small Synonyms
+29.5 15.1 19.4 8.5 19.0 11.6
+E5-Mistral 7B Snowflake Arctic Qwen3 Embed
+
+Figure 6: Comparing scores on LIMIT small vs LIMIT small (synonym). Using synonyms makes the task harder so all models perform worse. However, the lexical model (BM25) drops nearly 90%, performing worse than most single-vector models on the synonym version of LIMIT. Thus, lexical models have weaknesses of their own (see Section 5.3 for more discussion) and are not a panacea.
+
+ing the full dataset for in batch negatives (excluding positives) using SentenceTransformers (Reimers & Gurevych, 2019). We show a range of dimensions by projecting the hidden layer down to the specified size during training (rather than using MRL).
+Figure 5 shows the model trained on the training set cannot solve the problem, although it does see very minor improvement from near zero recall@10 to up to 2.8 recall@10. The lack of performance gains when training in-domain indicate that poor performance is not due to domain shift. By training the model on the test set we see it can learn the task, overfitting on the tokens in the test queries. This aligns with our free embedding results, that it is possible to overfit to the N = 46 version with only 12 dimensions. However, it is notable that the real models with 64 dimensions still cannot completely solve the task, implying real models perform significantly worse than the bounds shown in §4.
+What about Non-Lexical Matches? Our previous results show that lexical models greatly outperform their neural counterparts. However, this is not to imply that lexical models are a panacea although they have higher dimensionality than single-vector models, they have other shortcomings.
+We illustrate this by creating a version of LIMIT-small that replaces all items in the corpus with their synonyms, reducing the amount of lexical overlap. We ask Gemini 2.5 Pro to come up with synonyms that don’t match any other existing synonyms or original items, by using either scientific names, similar meanings, or if necessary hypernyms. This creates a mapping like “glasses” to “spectacles”, etc.9 We repeat the previous experiment on LIMIT-small (synonyms) and compare to LIMIT-small in Figure 6. We find that all models drop in performance as the task is now more difficult, but BM25 drops the most and now underperforms the neural models (e.g. BM25 drops more than 89% whereas Qwen3 embedding drops 38.9%). Thus, we can see that although lexical models have strengths like higher dimensionality, they are limited by their keyword-only matching ability. We expand more upon their strengths and weaknesses for instruction-following in Section 5.3.
+Implications Single-vector models are fundamentally limited by their embedding dimension. The LIMIT dataset is a particular instantiation, with very simple queries and documents, designed to highlight this property. This small version of LIMIT can be embedded in just 12 dimensions (as seen in the free embeddings experiments), yet all models fail to perform well, suggesting other architectural weaknesses. Irrespective of the architecture involved, however, our framework can scale the dataset’s difficulty to consistently demonstrate this fundamental limitation.
+
+5.3 ALTERNATIVES TO EMBEDDING MODELS
+Our previous results show both theoretically and empirically that embedding models cannot represent all combinations of documents in their top-k sets, making them unable to represent and solve some retrieval tasks. As current embedding models have grown larger (e.g. up to 4096), this has helped reduce negative effects for smaller dataset sizes. However, with enough combinations of top-k sets the dimensionality would have to increase to an infeasible size for non-toy datasets. Thus, although they are useful for first stage results, more expressive retriever architectures will be needed.
+Cross-Encoders Although not suitable for first stage retrieval at scale, they are already typically used to improve first stage results. Is LIMIT challenging for rerankers also? We evaluate a long context reranker, Gemini-2.5-Pro (Comanici et al., 2025) on the small setting as a comparison. We give Gemini all 46 documents and all 1000 queries at once, asking it to output the relevant documents for each query with one generation. We find that it can successfully solve (100%) all 1000 queries in one forward pass. This is in contrast to even the best embedding models with a recall@2 of less than
+9We note that it doesn’t remove all lexical overlap due to items like “Scuba Diving” -> “Underwater Diving”
+
+9
+
+Published as a conference paper at ICLR 2026
+60% (Figure 4). Thus we can see that LIMIT is easy for state-of-the-art reranker models, which do not have the same limitations based on embedding dimension.
+Multi-vector models Multi-vector models are more expressive through the use of multiple vectors per sequence combined with the MaxSim operator (Khattab & Zaharia, 2020). These models show promise on the LIMIT dataset, with scores greatly above the single-vector models despite using a smaller backbone (ModernBERT, Warner et al. (2024)). However, these models are not generally used for instruction-following or reasoning-based tasks (see Chaffin (2025b) as one of the few that exist), leaving it an open question to how well multi-vector techniques will transfer to these tasks.
+Sparse models Sparse models (both lexical and neural) can be thought of as single vectors but with very high dimensionality. This dimensionality helps BM25 avoid the problems of the neural embedding models as seen in Figure 3. Since the d of their vectors is high, they can scale to many more combinations than their dense vector counterparts. However, it is less clear how to apply sparse models to instruction-following and reasoning-based tasks where there is no lexical or even paraphrase-like overlap. We leave this direction (and hybrid sparse/dense solutions) to future work.
+We note that all of these options have various trade-offs and none provide a clear path to solving this problem as-is. We leave it to future work to develop new techniques to mitigate these issues: perhaps through one of these alterative categories or through new ideas around single-vector models that can resolve the underlying issue (potentially through techniques such as hyperencoders (Killingback et al., 2025) or other future work on single vector architectures yet to be developed).
+6 CONCLUSION
+We introduce the LIMIT dataset, which highlights a fundamental limitation of embedding models. We provide a theoretical connection which shows that, for a fixed embedding dimension there will be some set of documents such that certain sets are unattainable as top-k sets. We show these theoretical results hold empirically, through best case optimization of the vectors themselves, and make a practical connection to existing state-of-the-art models by creating a realistic and simple instantiation of the theory, called LIMIT, that these models cannot solve. Our results imply that the community should reconsider how instruction-based retrieval will impact future retrievers.
+LIMITATIONS
+Although our experiments provide theoretical insight for the most common type of embedding model (single vector) they do not hold necessarily for other architectures, such as multi-vector models. Although we showed initial empirical results with non-single vector models, we leave it to future work to extend our theoretical connections to these settings. We also did not show theoretical results for the setting where the user allows some mistakes, e.g. capturing only the majority of the combinations. We leave putting a bound on this scenario to future work and would invite the reader to examine works like Ben-David et al. (2002).
+We have shown the theoretical connection that proves that some combinations cannot be represented by embedding models, however, we cannot prove apriori which types of combinations they will fail on. Thus, it is possible that there are some instruction-following or reasoning tasks they can solve perfectly, however, we do know that there exists some tasks that they will never be able to solve.
+ACKNOWLEDGMENTS
+We thank Tanmaya Dabral, Zhongli Ding, Anthony Chen, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova for their helpful feedback. We thank Kiril Bangachev, Guy Bresler, Iliyas Noman, Yury Polyanskiy, Antonio Vergari, Adam Lopez, and Andreas Grivas for pointers to work on sign-rank.
+REFERENCES
+Noga Alon, Peter Frankl, and Vojtech Rodl. Geometrical realization of set systems and probabilistic communication complexity. In 26th Annual Symposium on Foundations of Computer Science (sfcs 1985), pp. 277–280. IEEE, 1985.
+10
+
+Published as a conference paper at ICLR 2026
+Samy Badreddine, Emile van Krieken, and Luciano Serafini. Breaking rank bottlenecks in knowledge graph embeddings. arXiv preprint arXiv:2506.22271, 2025.
+Kiril Bangachev, Guy Bresler, Iliyas Noman, and Yury Polyanskiy. Global minimizers of sigmoid contrastive loss. arXiv preprint arXiv:2509.18552, 2025.
+Peter L Bartlett. The sample complexity of pattern classification with neural networks: the size of the weights is more important than the size of the network. IEEE transactions on Information Theory, 44(2):525–536, 2002.
+Parishad BehnamGhader, Vaibhav Adlakha, Marius Mosbach, Dzmitry Bahdanau, Nicolas Chapados, and Siva Reddy. Llm2vec: Large language models are secretly powerful text encoders. arXiv preprint arXiv:2404.05961, 2024.
+Shai Ben-David, Nadav Eiron, and Hans Ulrich Simon. Limitations of learning via embeddings in euclidean half spaces. Journal of Machine Learning Research, 3(Nov):441–461, 2002.
+Cecilia Bohler, Panagiotis Cheilaris, Rolf Klein, Chih-Hung Liu, Evanthia Papadopoulou, and Maksym Zavershynskyi. On the complexity of higher order abstract voronoi diagrams. Computational Geometry, 48(8):539–551, 2015. ISSN 0925-7721. doi: https://doi.org/10.1016/j. comgeo.2015.04.008. URL https://www.sciencedirect.com/science/article/ pii/S0925772115000346.
+Antoine Chaffin. Gte-moderncolbert, 2025a. URL https://huggingface.co/lightonai/ GTE-ModernColBERT-v1.
+Antoine Chaffin. Reason-moderncolbert, 2025b. URL https://huggingface.co/ lightonai/Reason-ModernColBERT.
+Antoine Chaffin. Modernbert-embed-large, 2025c. URL https://huggingface.co/ lightonai/modernbert-embed-large.
+Antoine Chaffin and Raphaël Sourty. Pylate: Flexible training and retrieval for late interaction models, 2024. URL https://github.com/lightonai/pylate.
+Bi Yu Chen, Huihuang Huang, Hui-Ping Chen, Wenxuan Liu, Xuan-Yan Chen, and Tao Jia. Efficient algorithm for constructing order k voronoi diagrams in road networks. ISPRS International Journal of Geo-Information, 12(4):172, 2023.
+Kenneth L Clarkson. Applications of random sampling in computational geometry, ii. In Proceedings of the fourth annual symposium on Computational geometry, pp. 1–11, 1988.
+Gheorghe Comanici, Eric Bieber, Mike Schaekermann, Ice Pasupat, Noveen Sachdeva, Inderjit Dhillon, Marcel Blistein, Ori Ram, Dan Zhang, Evan Rosen, et al. Gemini 2.5: Pushing the frontier with advanced reasoning, multimodality, long context, and next generation agentic capabilities. arXiv preprint arXiv:2507.06261, 2025.
+John H Conway, Chaim Goodman-Strauss, and N Sloane. Recent progress in sphere packing. Current Developments in Mathematics, 1999(1):37–76, 1999.
+Nick Craswell, Bhaskar Mitra, Emine Yilmaz, Daniel Campos, and Ellen M Voorhees. Overview of the trec 2019 deep learning track. arXiv preprint arXiv:2003.07820, 2020.
+Kenneth Enevoldsen, Isaac Chung, Imene Kerboua, Márton Kardos, Ashwin Mathur, David Stap, Jay Gala, Wissam Siblini, Dominik Krzemin´ski, Genta Indra Winata, et al. Mmteb: Massive multilingual text embedding benchmark. arXiv preprint arXiv:2502.13595, 2025.
+Manuel Faysse, Hugues Sibille, Tony Wu, Bilel Omrani, Gautier Viaud, Céline Hudelot, and Pierre Colombo. Colpali: Efficient document retrieval with vision language models. arXiv preprint arXiv:2407.01449, 2024.
+Andreas Grivas, Antonio Vergari, and Adam Lopez. Taming the sigmoid bottleneck: Provably argmaxable sparse multi-label classification. In Proceedings of the AAAI Conference on Artificial Intelligence, volume 38, pp. 12208–12216, 2024.
+11
+
+Published as a conference paper at ICLR 2026
+Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza Rutherford, Diego de Las Casas, Lisa Anne Hendricks, Johannes Welbl, Aidan Clark, et al. Training compute-optimal large language models. arXiv preprint arXiv:2203.15556, 2022.
+Gautier Izacard, Mathilde Caron, Lucas Hosseini, Sebastian Riedel, Piotr Bojanowski, Armand Joulin, and Edouard Grave. Unsupervised dense information retrieval with contrastive learning. arXiv preprint arXiv:2112.09118, 2021.
+William B Johnson, Joram Lindenstrauss, et al. Extensions of lipschitz mappings into a hilbert space. Contemporary mathematics, 26(189-206):1, 1984.
+Michael J Kearns and Robert E Schapire. Efficient distribution-free learning of probabilistic concepts. Journal of Computer and System Sciences, 48(3):464–497, 1994.
+Omar Khattab and Matei Zaharia. Colbert: Efficient and effective passage search via contextualized late interaction over bert. In Proceedings of the 43rd International ACM SIGIR conference on research and development in Information Retrieval, pp. 39–48, 2020.
+Julian Killingback, Hansi Zeng, and Hamed Zamani. Hypencoder: Hypernetworks for information retrieval. In Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval, pp. 2372–2383, 2025.
+Diederik P Kingma and Jimmy Ba. Adam: A method for stochastic optimization. arXiv preprint arXiv:1412.6980, 2014.
+Aditya Kusupati, Gantavya Bhatt, Aniket Rege, Matthew Wallingford, Aditya Sinha, Vivek Ramanujan, William Howard-Snyder, Kaifeng Chen, Sham Kakade, Prateek Jain, et al. Matryoshka representation learning. Advances in Neural Information Processing Systems, 35:30233–30249, 2022.
+Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob Devlin, Kenton Lee, et al. Natural questions: a benchmark for question answering research. Transactions of the Association for Computational Linguistics, 7:453–466, 2019.
+Der-Tsai Lee. On k-nearest neighbor voronoi diagrams in the plane. IEEE transactions on computers, 100(6):478–487, 1982.
+Jinhyuk Lee, Zhuyun Dai, Xiaoqi Ren, Blair Chen, Daniel Cer, Jeremy R Cole, Kai Hui, Michael Boratko, Rajvi Kapadia, Wen Ding, et al. Gecko: Versatile text embeddings distilled from large language models. arXiv preprint arXiv:2403.20327, 2024.
+Jinhyuk Lee, Feiyang Chen, Sahil Dua, Daniel Cer, Madhuri Shanbhogue, Iftekhar Naim, Gustavo Hernández Ábrego, Zhe Li, Kaifeng Chen, Henrique Schechter Vera, et al. Gemini embedding: Generalizable embeddings from gemini. arXiv preprint arXiv:2503.07891, 2025.
+Kenton Lee, Ming-Wei Chang, and Kristina Toutanova. Latent retrieval for weakly supervised open domain question answering. In Anna Korhonen, David Traum, and Lluís Màrquez (eds.), Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pp. 6086–6096, Florence, Italy, July 2019. Association for Computational Linguistics. doi: 10.18653/ v1/P19-1612. URL https://aclanthology.org/P19-1612/.
+Chunyuan Li, Zhe Gan, Zhengyuan Yang, Jianwei Yang, Linjie Li, Lijuan Wang, Jianfeng Gao, et al. Multimodal foundation models: From specialists to general-purpose assistants. Foundations and Trends® in Computer Graphics and Vision, 16(1-2):1–214, 2024.
+Xing Han Lù. Bm25s: Orders of magnitude faster lexical search via eager sparse scoring. arXiv preprint arXiv:2407.03618, 2024.
+Xueguang Ma, Sheng-Chieh Lin, Minghan Li, Wenhu Chen, and Jimmy Lin. Unifying multimodal retrieval via document screenshot embedding. arXiv preprint arXiv:2406.11251, 2024.
+12
+
+Published as a conference paper at ICLR 2026
+Chaitanya Malaviya, Peter Shaw, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Quest: A retrieval dataset of entity-seeking queries with implicit set operations. arXiv preprint arXiv:2305.11694, 2023.
+Niklas Muennighoff, Nouamane Tazi, Loïc Magne, and Nils Reimers. Mteb: Massive text embedding benchmark. arXiv preprint arXiv:2210.07316, 2022.
+Niklas Muennighoff, SU Hongjin, Liang Wang, Nan Yang, Furu Wei, Tao Yu, Amanpreet Singh, and Douwe Kiela. Generative representational instruction tuning. In ICLR 2024 Workshop: How Far Are We From AGI, 2024.
+Hanseok Oh, Hyunji Lee, Seonghyeon Ye, Haebin Shin, Hansol Jang, Changwook Jun, and Minjoon Seo. Instructir: A benchmark for instruction following of information retrieval models. arXiv preprint arXiv:2402.14334, 2024.
+Aaron van den Oord, Yazhe Li, and Oriol Vinyals. Representation learning with contrastive predictive coding. arXiv preprint arXiv:1807.03748, 2018.
+Aitor Ormazabal, Mikel Artetxe, Gorka Labaka, Aitor Soroa, and Eneko Agirre. Analyzing the limitations of cross-lingual word embedding mappings. arXiv preprint arXiv:1906.05407, 2019.
+Long Ouyang, Jeffrey Wu, Xu Jiang, Diogo Almeida, Carroll Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, et al. Training language models to follow instructions with human feedback. Advances in neural information processing systems, 35:27730– 27744, 2022.
+Christos H Papadimitriou and Michael Sipser. Communication complexity. In Proceedings of the fourteenth annual ACM symposium on Theory of computing, pp. 196–200, 1982.
+Rohan Paul, Haw-Shiuan Chang, and Andrew McCallum. Multi-facet universal schema. In Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics: Main Volume, pp. 909–919, 2021.
+Nils Reimers and Iryna Gurevych. Sentence-bert: Sentence embeddings using siamese bert-networks. In Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing. Association for Computational Linguistics, 11 2019. URL https://arxiv.org/abs/1908. 10084.
+Nils Reimers and Iryna Gurevych. The curse of dense low-dimensional information retrieval for large index sizes. arXiv preprint arXiv:2012.14210, 2020.
+Stephen E Robertson, Steve Walker, Susan Jones, Micheline M Hancock-Beaulieu, Mike Gatford, et al. Okapi at trec-3. Nist Special Publication Sp, 109:109, 1995.
+Tingyu Song, Guo Gan, Mingsheng Shang, and Yilun Zhao. Ifir: A comprehensive benchmark for evaluating instruction-following in expert-domain information retrieval. arXiv preprint arXiv:2503.04644, 2025.
+Hongjin Su, Weijia Shi, Jungo Kasai, Yizhong Wang, Yushi Hu, Mari Ostendorf, Wen-tau Yih, Noah A Smith, Luke Zettlemoyer, and Tao Yu. One embedder, any task: Instruction-finetuned text embeddings. arXiv preprint arXiv:2212.09741, 2022.
+Hongjin Su, Howard Yen, Mengzhou Xia, Weijia Shi, Niklas Muennighoff, Han-yu Wang, Haisu Liu, Quan Shi, Zachary S Siegel, Michael Tang, et al. Bright: A realistic and challenging benchmark for reasoning-intensive retrieval. arXiv preprint arXiv:2407.12883, 2024.
+Chameleon Team. Chameleon: Mixed-modal early-fusion foundation models. arXiv preprint arXiv:2405.09818, 2024.
+Nandan Thakur, Nils Reimers, Andreas Rücklé, Abhishek Srivastava, and Iryna Gurevych. Beir: A heterogenous benchmark for zero-shot evaluation of information retrieval models. arXiv preprint arXiv:2104.08663, 2021.
+13
+
+Published as a conference paper at ICLR 2026
+Nandan Thakur, Jimmy Lin, Sam Havens, Michael Carbin, Omar Khattab, and Andrew Drozdov. Freshstack: Building realistic benchmarks for evaluating retrieval on technical documents. arXiv preprint arXiv:2504.13128, 2025.
+Vladimir Vapnik. Statistical Learning Theory now plays a more active role: after the general analysis of learning processes, the research in the area of synthesis of optimal algorithms was started. These studies, however, do not belong to history yet. They are a subject of today’s research activities. PhD thesis, These studies, however, do not belong to history yet. They are a subject of . . . , 1998.
+Roman Vershynin. High-dimensional probability: An introduction with applications in data science, volume 47. Cambridge university press, 2018.
+Georges Voronoi. Nouvelles applications des paramètres continus à la théorie des formes quadratiques. deuxième mémoire. recherches sur les parallélloèdres primitifs. Journal für die reine und angewandte Mathematik (Crelles Journal), 1908(134):198–287, 1908.
+David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu Wang, Madeleine van Zuylen, Arman Cohan, and Hannaneh Hajishirzi. Fact or fiction: Verifying scientific claims. arXiv preprint arXiv:2004.14974, 2020.
+Liang Wang, Nan Yang, Xiaolong Huang, Binxing Jiao, Linjun Yang, Daxin Jiang, Rangan Majumder, and Furu Wei. Text embeddings by weakly-supervised contrastive pre-training. arXiv preprint arXiv:2212.03533, 2022.
+Liang Wang, Nan Yang, Xiaolong Huang, Linjun Yang, Rangan Majumder, and Furu Wei. Improving text embeddings with large language models. arXiv preprint arXiv:2401.00368, 2023.
+Benjamin Warner, Antoine Chaffin, Benjamin Clavié, Orion Weller, Oskar Hallström, Said Taghadouini, Alexis Gallagher, Raja Biswas, Faisal Ladhak, Tom Aarsen, et al. Smarter, better, faster, longer: A modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference. arXiv preprint arXiv:2412.13663, 2024.
+Jason Wei, Zhiqing Sun, Spencer Papay, Scott McKinney, Jeffrey Han, Isa Fulford, Hyung Won Chung, Alex Tachard Passos, William Fedus, and Amelia Glaese. Browsecomp: A simple yet challenging benchmark for browsing agents. arXiv preprint arXiv:2504.12516, 2025.
+Orion Weller, Benjamin Chang, Sean MacAvaney, Kyle Lo, Arman Cohan, Benjamin Van Durme, Dawn Lawrie, and Luca Soldaini. Followir: Evaluating and teaching information retrieval models to follow instructions. arXiv preprint arXiv:2403.15246, 2024a.
+Orion Weller, Benjamin Van Durme, Dawn Lawrie, Ashwin Paranjape, Yuhao Zhang, and Jack Hessel. Promptriever: Instruction-trained retrievers can be prompted like language models. arXiv preprint arXiv:2409.11136, 2024b.
+Orion Weller, Benjamin Chang, Eugene Yang, Mahsa Yarmohammadi, Sam Barham, Sean MacAvaney, Arman Cohan, Luca Soldaini, Benjamin Van Durme, and Dawn Lawrie. mfollowir: a multilingual benchmark for instruction following in retrieval. arXiv preprint arXiv:2501.19264, 2025a.
+Orion Weller, Kathryn Ricci, Marc Marone, Antoine Chaffin, Dawn Lawrie, and Benjamin Van Durme. Seq vs seq: An open suite of paired encoders and decoders. arXiv preprint arXiv:2507.11412, 2025b.
+Orion Weller, Kathryn Ricci, Eugene Yang, Andrew Yates, Dawn Lawrie, and Benjamin Van Durme. Rank1: Test-time compute for reranking in information retrieval. arXiv preprint arXiv:2502.18418, 2025c.
+Chenghao Xiao, G Thomas Hudson, and Noura Al Moubayed. Rar-b: Reasoning as retrieval benchmark. arXiv preprint arXiv:2404.06347, 2024.
+Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William W Cohen, Ruslan Salakhutdinov, and Christopher D Manning. Hotpotqa: A dataset for diverse, explainable multi-hop question answering. arXiv preprint arXiv:1809.09600, 2018.
+14
+
+Published as a conference paper at ICLR 2026
+Zi Yin and Yuanyuan Shen. On the dimensionality of word embedding. Advances in neural information processing systems, 31, 2018.
+Puxuan Yu, Luke Merrick, Gaurav Nuti, and Daniel Campos. Arctic-embed 2.0: Multilingual retrieval without compromise. arXiv preprint arXiv:2412.04506, 2024.
+Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun Xie, An Yang, Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren Zhou. Qwen3 embedding: Advancing text embedding and reranking through foundation models. arXiv preprint arXiv:2506.05176, 2025.
+Jeffrey Zhou, Tianjian Lu, Swaroop Mishra, Siddhartha Brahma, Sujoy Basu, Yi Luan, Denny Zhou, and Le Hou. Instruction-following evaluation for large language models. arXiv preprint arXiv:2311.07911, 2023.
+Jianqun Zhou, Yuanlei Zheng, Wei Chen, Qianqian Zheng, Zeyuan Shang, Wei Zhang, Rui Meng, and Xiaoyu Shen. Beyond content relevance: Evaluating instruction following in retrieval models. ArXiv, abs/2410.23841, 2024. URL https://api.semanticscholar.org/CorpusID: 273707185.
+15
+
+Published as a conference paper at ICLR 2026
+
+A RELATIONSHIP TO ORDER-K VORONOI REGIONS
+We also provide an explanation for how our results compare to Clarkson (1988) which put bounds on the number of regions in the order-k Voronoi graph. The order-k Voronoi graph is defined as the set of points having a particular set of n points in S as its n nearest neighbors. This maps nicely to retrieval, as each order-k region is equivalent to one retrieved set of top-k results. Then the count of unique regions in the Voronoi graph is the total number of combinations that could be returned for those points. However, creating an empirical order-k Voronoi graph is computationally infeasible for d > 3, and theoretically it is hard to bound tightly. Thus we use a different approach for showing the limitations of embedding models.
+
+B HYPERPARAMETER AND COMPUTE DETAILS
+Inference We use the default length settings for evaluating models using the MTEB framework (Enevoldsen et al., 2025). As our dataset has relatively short documents (around 100 tokens), this does not cause an issue.
+Training For training on the LIMIT training and test set we use the SentenceTransformers library (Reimers & Gurevych, 2019) using the MultipleNegativesRankingLoss. We use a full dataset batch size and employ the no duplicates sampler to ensure that no in-batch negatives are duplicates of the positive docs. We use a learning rate of 5e-5. We train for 5 epochs and limit the training set slightly to the size of the test set (from 2.5k to 2k examples, matching test).
+Compute Inference and training for LIMIT is done with A100 GPUs on Google Colab Pro. The free embedding experiments are done mainly on H100 GPUs and TPU v5’s for larger size N to accommodate higher VRAM for full-dataset batch vector optimization.
+
+C SIGMOID LOSS FUNCTION FOR FREE EMBEDDINGS
+In concurrent work by Bangachev et al. (2025), they show that for vision-language embedding models like CLIP (that more commonly use sigmoid loss functions) that the free-embedding experiments can be solved in fewer dimensions than in our setting (assuming no margin). As our results found the best performance with InfoNCE, which attempts to create the widest possible margin, this indicates that there are additional questions to resolve around learnability. We welcome further insight into this question both theoretically and empirically, as there exists widely disparate practices between the vision-language community (where sigmoid loss functions are often SOTA) and the text-only community (where sigmoid loss functions are almost never used due to worse performance).
+This sigmoid learning is also closely related to other work, such as Grivas et al. (2024) and generally on the topic of work such as (Badreddine et al., 2025; Paul et al., 2021)
+
+D PROOF USING SIGN-RANK
+
+In the initial version of this paper, we provided a theoretical bound without any margin requirement
+
+based on the qrel matrices sign rank. Although the proof is correct, the sign rank of the
+
+n k
+
+matrix has
+
+been established in previous work (Alon et al., 1985) and only depends on k. We include the proof
+
+connecting notions relevant for retrieval with the classic notion of sign-rank, however we emphasize
+
+that this will provide a weaker requirement on dimension as it assumes no margin.
+
+D.1 FORMALIZATION
+We consider a set of m queries and n documents with a ground-truth relevance matrix A ∈ {0, 1}m×n, where Aij = 1 if and only if document j is relevant to query i.10 Vector embedding models map each query to a vector ui ∈ Rd and each document to a vector vj ∈ Rd. Relevance is modeled by the dot product uiT vj, with the goal that relevant documents should score higher than irrelevant ones.
+10The matrix A is often called the “qrels” (query relevance judgments) matrix in information retrieval.
+
+16
+
+Published as a conference paper at ICLR 2026
+Concatenating the vectors for queries in a matrix U ∈ Rd×m and those for documents in a matrix V ∈ Rd×n, these dot products are the entries of the score matrix B = U T V . The smallest embedding dimension d that can realize a given score matrix is, by definition, the rank of B. Therefore, our goal is equivalent to finding the minimum rank of a score matrix B that correctly orders documents according to the relevance specified in A, which we formalize in the following definition. Definition 1. Given a matrix A ∈ Rm×n, the row-wise order-preserving rank of A is the smallest integer d such that there exists a rank-d matrix B that preserves the relative order of entries in each row of A. We denote this as
+rankrop A = min{rank B | B ∈ Rm×n, such that for all i, j, k, if Aij > Aik then Bij > Bik}.
+In other words, if A is a binary ground-truth relevance matrix, rankrop A is the minimum dimension necessary for any vector embedding model to return relevant documents before irrelevant ones for all queries. Alternatively, we might require that the scores of relevant documents can be cleanly separated from those of irrelevant ones by a threshold. Definition 2. Given a binary matrix A ∈ {0, 1}m×n:
+• The row-wise thresholdable rank of A (rankrt A) is the minimum rank of a matrix B for which there exist row-specific thresholds {τi}im=1 such that for all i, j, Bij > τi if Aij = 1 and Bij < τi if Aij = 0.
+• The globally thresholdable rank of A (rankgt A) is the minimum rank of a matrix B for which there exists a single threshold τ such that for all i, j, Bij > τ if Aij = 1 and Bij < τ if Aij = 0.
+Remark 1. This two-sided separation condition may be seen as slightly stronger than requiring Bij > τi if and only if Aij = 1, however since there are only finitely many elements of Bij we could always perturb the latter threshold by a sufficient number such that the two-sided condition holds.11
+D.2 THEORETICAL BOUNDS
+For binary matrices, row-wise ordering/thresholding are equivalent notions of representation capacity. Proposition 1. For a binary matrix A ∈ {0, 1}m×n, we have that rankrop A = rankrt A.
+Proof. (≤) Suppose B and τ satisfy the row-wise thresholdable rank condition. Since A is a binary matrix Aij > Aik implies Aij = 1 and Aik = 0, thus Bij > τi > Bik, and hence B also satisfies the row-wise order-preserving condition. (≥) Let B satisfy the row-wise order-preserving condition, so Aij > Aik implies Bij > Bik. For each row i, let Ui = {Bij | Aij = 1} and Li = {Bij | Aij = 0}. The row-wise order-preserving condition implies that every element of Ui is greater than every element of Li. We can therefore always find a threshold τi separating them (e.g. τi = (max Li + min Ui)/2 if both are non-empty, trivial otherwise). Thus B is also row-wise thresholdable to A.
+The notions we have described so far are closely related to the sign rank of a matrix, which we use in the rest of the paper to establish our main bounds. Definition 3 (Sign Rank). The sign rank of a matrix M ∈ {−1, 1}m×n is the smallest integer d such that there exists a rank d matrix B ∈ Rm×n whose entries have the same sign as those of M , i.e.
+rank± M = min{rank B | B ∈ Rm×n such that for all i, j we have sign Bij = Mij}.
+In what follows, we use 1n to denote the n-dimensional vector of ones, and 1m×n to denote an m × n matrix of ones. Proposition 2. Let A ∈ {0, 1}m×n be a binary matrix. Then 2A − 1m×n ∈ {−1, 1}m×n and
+rank±(2A − 1m×n) − 1 ≤ rankrop A = rankrt A ≤ rankgt A ≤ rank±(2A − 1m×n) 11Without loss of generality, we may assume the thresholds in the above definitions are not equal to any elements of B since we could increase the threshold of τ by a sufficiently small ϵ to preserve the inequality.
+17
+
+Published as a conference paper at ICLR 2026
+
+Proof. N.b. the equality was already shown in Proposition 1. We prove each inequality separately.
+
+1. rankrt A ≤ rankgt A: True by definition, since any matrix satisfying the globally thresholdable condition trivially satisfies a row-wise thresholdable condition with the same threshold for each row.
+
+2. rankgt A ≤ rank±(2A − 1m×n): Let B be any matrix whose entries have the same sign as 2A − 1m×n, then
+Bij > 0 ⇐⇒ 2Aij − 1 > 0 ⇐⇒ Aij = 1.
+Thus B satisfies the globally thresholdable condition with a threshold of 0.
+
+3. rank±(2A − 1m×n) − 1 ≤ rankrt A: Suppose B satisfies the row-wise thresholdable condition with minimal rank, so rankrt A = rank B and there exists τ ∈ Rm such that Bij > τi if Aij = 1
+and Bij < τi if Aij = 0. Then the entries of B − τ 1Tn have the same sign as 2A − 1m×n, since (B − τ 1nT )ij = Bij − τi and
+
+Bij − τi > 0 ⇐⇒ Aij = 1 ⇐⇒ 2Aij − 1 > 0, and
+
+(3)
+
+Bij − τi < 0 ⇐⇒ Aij = 0 ⇐⇒ 2Aij − 1 < 0.
+
+(4)
+
+Thus rank±(2A − 1m×n) ≤ rank(B − τ 1Tn ) ≤ rank(B) + rank(τ 1Tn ) = rankrt A + 1. Combining these gives the desired chain of inequalities.
+
+D.3 CONSEQUENCES
+
+In the context of a vector embedding model, this provides a lower and upper bound on the dimension of vectors required to exactly capture a given set of retrieval objectives, in the sense of row-wise ordering, row-wise thresholding, or global thresholding. In particular, given some binary relevance matrix A ∈ {0, 1}m×n, we need at least rank±(2A − 1m×n) − 1 dimensions to capture the relationships in A exactly, and can always accomplish this in at most rank±(2A − 1m×n) dimensions.
+The cyclotomic polynomial construction presented in Alon et al. (1985) implies that any qrel matrix has sign-rank at most 2k, where k is the largest number of documents for a particular query. The construction results in unnormalized vectors, however this can be easily adapted to normalized vectors by using one additional dimension. In agreement with Theorem 1, this construction requires infinite precision in general, and is thus not feasible in practice.
+
+D.4 CORRELATION WITH MTEB
+
+Qwen3 E. Gemini Emb.
+62
+
+BEIR (used in MTEB v1) (Thakur et al., 2021; Muennighoff et al., 2022) has frequently been cited as something that embedding models have overfit to (Weller et al., 2025c; Thakur et al., 2025). We compare performance on LIMIT to BEIR in Figure 7. We see that performance is generally not correlated and that smaller models (like Arctic Embed) do worse on both, likely due to embedding dimension and pre-trained model knowledge.
+E LLM USAGE
+
+BEIR
+
+60
+
+58
+E5-Mistral
+
+GritLM
+
+56
+
+Promptriever Snowflake Arctic Emb.
+
+0.0
+
+0.1
+
+0.2
+
+Limit Recall@100
+
+Figure 7: No obvious correlation between BEIR vs LIMIT.
+
+LLMs were not used for any paper writing, only for coding help and title brainstorming.
+
+F METRICS MEASURING QREL GRAPH DENSITY
+We show two metrics that treat the qrel matrix as a graph and show that LIMIT has unique properties compared to standard IR datasets (Table 2). We call these metrics Graph Density and Average Query Strength and describe them below.
+Graph Density We use the qrel matrix to construct the graph, where nodes are documents and an edge exists between two documents if they are both relevant to at least one common query.
+
+18
+
+Published as a conference paper at ICLR 2026
+
+For a given graph G = (V, E) with V being the set of nodes and E being the set of edges, the graph
+
+density is defined as the ratio of the number of edges in the graph to the maximum possible number
+
+of
+
+edges.
+
+For
+
+an
+
+undirected
+
+graph,
+
+the
+
+maximum
+
+possible
+
+number
+
+of
+
+edges
+
+is
+
+|V
+
+|(|V 2
+
+|−1)
+
+.
+
+Thus,
+
+the
+
+density ρ is calculated as:
+
+|E|
+
+2|E|
+
+ρ = |V |(|V |−1) = |V |(|V | − 1)
+
+2
+
+This metric indicates how connected the graph is; a density of 1 signifies a complete graph (all possible edges exist), while a density close to 0 indicates a sparse graph. For a qrel dataset, the
+
+Average Query Strength In a query-query graph where nodes are queries and edges represent similarity between queries (e.g., Jaccard similarity of their relevant documents), the strength of a query node i, denoted si, is defined as the sum of the weights of all edges incident to it. If wij is the weight of the edge between query i and query j, and N (i) is the set of neighbors of query i, then the strength is:
+
+si =
+
+wij
+
+j∈N (i)
+
+The Average Query Strength s¯ is the mean of these strengths across all query nodes in the graph:
+
+1
+
+s¯ =
+
+|VQ|
+
+si
+i∈VQ
+
+where VQ is the set of all query nodes in the graph. This metric provides an overall measure of how strongly connected queries are to each other on average within the dataset, based on their shared relevant documents.
+
+Comparisons to other datasets We compare with standard IR Datasets such as NQ (Kwiatkowski et al., 2019), HotpotQA (Yang et al., 2018), and SciFact (Wadden et al., 2020). We also show an instruction-following dataset, FollowIR Core17 (Weller et al., 2024a). For all datasets, we use the test set only. The results in Table 2 show that LIMIT has significantly higher values for both of these metrics (i.e. 28 for query similarity compared to 0.6 or lower for the others).
+Table 2: Metrics measuring the density of the qrel matrix. We see that LIMIT is significantly higher than other datasets, but that the closest are instruction-following datasets such as Core17 from FollowIR. Our empirical ablations suggest (although cannot definitively prove) that datasets with higher values here will be harder for retrieval models to represent.
+
+Dataset Name
+NQ HotPotQA SciFact FollowIR Core17 LIMIT
+
+Graph Density
+0 0.000037 0.001449 0.025641 0.085481
+
+Average Query Strength
+0 0.1104 0.4222 0.5912 28.4653
+
+G TABLE FORMS OF FIGURES
+In this section we show the table form of various figures. For Figure 3 it is Table 5, Figure 4 in Table 4, Figure 2 in Table 6, and Figure 5 in Table 3.
+
+19
+
+Published as a conference paper at ICLR 2026
+
+Split
+Test Test Test Test Test Test Test Test
+Train Train Train Train Train Train Train Train
+
+Dim
+32 64 128 256 384 512 768 1024
+32 64 128 256 384 512 768 1024
+
+Recall@2
+85.5 90.4 93.1 94.2 95.6 94.0 96.1 96.5
+0.0 0.1 0.2 0.0 1.1 0.7 0.7 1.0
+
+Recall@10
+98.4 98.7 99.5 99.7 99.6 99.5 99.8 99.8
+0.0 0.3 0.7 0.0 2.7 2.3 2.4 2.8
+
+Recall@100
+100.0 100.0
+99.9 100.0 100.0
+99.9 100.0 100.0
+0.0 2.2 3.1 0.4 8.3 9.8 9.9 11.2
+
+Table 3: Fine-tuning results in table form. See Figure 5 for the comparable plot.
+
+20
+
+Published as a conference paper at ICLR 2026
+
+Model
+BM25 E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B GTE-ModernColBERT GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L
+
+Dim
+default 32 64 128 256 512 768 1024 2048 3072 4096 default 32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 2 4 8 16 32 64 128 256 512 768 1024 2048 3072 32 64 128 256 512 768 1024 2048 3072 4096
+
+Recall@2
+97.8 7.9
+10.2 14.5 15.3 22.2 21.6 24.5 28.9 29.9 29.5 83.5
+7.8 9.4 14.2 17.3 21.8 23.8 26.2 33.0 36.3 38.4 6.1 8.9 13.7 18.5 27.0 35.5 38.0 46.2 49.2 54.3 8.3 9.4 11.6 14.3 16.1 17.2 17.8 19.5 19.3 19.0 4.2 4.2 4.9 5.2 6.3 6.9 7.7 14.6 23.3 28.8 31.8 31.9 33.7 8.3 9.0 12.7 16.0 16.7 17.9 19.4 19.4 19.4 19.4
+
+Recall@10
+100.0 32.6 37.0 41.9 45.9 54.7 57.5 60.5 66.3 67.8 68.1 97.6 33.5 35.9 42.7 46.2 55.6 58.1 61.4 69.1 72.9 75.4 31.4 35.8 44.5 52.1 61.8 69.0 73.5 83.6 87.3 90.0 30.6 35.5 38.3 41.6 43.7 45.3 48.7 51.5 52.8 52.3 23.0 21.9 23.2 24.7 25.2 30.6 37.0 46.9 58.4 67.5 69.9 70.3 72.4 30.3 35.4 41.3 48.2 51.3 53.5 54.9 54.9 54.9 54.9
+
+Recall@20
+100.0 56.2 60.3 65.9 69.7 74.8 79.2 80.0 83.2 85.3 85.2 99.1 56.3 59.6 64.9 68.3 76.7 80.1 80.1 86.2 89.9 90.5 56.0 62.3 67.6 74.1 81.7 84.7 89.1 94.2 96.6 97.7 53.9 57.6 60.8 63.8 66.0 69.3 70.3 72.4 73.3 73.8 45.5 46.0 47.0 47.5 50.6 55.0 62.9 69.7 77.9 84.5 86.1 87.1 87.9 53.8 58.5 65.1 72.6 74.1 74.6 76.0 76.0 76.0 76.0
+
+Table 4: Results for the LIMIT small version. See comparable Figure 4.
+
+21
+
+Published as a conference paper at ICLR 2026
+
+Model
+E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B E5-Mistral 7B Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L Snowflake Arctic L GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B GritLM 7B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Promptriever Llama3 8B Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Qwen3 Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed Gemini Embed GTE-ModernColBERT BM25
+
+Dim
+32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 32 64 128 256 512 768 1024 2048 3072 4096 2 4 8 16 32 64 128 256 512 768 1024 2048 3072 default default
+
+Recall@2
+0.0 0.0 0.1 0.4 0.7 0.9 0.9 1.0 1.3 1.3 0.0 0.2 0.1 0.2 0.3 0.4 0.4 0.4 0.4 0.4 0.0 0.0 0.1 0.1 0.6 1.5 1.8 2.3 2.0 2.4 0.0 0.0 0.0 0.2 0.6 1.3 2.1 3.2 2.9 3.0 0.0 0.0 0.3 0.4 0.6 0.7 0.7 0.9 0.8 0.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.2 0.9 1.3 1.5 1.6 23.1 85.7
+
+Recall@10
+0.0 0.1 0.3 0.9 1.3 1.7 1.8 1.9 2.0 2.2 0.1 0.4 0.3 0.8 1.0 1.1 0.8 0.8 0.8 0.8 0.0 0.1 0.3 0.4 1.8 3.1 3.5 4.3 4.3 4.1 0.0 0.0 0.1 0.4 1.4 3.1 4.4 6.5 6.3 6.8 0.1 0.2 0.4 0.8 1.3 1.5 1.6 1.7 1.6 1.8 0.0 0.0 0.0 0.0 0.0 0.0 0.1 0.1 1.1 2.5 2.7 3.1 3.5 34.6 90.4
+
+Recall@100
+0.5 0.4 1.0 1.9 3.8 4.3 5.9 6.8 7.7 8.3 0.6 1.7 1.8 2.5 2.5 3.1 3.3 3.3 3.3 3.3 0.8 0.3 1.3 2.8 6.5 8.7 10.6 11.8 12.9 12.9 0.1 0.3 0.6 1.8 5.4 8.7 12.8 18.1 17.8 18.9 1.1 1.0 1.8 3.2 3.3 3.8 4.6 4.7 4.8 4.8 0.1 0.0 0.0 0.0 0.0 0.3 0.3 1.2 3.6 7.6 8.1 8.5 10.0 54.8 93.6
+
+Table 5: Results on LIMIT. See comparable Figure 3.
+
+22
+
+Published as a conference paper at ICLR 2026
+
+d Critical-n
+
+4
+
+10
+
+5
+
+14
+
+6
+
+19
+
+7
+
+24
+
+8
+
+28
+
+9
+
+32
+
+10
+
+36
+
+11
+
+42
+
+12
+
+47
+
+13
+
+54
+
+14
+
+62
+
+15
+
+70
+
+16
+
+79
+
+17
+
+89
+
+18
+
+99
+
+19
+
+109
+
+20
+
+120
+
+21
+
+132
+
+22
+
+144
+
+23
+
+157
+
+24
+
+170
+
+25
+
+184
+
+26
+
+198
+
+27
+
+213
+
+28
+
+229
+
+29
+
+245
+
+30
+
+261
+
+31
+
+278
+
+32
+
+296
+
+33
+
+314
+
+34
+
+333
+
+35
+
+352
+
+36
+
+372
+
+37
+
+392
+
+38
+
+413
+
+39
+
+434
+
+40
+
+460
+
+41
+
+484
+
+42
+
+505
+
+43
+
+545
+
+44
+
+605
+
+45
+
+626
+
+Table 6: Critical Values of n for different d values in the Free Embedding optimization experiments. See Figure 2 for the corresponding figure.
+
+Model
+Snowflake Arctic Promptriever E5-Mistral GritLM Gemini Embed Qwen3 Embed
+
+BEIR
+55.22 56.40 57.07 57.40 62.65 62.76
+
+LIMIT R@100
+3.3 18.9 8.3 12.9 10.0 4.8
+
+Table 7: BEIR vs LIMIT results. See Figure 7 for the comparable plot.
+
+23
+
+

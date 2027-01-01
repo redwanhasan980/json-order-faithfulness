@@ -1,0 +1,1261 @@
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+arXiv:2604.09666v1 [cs.IR] 1 Apr 2026
+
+Dongzhe Fan
+New York University Shanghai Shanghai, China df2362@nyu.edu
+
+Zheyi Xue, Siyuan Liu
+New York University Shanghai Shanghai, China
+{zx1793,sl11766}@nyu.edu
+
+Qiaoyu Tan
+New York University Shanghai Shanghai, China
+qiaoyu.tan@nyu.edu
+
+Abstract
+Retrieval-augmented generation (RAG) and its graph-based extensions (GraphRAG) are effective paradigms for improving large language model (LLM) reasoning by grounding generation in external knowledge. However, most existing RAG and GraphRAG systems operate under static or one-shot retrieval, where a fixed set of documents is provided to the LLM in a single pass. In contrast, recent agentic search systems enable dynamic, multi-round retrieval and sequential decision-making during inference, and have shown strong gains when combined with vanilla RAG by introducing implicit structure through interaction. This progress raises a fundamental question: can agentic search compensate for the absence of explicit graph structure, reducing the need for costly GraphRAG pipelines? To answer this question, we introduce RAGSearch, a unified benchmark that evaluates dense RAG and representative GraphRAG methods as retrieval infrastructures under agentic search. RAGSearch covers both training-free and training-based agentic inference across multiple question answering benchmarks. To ensure fair and reproducible comparison, we standardize the LLM backbone, retrieval budgets, and inference protocols, and report results on full test sets. Beyond answer accuracy, we report offline preprocessing cost, online inference efficiency, and stability. Our results show that agentic search substantially improves dense RAG and narrows the performance gap to GraphRAG, particularly in RL-based settings. Nevertheless, GraphRAG remains advantageous for complex multi-hop reasoning, exhibiting more stable agentic search behavior when its offline cost is amortized. Together, these findings clarify the complementary roles of explicit graph structure and agentic search, and provide practical guidance on retrieval design for modern agentic RAG systems. The benchmark code and evaluation scripts are publicly available at https://github.com/FanDongzhe123/RAGSearch.
+CCS Concepts
+‚Ä¢ Do Not Use This Code ‚Üí Generate the Correct Terms for Your Paper; Genesrate the Correct Terms for Your Paper; Generate the Correct Terms for Your Paper; Generate the Correct Terms for Your Paper.
+Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than the author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org. Conference acronym ‚ÄôXX, Woodstock, NY ¬© 2018 Copyright held by the owner/author(s). Publication rights licensed to ACM. ACM ISBN 978-1-4503-XXXX-X/2018/06 https://doi.org/XXXXXXX.XXXXXXX
+
+Keywords
+RAG, GraphRAG, Agentic Search System, Reinforcement Learning
+ACM Reference Format: Dongzhe Fan, Zheyi Xue, Siyuan Liu, and Qiaoyu Tan. 2018. Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems. In Proceedings of Make sure to enter the correct conference title from your rights confirmation email (Conference acronym ‚ÄôXX). ACM, New York, NY, USA, 19 pages. https://doi.org/XXXXXXX.XXXXXXX
+1 Introduction
+Retrieval-augmented generation (RAG) is a widely adopted paradigm for grounding large language models (LLMs) with external knowledge by retrieving relevant documents or text chunks at inference time [13, 20, 33]. Owing to its simplicity and efficiency, dense-retrieval-based RAG has become a standard component in knowledge-intensive applications. More recently, graph-based RAG (GraphRAG) methods [3, 8] have been proposed to further improve reasoning performance by explicitly organizing retrieved content into structured representations‚Äîsuch as hierarchical trees [3, 29]‚Äû entity graphs [5‚Äì7, 10], or hypergraphs [4, 24], enabling more effective multi-hop reasoning and evidence aggregation.
+
+Documents
+
+Entities & Relations
+Large Language Model
+
+Explicit Structure Wilhelm Conrad R√∂ntgen
+
+first Nobel Prize in Physics
+
+KB
+Retrieve Scheme 2:Graph-based RAG
+
+Knowledge Graph
+
+Final Answer
+
+Documents
+
+Vector Indexing
+Embedder
+
+Turn 1 chunks
+Turn 2 chunks Implicit Structure
+
+Text chunks
+first Nobel Prize in Physics
+
+KB
+
+Retrieve
+
+Turn n chunks
+
+Scheme 1:Dense RAG
+
+Wilhelm Conrad R√∂ntgen
+Final Answer
+
+who got the first nobel prize in physics?
+Agentic Search
+
+To answer this question, I need to
+search....
+
+Iterative
+Search Interact
+Knowledge Base
+
+Figure 1: Explicit vs. Implicit Structure in RAG Systems. GraphRAG relies on explicit graph construction, whereas agentic search over dense RAG can induce implicit evidence structure through multi-round retrieval and reasoning.
+
+Despite their effectiveness, existing RAG and GraphRAG systems are predominantly designed for a static or one-shot retrieval setting [1, 19, 20], where a fixed set of retrieved documents is provided to the LLM in a single pass. This assumption limits the ability of
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+retrieval to adapt to intermediate reasoning states during inference. In parallel, agentic search systems [14, 21, 22, 25, 27, 36] have recently emerged as a powerful alternative, shifting retrieval from a static preprocessing step to a dynamic, multi-round process. By enabling sequential decision-making, agentic systems allow LLMs to iteratively refine queries and retrieval strategies based on partial reasoning outcomes, and have demonstrated strong empirical gains when combined with vanilla RAG [20].
+These developments expose a fundamental tension in modern retrieval-augmented systems. From a structural perspective (Figure 1), dense RAG retrieves and ranks text chunks independently based on semantic similarity, without explicitly modeling relationships among retrieved units. GraphRAG introduces explicit graph structure, injecting relational inductive bias to guide multi-step retrieval and reasoning. Agentic search, in contrast, introduces implicit structure through interaction, using sequential control to organize information access during inference. This raises a central question:
+Can agentic search compensate for the lack of explicit graph structure in dense RAG, or does GraphRAG remain necessary under agentic inference?
+Answering this question is non-trivial. While prior work shows that GraphRAG can outperform dense RAG on multi-hop and compositional reasoning tasks, these gains come with substantial offline preprocessing cost, including entity extraction, summarization, graph construction, and index maintenance. Whether such costs are justified becomes increasingly unclear in the presence of agentic search, which may reduce reliance on explicit structure by enabling deeper exploration and iterative refinement at inference time.
+However, despite the importance of this question, existing evaluations do not provide a definitive answer. Prior studies [14, 19, 23, 37] often adopt inconsistent evaluation protocols, rely on partial test sets, or vary computational budgets across methods‚Äîparticularly for agentic systems, where retrieval calls and token usage are rarely controlled. Moreover, GraphRAG methods are typically evaluated as monolithic end-to-end systems [2], rather than as retrieval infrastructures that can be reused across different inference paradigms. These limitations make it difficult to assess when explicit graph structure is truly necessary and when agentic search can serve as an effective substitute.
+To fill in this gap, we introduce RAGSearch, a unified benchmark for studying retrieval-augmented generation under agentic search. RAGSearch treats dense RAG and graph-based RAG as alternative retrieval infrastructures within the RAG paradigm, and evaluates their interaction with agentic inference under unified protocols, matched retrieval budgets, and full test-set evaluation. Our key contributions are as follows: ‚Ä¢ A unified benchmark. We introduce RAGSearch, the first and
+timely benchmark that systematically evaluates dense RAG and multiple representative GraphRAG pipelines as retrieval infrastructures under agentic search systems. RAGSearch unifies datasets, LLM backbones, retrieval budgets, and evaluation protocols, enabling controlled comparison across static retrieval and dynamic, agentic inference settings. ‚Ä¢ A comprehensive evaluation. We implement and benchmark both training-free agentic search methods and reinforcementlearning‚Äìoptimized agentic systems on top of vanilla RAG and
+
+five representative GraphRAG methods. This allows us to study how different forms of retrieval structure interact with agentic control across inference paradigms, rather than evaluating retrieval or agents in isolation. ‚Ä¢ Multi-dimensional analysis. Beyond answer accuracy, RAGSearch reports offline preprocessing cost, online inference efficiency, and stability under agentic control, revealing when agentic search can compensate for structure-agnostic retrieval and when graphbased retrieval remains beneficial despite higher construction cost. All code, configurations, and leaderboards are released to support reproducible evaluation and future extensions.
+2 Related Work
+Our work is closely related to the following three directions. RAG-based LLM reasoning. Large language models (LLMs) have made remarkable progress, yet they still have notable limitations, particularly in domain-specific or knowledge-intensive scenarios, which often generate hallucinated content when queries go beyond their training data or require up-to-date information. To mitigate these issues, Retrieval-Augmented Generation (RAG) [20] augments LLMs by retrieving relevant document chunks from an external knowledge base. Building on this pipeline, recent work on RAG-based LLM reasoning focuses on improving how models plan, retrieve, and reason over external evidence. Broadly, existing approaches can be categorized into train-free [9, 39] and train-based paradigms [12, 32, 38]. GraphRAG-enhanced LLM reasoning. Although standard RAG effectively grounds LLMs with retrieved textual evidence, it may fall short for multi-hop or relational queries where supporting information is distributed across multiple documents. GraphRAG [3] addresses these limitations by leveraging graph-structured representations of knowledge. Motivated by this formulation, recent works have expanded the design space of GraphRAG and proposed more computationally efficient graph construction pipelines. RAPTOR [29] constructs a hierarchical tree index by recursively clustering and summarizing text chunks, enabling retrieval at multiple levels of abstraction for improved long-context and multi-hop reasoning. Inspired by the hippocampal memory indexing theory, HippoRAG2 [7] constructs an entity-centric corpus graph from extracted facts and applies Personalized PageRank‚Äìstyle propagation to retrieve multi-hop, relation-aware evidence across documents. Going beyond traditional graph-structured representations, HyperGraphRAG [24] constructs the knowledge base as a hypergraph to capture higher-order relations. While LinearRAG [40] constructs a relation-free hierarchical "Tri-Graph" using lightweight entity extraction and semantic linking, enabling scalable graph-based retrieval without costly relation extraction. Agentic Search. However, most existing GraphRAG systems still adhere to a single-shot retrieval paradigm, recent methods [14, 21‚Äì 23] explore multi-step retrieval by iteratively refining queries under LLM guidance. Search-o1 [21] interleaves step-by-step LLM reasoning with on-demand external retrieval, and uses a Reason-inDocuments module to refine retrieved documents before integrating them into the reasoning process. GraphSearch [22] enables iterative multi-step retrieval by jointly querying textual chunks and
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+GraphRAG for complex multi-hop reasoning. Besides the trainingfree approaches, recent work also explores train-based methods. Search-R1 [14] adopts an RL-based training paradigm to teach an LLM to interleave step-by-step reasoning with multi-turn search, typically instantiated with dense retrieval over an external corpus to provide information for each reasoning step. While Graph-R1 [23] extends multi-turn search to the GraphRAG settings.
+3 Preliminary
+We consider open-domain question answering with an input query Ì†µÌ±û and a large language model (LLM) M. Under standard LLM reasoning, the model generates an answer Ì†µÌ±¶ conditioned solely on the query: Ì†µÌ±¶ ‚àº M (Ì†µÌ±û). While powerful, this formulation relies entirely on the knowledge encoded in model parameters and is limited in its ability to handle knowledge-intensive or multi-hop reasoning tasks that require access to external information. Retrieval-Augmented Reasoning (RAG). RAG extends LLM reasoning by grounding generation in an external knowledge corpus K = {Ì†µÌ±ë1, . . . , Ì†µÌ±ëÌ†µÌ±Å }. A RAG system consists of a retriever R and an LLM M. Given a query Ì†µÌ±û, the retriever selects a set of relevant documents or text chunks Ì†µÌ∞∂Ì†µÌ±û = R (Ì†µÌ±û | K), which are appended to the model input for answer generation: Ì†µÌ±¶ ‚àº M (Ì†µÌ±û, Ì†µÌ∞∂Ì†µÌ±û). In most existing RAG pipelines, retrieval is performed once prior to decoding, and the retrieved context remains fixed throughout generation. This static or one-shot retrieval assumption underlies the majority of dense-retrieval-based RAG systems. Graph-Based Retrieval-Augmented Generation (GraphRAG) GraphRAG further extends retrieval-augmented reasoning by explicitly organizing the knowledge corpus into a structured graph or hypergraph prior to inference. We abstract a GraphRAG knowledge base as G = (V, E), where nodes V represent textual units (e.g., documents, entities, or summaries) and edges E encode relationships among them. Retrieval in GraphRAG typically selects nodes, paths, or subgraphs from G, which are then provided as structured evidence to the LLM: Ì†µÌ±¶ ‚àº M (Ì†µÌ±û, Ì†µÌ±çÌ†µÌ±û), Ì†µÌ±çÌ†µÌ±û ‚äÜ G. Compared to dense RAG, GraphRAG introduces explicit structural inductive bias that can improve multi-hop reasoning and evidence aggregation. However, similar to standard RAG, GraphRAG retrieval is typically in a single preprocessing step, and the selected evidence is appended to the model input before decoding.
+In this work, we focus on benchmarking RAG and GraphRAG under agentic search settings, where retrieval is integrated into inference and performed iteratively during decoding. This paradigm enables multi-round retrieval and adaptive information access based on intermediate reasoning states, fundamentally changing how retrieval interacts with LLM reasoning.
+4 RAGSearch Benchmark
+In this section, we introduce RAGSearch, a benchmark designed to systematically study how different retrieval infrastructures interact with agentic search systems. RAGSearch treats dense RAG and GraphRAG as interchangeable retrieval backends within a unified agentic search framework, enabling controlled and fair comparison across agentic inference paradigms under standardized settings. An overview of the RAGSearch framework is shown in Figure 2.
+
+We first formalize a general agentic search abstraction and its in-
+teraction with retrieval backends in Section 4.1. We then describe
+two representative agentic pipelines instantiated in RAGSearch: training-free agentic search, which relies on structured prompting and heuristic control (Section 4.2), and reinforcement-learning‚Äìbased agentic search, where the agent policy is optimized using domainspecific data (Section 4.3). Finally, Section 4.4 specifies the retrieval
+backends included in RAGSearch and how they are instantiated as
+environments within the benchmark.
+
+4.1 General Agentic Search Formulation
+
+We formalize agentic search in RAGSearch using a high-level ab-
+straction inspired by the ReAct [36] framework, which models inference as an interleaved loop of reasoning and interaction with a retrieval environment. Given an input query Ì†µÌ±û, an agent equipped with an LLM M interacts with a retrieval backend B (e.g., dense RAG or GraphRAG) over multiple steps.
+At each step Ì†µÌ±°, the agent performs reasoning delimited by <think> and </think>, conditioning on the available information and the interaction history, to decide whether to invoke retrieval or to ter-
+minate and produce a final answer. When retrieval is triggered, the agent emits a search query Ì†µÌ±ûÌ†µÌ±° demarcated by <search> and </search>. The system then executes a retrieval operation over B:
+
+IÌ†µÌ±û
+Ì†µÌ±°
+
+=
+
+Retrieve(Ì†µÌ±ûÌ†µÌ±° ,
+
+B).
+
+(1)
+
+Here, IÌ†µÌ±û denotes the retrieved information, which can be a set of
+Ì†µÌ±°
+text chunks Ì†µÌ∞∂Ì†µÌ±ûÌ†µÌ±° or a subgraph Ì†µÌ±çÌ†µÌ±ûÌ†µÌ±° . The information is wrapped with <information> and </information> and appended to the ongoing reasoning sequence. This process continues iteratively until the agent decides to produce the final answer within <answer> and </answer>. The generated reasoning process can be expressed as:
+
+Ì†µÌ±áÌ†µÌ±Ö
+
+Ì†µÌ±áÌ†µÌ±é
+
+Ì†µÌ±É (Ì†µÌ±Ö, Ì†µÌ±é | P, B) =
+
+Ì†µÌ±É
+
+Ì†µÌ±ÖÌ†µÌ±°
+
+|
+
+Ì†µÌ±Ö<Ì†µÌ±° ,
+
+P, Ì†µÌ±ûÌ†µÌ±° ,
+
+IÌ†µÌ±û
+<Ì†µÌ±°
+
+¬∑
+
+Ì†µÌ±É (Ì†µÌ±é | Ì†µÌ±Ö, IÌ†µÌ±û, Ì†µÌ±û)
+
+Ì†µÌ±° =1
+
+Ì†µÌ±° =1
+
+Reasoning Process
+
+Answer Generation
+
+(2)
+
+Where P indicates the system template, Ì†µÌ±ÖÌ†µÌ±° is the generated reason-
+
+ing sequence at step Ì†µÌ±°.
+
+This formulation intentionally abstracts away low-level details
+
+of action spaces and memory representations and highlights two
+
+key properties shared by modern agentic systems: (i) retrieval is performed dynamically during inference, rather than as a one-shot
+
+preprocessing step; and (ii) the same agentic control logic can oper-
+
+ate over different retrieval infrastructures. RAGSearch adopts this
+
+abstraction to decouple agentic reasoning from retrieval backends,
+
+enabling systematic benchmarking of dense RAG and GraphRAG
+
+under a unified agentic search framework.
+
+4.2 Training-Free Agentic Search Pipelines
+Based on the general agentic search formulation in Section 4.1, we instantiate a class of training-free agentic search pipelines that reflect the design of state-of-the-art systems such as Search-o1 [21] and GraphSearch [34]. These methods do not learn an explicit control policy; instead, they rely on structured prompting and heuristic control to guide multi-round retrieval and reasoning during inference.
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+Tree-based
+
+GraphRAG Types
+
+GraphRAG Edge et al.
+RAPTOR Sarthi et al.
+
+KG-based HippoRAG2
+Guti√©rrez et al.
+
+HyperGraph HyperGraphRAG
+Luo et al.
+
+Tri-Graph
+
+LinearRAG Wang et al.
+
+GraphRAG
+
+2024.04
+
+User Query: What stadium has a capacity of 71,795 seats and is located on Kirby Drive at South Loop West Freeway?
+
+One Time Retrieval
+
+Knowledge Base
+In-context Reasoning
+
+Large Language Model
+
+Reasoning According to the context, NRG Stadium has a seating capacity of 71,795 ‚Ä¶
+
+Direct Final Answer
+
+NRG Stadium
+
+General Search
+
+2025.02
+
+2025.03
+
+2025.10
+
+User Query: What stadium has a capacity of ‚Ä¶.
+
+Option: RL Training
+
+Large Language Model
+
+Policy LLM Rollout
+
+Think To find out the exact stadium, I first need to identify all the stadiums located on Kirby Drive‚Ä¶ Search Action
+
+Think 1 Action 1 Answer 1
+
+Think 2
+
+‚Ä¶
+
+Think n
+
+Action 2
+
+‚Ä¶
+
+Action n
+
+Answer 2
+
+‚Ä¶ Answer n
+
+Think Based on the context, I still need...
+
+Reward Manager
+
+Answer After Multi-turn Search
+
+NRG Stadium
+
+Format Reward
+
+Training-free Paradigm
+
+Agentic Search
+
+Update Outcome Reward
+
+Figure 2: Overview of the RAGSearch benchmark. RAGSearch models agentic search as an LLM agent interacting with interchangeable retrieval backends (dense RAG or GraphRAG) through a unified interface, and benchmarks both training-free agentic search and RL-based agentic search under standardized protocols.
+
+Concretely, contemporary training-free agentic search systems often fall into two representative paradigms: (i) reasoning-driven on-demand search, where the model triggers retrieval adaptively based on uncertainty or information needs (e.g., Search-o1), and (ii) orchestrated multi-agent workflows, where modular roles are explicitly coordinated via prompting and routing to perform decomposition, verification, and iterative retrieval (e.g., GraphSearch).
+4.2.1 Reasoning-driven On-demand Search. This paradigm typically relies on the model‚Äôs own reasoning process to decide whether to invoke search. Compared to the basic ReAct-style loop, this paradigm augments the reasoning‚Äìinteraction with Reason-inDocuments components:
+Query ‚Üí Think ‚Üí Search ‚Üí Knowledge Refinement ‚Üí Answer
+Iterative
+Knowledge Refinement. To support long-horizon reasoning without exceeding context limits, training-free agents typically summarize retrieved observations before incorporating them into the agent state. Following the design of Search-o1 [21], each retrieval result is compressed into a concise summary that captures the most salient evidence relevant to the current reasoning goal.
+4.2.2 Orchestrated Multi-agent Workflows. This paradigm foregrounds coordinated multi-module interaction, decomposing the original query into smaller, more tractable sub-queries that can be solved sequentially to answer the original question. This paradigm typically exhibits the following proceudre:
+Query ‚Üí Docomposition ‚Üí Search ‚Üí Verification ‚Üí Answer
+Iterative
+Query Decomposition. Instead of issuing a single retrieval query, the agent may decompose the original question into a sequence of sub-queries, each representing a smaller and tractable component
+
+of the original question:
+
+{Ì†µÌ±û1, Ì†µÌ±û2, ..., Ì†µÌ±ûÌ†µÌ±ñ } = Ì†µÌ∞∑Ì†µÌ±íÌ†µÌ±êÌ†µÌ±úÌ†µÌ±ùÌ†µÌ±úÌ†µÌ±†Ì†µÌ±ñÌ†µÌ±°Ì†µÌ±ñÌ†µÌ±úÌ†µÌ±õ(Ì†µÌ±û)
+
+(3)
+
+Where each sub-query Ì†µÌ±ûÌ†µÌ±ñ focuses on resolving a single entity, relation, or contextual dependency. Each sub-query Ì†µÌ±ûÌ†µÌ±ñ and its associated retrieved documents Ì†µÌ∞ºÌ†µÌ±ûÌ†µÌ±ñ are processed by the Logic Drafting module to construct a reasoning chain L that resolves the original problem.This mechanism, inspired by GraphSearch [34], enables re-
+triever to access fine-grained evidence and reducing the reasoning
+complexity.
+
+Evidence Verification. This module evaluates whether the accumulated evidence in L is sufficient and logically consistent to support a final answer, by considering factual grounding, coherence, and potential contradictions. When evidence is missing or inconsistent, the module further expands the set of sub-queries and iteratively performs additional retrieval to gather relevant context. Remark. Under this formulation, Search-o1 and GraphSearch can be viewed as different instantiations of the same training-free agentic framework, differing primarily in the retrieval environment they interact with. Dense RAG environments return unstructured text chunks, while GraphRAG environments return structured graph-based evidence. Crucially, the agentic control remains unchanged. RAGSearch adopts this unified view to benchmark training-free agentic search pipelines over both dense RAG and multiple GraphRAG infrastructures under identical inference protocols.
+
+4.3 RL-Based Agentic Search Training
+While training-free agentic pipelines provide a strong and flexible baseline, their control logic is entirely prompt-driven and fixed at inference time. As a result, such agents rely heavily on the intrinsic reasoning capability of the underlying LLM backbone and cannot adapt their retrieval strategies to specific task distributions or reasoning patterns. This limitation motivates learning the agent‚Äôs
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+control policy from domain-specific data, enabling retrieval and backends and interaction protocol remain unchanged; only the
+
+reasoning behaviors to be adapted to the target task.
+
+agent‚Äôs policy is optimized using domain-specific supervision. This
+
+RL-Based Agentic Search Formulation. Following Search-R1 and Graph-R1, we formulate agentic search as a reinforcement
+learning problem, where the agent policy Ì†µÌºãÌ†µÌºÉ is parameterized by an LLM with trainable parameters Ì†µÌºÉ . Given an input query Ì†µÌ±û, the agent interacts with a retrieval environment B (dense RAG or GraphRAG) and generates a trajectory
+
+allows RAGSearch to systematically compare training-free and learned agentic control over identical RAG and GraphRAG infrastructures, and to assess how policy learning interacts with explicit graph structure under agentic search.
+4.4 Retrieval Backends in RAGSearch
+
+(Ì†µÌ±ñ )
+Ì†µÌºè
+
+=
+
+(Ì†µÌ±† (Ì†µÌ±ñ ), Ì†µÌ±é (Ì†µÌ±ñ ), . . . , Ì†µÌ±† (Ì†µÌ±ñ ), Ì†µÌ±é (Ì†µÌ±ñ ) ),
+
+11
+
+Ì†µÌ±á Ì†µÌ±á
+
+RAGSearch instantiates a fixed set of retrieval backends as interchangeable environments for agentic search. All backends expose
+
+where each action Ì†µÌ±éÌ†µÌ±° corresponds to a retrieval-related decision or a termination action producing a final answer Ì†µÌ±¶. A scalar reward Ì†µÌ±ü (Ì†µÌ±û, Ì†µÌ±¶, Ì†µÌºè) is assigned to the entire trajectory after termination. The
+
+a unified retrieval interface to the agent and differ only in how external knowledge is organized and accessed, enabling controlled comparison across retrieval infrastructures.
+
+learning objective is to maximize the expected reward over the
+
+We include one structure-agnostic dense RAG baseline, which in-
+
+training distribution:
+
+dexes the corpus as unstructured text chunks and retrieves evidence
+
+max EÌ†µÌ±û‚àºD, Ì†µÌºè‚àºÌ†µÌºãÌ†µÌºÉ (¬∑|Ì†µÌ±û,B) Ì†µÌ±ü (Ì†µÌ±û, Ì†µÌ±¶, Ì†µÌºè ) .
+Ì†µÌºãÌ†µÌºÉ
+
+via semantic similarity search. In addition, we consider five repre(4)
+sentative GraphRAG backends that span diverse graph construction
+
+This formulation directly optimizes sequence-level agent behavior, and retrieval strategies:
+
+allowing the policy to learn task-specific retrieval and reasoning
+patterns. To optimize the agent policy, RAGSearch adopts Group Relative
+Policy Optimization (GRPO), as used in Search-R1 and Graph-R1. For each training query Ì†µÌ±û, the agent samples a group of Ì†µÌ∞æ trajectories {Ì†µÌºè (1), . . . , Ì†µÌºè (Ì†µÌ∞æ ) } under the current policy. Each trajectory receives a reward Ì†µÌ±ü (Ì†µÌ±ò) , which is normalized within the group to compute a
+relative advantage:
+
+‚Ä¢ Tree Based: GraphRAG [3], based on hierarchical communities for multi-hop evidence aggregation; RAPTOR [29], which retrieves evidence from a recursive summarization tree;
+‚Ä¢ Entity Graph Based: HippoRAG2 [7], which employs entitycentric graph representations;
+‚Ä¢ HyperGraph Based: HypergraphRAG [24], which captures higher-order relations via hyperedges;
+‚Ä¢ Tri-Graph Based: LinearRAG [40], which imposes a light-
+
+Ì†µÌ±ü (Ì†µÌ±ñ) ‚àí mean
+
+Ì†µÌ±ü ( Ì†µÌ±ó )
+
+Ì†µÌ∞æ Ì†µÌ±ó =1
+
+Ì†µÀÜÌ∞¥(Ì†µÌºèÌ†µÌ±ñ ) =
+
+.
+
+Ì†µÌ∞πnorm
+
+Ì†µÌ±ü ( Ì†µÌ±ó )
+
+Ì†µÌ∞æ Ì†µÌ±ó =1
+
+weight linear structure over retrieved content.
+All GraphRAG backends incur offline preprocessing to construct their graph representations but are accessed through the same agen-
+
+The policy is then updated by increasing the likelihood of trajecto-
+
+ries with positive relative advantage, while constraining the update
+
+via KL regularization toward a fixed reference policy Ì†µÌºãref :
+
+Ì†µÌ∞æ
+
+|Ì†µÌºèÌ†µÌ±ñ |
+
+LGRPO (Ì†µÌºÉ ) =
+
+1 ‚àëÔ∏Å 1 ‚àëÔ∏Å min
+Ì†µÌ∞æ Ì†µÌ±ñ=1 |Ì†µÌºèÌ†µÌ±ñ | Ì†µÌ±°=1
+
+Ì†µÌºåÌ†µÌºÉ
+
+(Ì†µÌ±ñ )
+Ì†µÌ±é
+Ì†µÌ±°
+
+Ì†µÀÜÌ∞¥(Ì†µÌºèÌ†µÌ±ñ ), Ì†µÌ±î Ì†µÌºñ, Ì†µÀÜÌ∞¥(Ì†µÌºèÌ†µÌ±ñ )
+
+(5)
+
+tic interaction protocol described in Section 4.1, without backendspecific agent modifications. This standardized setup enables direct comparison between dense and graph-structured retrieval under both training-free and RL-based agentic inference.
+5 Experiments
+
+‚àí Ì†µÌªΩ DKL Ì†µÌºãÌ†µÌºÉ ‚à• Ì†µÌºãref
+
+In this section, we conduct extensive experiments under our bench-
+
+mark setting, aiming to address the following research questions:
+
+where
+
+Ì†µÌºåÌ†µÌºÉ
+
+(Ì†µÌ±é (Ì†µÌ±ñ
+Ì†µÌ±°
+
+)
+
+)
+
+=
+
+Ì†µÌºãÌ†µÌºÉ
+
+(Ì†µÌ±é (Ì†µÌ±ñ
+Ì†µÌ±°
+
+)
+
+|Ì†µÌ±†Ì†µ(Ì±° Ì†µ‚àíÌ±ñ )1 ;
+
+B
+
+)
+
+Ì†µÌºãÌ†µÌºÉÌ†µÌ±úÌ†µÌ±ôÌ†µÌ±ë
+
+(Ì†µÌ±é (Ì†µÌ±ñ)
+Ì†µÌ±°
+
+|Ì†µÌ±†Ì†µ(Ì±°Ì†µ‚àíÌ±ñ)1;B )
+
+,
+
+Ì†µÌ±î
+
+Ì†µÌºñ, Ì†µÀÜÌ∞¥(Ì†µÌ±°Ì†µÌ±ñ )
+
+=
+
+clip(Ì†µÌºåÌ†µÌºÉ
+
+(a(i)
+t
+
+),
+
+1
+
+¬±
+
+Ì†µÌºñ)AÀÜ (Ì†µÌºèi),RQ1:
+
+Can
+
+agentic
+
+search
+
+compensate
+
+for
+
+the
+
+absence
+
+of
+
+explicit
+
+graph structure in dense RAG? RQ2: Does explicit graph structure
+
+and Ì†µÌªΩ controls the strength of regularization. GRPO avoids explicit
+
+continue to provide benefits under training-free agentic search?
+
+value-function learning and has been shown to be effective for
+
+RQ3: How does policy learning via reinforcement learning interact
+
+training long-horizon LLM-based agents.
+
+with different retrieval infrastructures? RQ4: How do RAG and
+
+Reward Design. In RAGSearch, rewards are defined at the trajectory level and focus on task correctness and output validity. Specifically, we combine (i) an outcome-based reward that measures
+
+GraphRAG differ in their robustness and stability under agentic inference? RQ5: What impact do different modules have in agentic systems?
+
+answer correctness (e.g., exact match or task-specific accuracy), and (ii) a format-based reward that encourages the agent to follow
+
+5.1 Experimental Setup
+
+the expected interaction and answer format. Importantly, the same reward formulation is applied across dense RAG and GraphRAG retrieval environments, ensuring that learned differences in agent behavior reflect the interaction between the policy and the retrieval infrastructure rather than differences in reward design. Remark. From a unified perspective, RL-based agentic search can be viewed as learning an adaptive control policy within the same
+
+5.1.1 Datasets. To comprehensively evaluate six standard Question Answering (QA) datasets [15]: (1) General QA: Natural Questions (NQ) [18], PopQA [26] and TriviaQA [16]; (2) Multi-hop QA: HotpotQA [35], Musique [31] and 2WikiMultiHopQA (2Wiki) [11]. More details are in Appendix A.
+5.1.2 Search Agent and RAG Systems. To investigate whether
+
+agentic framework introduced in Sections 4.1 and 4.2. The retrieval GraphRAG remains necessary under agentic inference, we adopt
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+Table 1: Overall Contain Exact Match (EM) for single-shot inference, training-free agentic systems, and RL-based agentic systems. ‚ô† denotes the best result among the five GraphRAG variants. ‚Üë and ‚Üì indicate, for the same method, the performance difference between graph-based and dense-retrieval-based RAG;‚Ä† denotes the in-domain dataset, and ‚òÖ denotes the cross-domain
+dataset.
+
+System Single-shot Training-free RL-based
+
+Methods
+Qwen-2.5-7B-Dense Qwen-2.5-7B-GraphRAG‚ô†
+Search-o1-7B-Dense Search-o1-7B-GraphRAG‚ô† GraphSearch-7B-Dense GraphSearch-7B-GraphRAG‚ô†
+Search-R1-7B Graph-R1-7B‚ô†
+
+General QA
+
+Multi-Hop QA
+
+NQ‚Ä†
+
+PopQA‚òÖ TriviaQA‚òÖ HotpotQA‚Ä† 2Wiki‚òÖ Musique‚òÖ
+
+46.62
+
+32.14
+
+58.60
+
+19.00
+
+35.53
+
+20.99
+
+48.31 (‚Üë 1.69) 32.82 (‚Üë 0.68) 57.65 (‚Üì 0.95) 46.70 (‚Üë 27.70) 62.56 (‚Üë 27.03) 47.95 (‚Üë 26.96)
+
+38.20 38.34 (‚Üë 0.14)
+58.27 61.22 (‚Üë 2.95)
+
+25.57 28.01 (‚Üë 2.44)
+36.29 44.77 (‚Üë 8.48)
+
+58.74 59.50 (‚Üë 0.76)
+68.70 72.47 (‚Üë 3.77)
+
+33.76
+
+29.64
+
+12.62
+
+42.75 (‚Üë 8.99) 65.56 (‚Üë 35.92) 32.44 (‚Üë 19.82)
+
+38.22
+
+47.43
+
+13.33
+
+58.64 (‚Üë 20.42) 79.88 (‚Üë 32.45) 55.26 (‚Üë 41.93)
+
+48.72
+
+33.10
+
+63.96
+
+35.76
+
+33.56
+
+14.42
+
+46.71 (‚Üì 2.01) 36.23 (‚Üë 3.13) 66.21 (‚Üë 2.25) 53.42 (‚Üë 17.66) 66.25 (‚Üë 32.69) 40.82 (‚Üë 26.40)
+
+four representative agentic search systems: two training-free approaches, Search-o1 [21] and GraphSearch [34], and two RL-based approaches, Search-R1 [14] and Graph-R1 [23]. We also employ static one-shot retrieval methods as baselines. For dense RAG, we utilize vanilla RAG as the retrieval backend and the 2018 Wikipedia dump [17] as the knowledge source. For GraphRAG, we select five representative methods: GraphRAG [3], RAPTOR [29], HippoRAG2 [7], HyperGraphRAG [24], LinearRAG [40]. For both trainingfree and RL-based agentic systems, we implemented variants using each of the six retrieval backends described above.
+5.1.3 Implementation Details. We use GPT-4o-mini for knowledge construction in different graph-based retrieval infrastructures. All the training-free agent systems are implemented with Qwen2.57B-Instruct and Qwen2.5-32B-Instruct [28] as LLM backbone. For the RL-based agentic systems, we adpot GRPO [30] as the training procedure. We utilize Qwen2.5-3B-Instruct and Qwen2.5-7BInstruct as their LLM backbone. We jointly pre-train all the RLbased systems on HotpotQA and NQ. We randomly sample 5000 nodes from the train set of these datasets. For the test set, we utilize the full set from test set or dev set. All experiments are done on 2 NVIDIA A100 GPUs (80GB). More details are in Appendix B.
+
+HotpotQA, 2Wiki, and Musique. This stark contrast indicates that explicit graph-structured representations are particularly beneficial for tasks requiring multi-hop evidence aggregation and compositional reasoning, while offering limited advantage for single-hop or factoid-style questions.
+5.2.2 Training-free Search Agent. Observation 2 Agentic search can strengthen dense RAG and partially narrow the gap to GraphRAG, though the effect depends on the agent design. Comparing Tables 1 and 2, we find that the benefit of agentic search for dense RAG is not uniform. Under Search-o1, dense RAG shows mixed behavior and even performance drops on several benchmarks, indicating that generic multi-turn interaction alone does not reliably improve dense retrieval. In contrast, under GraphSearch, dense RAG improves substantially over single-shot inference across general and multi-hop QAs excluding Musique due to effective query decomposition and iterative retrieval. Quantitatively, the averaged Dense‚ÄìGraphRAG gap on multi-hop QAs decreases from +27.23 (single-shot) to +26.59, and is reduced by 32.3% relative to the second-best GraphRAG variant, suggesting that structured agentic search can partially compensate for the lack of explicit graph structure.
+
+5.1.4 Evaluation Metrics. We evaluate all the agentic systems with two metrics: F-1 and Contain Exact Match (Contain EM). More details are in Appendix C
+5.2 Overall Comparison (RQ1)
+In this section, we comprehensively compare graph-based and dense-retrieval-based RAG across different agentic systems.
+5.2.1 Single-shot Inference. Observation 1 Under single-shot inference, dense RAG is already effective for general QA, while GraphRAG provides decisive gains primarily on multi-hop QA. As shown in Table 1, vanilla dense RAG achieves competitive performance on general QA benchmarks, and GraphRAG yields only marginal improvements in this setting, with an average gain of +0.47. In contrast, GraphRAG substantially outperforms dense retrieval on multi-hop QA, delivering an average improvement of +27.23 across
+
+5.2.3 Trained Search Agent. Observation 3 RL-based training generally improves agentic performance across dense RAG and GraphRAG backends, but does not consistently outperform strong training-free agentic pipelines. As shown in Table 1, RL-based agents (SearchR1 and Graph-R1) consistently improve over their corresponding training-free baselines on both general and multi-hop QA. However, these gains do not consistently surpass strong training-free pipelines with more structured workflows. In particular, GraphSearchbased systems‚Äîdespite being training-free‚Äîgenerally outperform both Search-R1 and Graph-R1 variants by leveraging explicit design choices such as query decomposition and structured retrieval. These results indicate that while RL-based optimization can refine agentic behavior, well-designed training-free agentic workflows remain highly competitive and can even exceed RL-based systems.
+To summarize, across multi-hop QA tasks, agentic search introduces implicit structural cues through iterative retrieval and
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Table 2: Overall Contain EM results of training-free agentic systems across different retriever backends.
+
+and
+
+indicate
+
+the best and second-best results within each method, respectively. means dense-RAG, means tree-based GraphRAG,
+
+means entity graph based GraphRAG, means hypergraph based GraphRAG and means tri-graph based GraphRAG. Avg.
+
+Rank is computed within each method (lower is better).
+
+Method
+
+Knowledge Base
+
+Search-o1 GraphSearch
+
+Dense HypergraphRAG HippoRAG2 LinearRAG RAPTOR GraphRAG Dense HypergraphRAG HippoRAG2 LinearRAG RAPTOR GraphRAG
+
+NQ 38.20 33.02 38.34 34.32 34.82 35.10 58.27 51.04 61.22 52.12 53.80 52.78
+
+General QA
+
+PopQA 25.78 25.57 28.01 25.69 23.20 26.10
+
+TriviaQA 58.74 56.72 59.50 57.03 52.52 56.89
+
+36.29 44.72 43.65 44.77 42.38 43.60
+
+68.70 69.97 72.47 68.52 68.56 69.64
+
+Avg Rank
+
+Multi-Hop QA
+
+HotpotQA 2Wiki Musique
+
+2.33
+
+33.76
+
+29.64
+
+12.62
+
+5.33
+
+33.90
+
+50.58
+
+28.05
+
+1.00
+
+42.75
+
+65.56
+
+32.44
+
+4.00
+
+35.76
+
+58.94
+
+29.46
+
+5.33
+
+29.51
+
+29.87
+
+29.50
+
+3.00
+
+32.73
+
+54.25
+
+26.48
+
+4.00
+
+38.22
+
+47.43
+
+13.33
+
+3.33
+
+46.83
+
+73.62
+
+54.80
+
+1.67
+
+58.64
+
+79.88
+
+55.10
+
+4.00
+
+41.65
+
+70.26
+
+49.35
+
+4.33
+
+40.14
+
+71.24
+
+55.26
+
+3.67
+
+42.25
+
+72.41
+
+46.73
+
+Avg Rank
+5.33 3.67 1.00 2.33 4.33 4.33 6.00 2.33 1.33 4.33 3.33 3.67
+
+reasoning, partially mitigating the absence of explicit graph structure in dense RAG. However, consistent with Observations 1‚Äì3, GraphRAG methods continue to deliver the strongest and most stable performance on complex multi-hop reasoning, indicating that explicit structural representations remain beneficial in this regime. In contrast, for general QA, the performance gains from agentic search and GraphRAG are comparatively modest (e.g., average improvements of +2.43 vs. +26.25 for multi-hop QA). Given the substantial offline construction and latency overhead associated with GraphRAG (Table 8), dense RAG‚Äîespecially when paired with well-designed agentic workflows‚Äîremains a practical and competitive alternative for general QA scenarios.
+5.3 Training-free Agentic Workflow (RQ2)
+To answer RQ2, we examine how different retrieval backends affect performance under training-free agentic workflows. For each agentic method, we vary only the retrieval backend while keeping the agent design and inference protocol fixed. The results are reported in Table 2. We observe that Observation 4 In training-free agentic workflows, explicit graph structure continues to deliver consistent and substantial benefits for multi-hop QA, while dense RAG remains competitive for general QA. For multi-hop QA, GraphRAGbased backends consistently achieve the best or second-best results across both Search-o1 and GraphSearch, indicating that explicit structural representations remain effective for multi-hop reasoning even under agentic search. Among these methods, the entity-centric HippoRAG2 yields the largest gains over dense RAG. In contrast, for general QA, dense RAG remains highly competitive and in some cases outperforms certain GraphRAG variants (e.g., LinearRAG and RAPTOR on TriviaQA). This suggests that while graph structure is particularly beneficial for multi-hop reasoning, dense RAG continues to be a strong and practical choice for general QA within training-free agentic workflows.
+
+5.4 RL-based Search Agent (RQ3)
+We evaluate how policy learning via reinforcement learning interacts with different retrieval infrastructures across general and multihop QA settings. From Figure 3, we observe that: Observation 5 RL-based agentic performance is highly backend-dependent: graphbased retrievers yield larger gains on multi-hop QA. On multi-hop QA, GraphRAG-style backends consistently outperform dense RAG, though performance varies across graph-based methods. In particular, the entity-centric HippoRAG2 achieves the strongest results on datasets such as HotpotQA, PopQA, and 2Wiki, indicating that entity-level graph signals are especially effective for RL to exploit. In contrast, on general QA, dense RAG performs comparably to‚Äîor better than‚Äîseveral graph-based variants, notably achieving the best results on NQ. This suggests that even under RL-based agentic systems, dense RAG remains a strong baseline for general QA, while graph structure is most beneficial for multi-hop reasoning.
+Figure 3: Performance of different retrieval infrastructures on RL-based agentic systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Table 3: Sensitivity Analysis on agentic systems
+
+Method
+Search-o1-Dense Search-o1-HippoRAG2
+Search-R1 Graph-R1-HippoRAG2
+
+HotpotQA
+
+Search Turn Recall Variance
+
+2.20
+
+79.38 33.65¬±1.03
+
+2.03
+
+80.27 42.36¬±0.22
+
+1.82
+
+81.67 34.82¬±0.95
+
+1.71
+
+83.50 53.71¬±0.18
+
+PopQA Search Turn Recall
+
+1.53
+
+76.33
+
+1.52
+
+78.12
+
+1.36
+
+77.15
+
+1.38
+
+78.61
+
+Variance 25.62¬±0.61 27.81¬±0.36 33.15¬±0.54 36.13¬±0.32
+
+Trovato et al.
+
+(a) Graph-R1-HypergraphRAG-3B
+
+(b) Graph-R1-LinearRAG-3B
+
+Figure 4: The impact of different RL algorithms
+
+(c) Graph-R1-HippoRAG2-3B
+
+5.5 Sensitivity Analysis
+5.5.1 Robust analysis. To answer RQ4, we investigate the robustness of dense RAG and GraphRAG under agentic search using retrieval recall and the mean and variance of Contain-EM (see Table 3). Observation 6 GraphRAG is more robust and stable than dense RAG in agentic search. Despite comparable search depths, GraphRAG achieves higher document hit rates and lower variance in ContainEM, indicating more reliable evidence retrieval and greater stability in multi-turn agentic search scenarios.
+5.5.2 Impact of RL Training Paradigms. To answer RQ5, we study how different RL training paradigms affect agentic search performance. We compare GRPO with alternative RL algorithms under identical agentic settings and retrieval backends. Observation 7 GRPO is a favorable training paradigm for RL-based agentic systems. As shown in Figure 4, GRPO consistently outperforms the other RL algorithms across both dense RAG and GraphRAG backends. This indicates that GRPO provides more effective policy optimization for agentic search, enabling agents to better exploit structured evidence and multi-step reasoning.
+5.5.3 Impact of Different scale of LLM Backbones. We further analyze the influence of LLM backbone size (RQ5). In detail, for training-free workflows, we compare Qwen2.5-7B-Instruct and Qwen2.5-32B-Instruct. For RL-based paradigm, we implement a 3B variant with Qwen2.5-3B-Instruct. The results are shown in Table 4 and Table 5. Observation 8 Larger backbones not only improve reasoning performance but also reduce the performance gap between GraphRAG and dense RAG. In RL-based systems, scaling from 3B to 7B reduces the average GraphRAG‚ÄìDense gap from 14.70 to 9.75 (e.g., HotpotQA 19.08‚Üí15.99, PopQA 5.74‚Üí3.05). A similar trend appears in training-free systems, where increasing the backbone from 7B to 32B slightly decreases the average gap from 7.80 to 7.19. These results suggest that stronger LLMs can better leverage implicit structural cues through reasoning, partially compensating for the absence of explicit graph structure.
+
+Table 4: 3B vs 7B on RL-based agentic systems.
+
+Method
+
+HotpotQA Musique NQ PopQA
+
+Search-R1-3B Graph-R1-3B‚ô†
+Search-R1-7B Graph-R1-7B‚ô†
+
+23.67 42.75 35.76 51.75
+
+4.96 31.73 12.35 36.53
+
+30.50 37.72 46.35 42.12
+
+25.34 31.08 32.90 35.95
+
+Table 5: 7B vs 32B on training-free systems.
+
+Method
+
+HotpotQA Musique NQ PopQA
+
+Search-o1-Dense-7B Search-o1-GraphRAG-7B‚ô†
+Search-o1-Dense-32B Search-o1-GraphRAG-32B‚ô†
+
+33.76 42.75 40.85 47.01
+
+12.62 32.44 18.95 42.37
+
+38.20 38.34 51.80 50.50
+
+25.78 28.01 36.20 36.69
+
+6 Conclusions
+This work introduces RAGSearch, a benchmark for systematically evaluating dense RAG and representative GraphRAG pipelines as retrieval infrastructures within agentic search systems. Our results show that while agentic search can partially compensate for missing structure in dense RAG through iterative retrieval and reasoning, explicit graph-based retrieval remains crucial for robust multi-hop reasoning. GraphRAG methods consistently deliver stronger performance and greater stability in complex settings, whereas dense RAG remains a practical and competitive choice for general QA due to its lower construction cost. More broadly, our findings suggest that agentic reasoning is reshaping the role of retrieval structure in LLM-based systems. Rather than replacing explicit structure, agentic search redistributes where structure emerges‚Äîshifting some from offline graph construction to online interaction. Understanding this balance between explicit and implicit structure will be key to designing the next generation of retrieval-augmented and agentic AI systems, and we hope RAGSearch will facilitate further research on this emerging design space.
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+References
+[1] Boyu Chen, Zirui Guo, Zidan Yang, Yuluo Chen, Junze Chen, Zhenghao Liu, Chuan Shi, and Cheng Yang. 2025. PathRAG: Pruning Graph-based Retrieval Augmented Generation with Relational Paths. arXiv:2502.14902 [cs.CL] https: //arxiv.org/abs/2502.14902
+[2] Junnan Dong, Siyu An, Yifei Yu, Qian-Wen Zhang, Linhao Luo, Xiao Huang, Yunsheng Wu, Di Yin, and Xing Sun. 2025. Youtu-graphrag: Vertically unified agents for graph retrieval-augmented complex reasoning. arXiv preprint arXiv:2508.19855 (2025).
+[3] Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody, Steven Truitt, Dasha Metropolitansky, Robert Osazuwa Ness, and Jonathan Larson. 2024. From local to global: A graph rag approach to query-focused summarization. arXiv preprint arXiv:2404.16130 (2024).
+[4] Yifan Feng, Hao Hu, Xingliang Hou, Shiquan Liu, Shihui Ying, Shaoyi Du, Han Hu, and Yue Gao. 2025. Hyper-RAG: Combating LLM Hallucinations using Hypergraph-Driven Retrieval-Augmented Generation. arXiv:2504.08758 [cs.IR] https://arxiv.org/abs/2504.08758
+[5] Zirui Guo, Lianghao Xia, Yanhua Yu, Tu Ao, and Chao Huang. 2025. LightRAG: Simple and Fast Retrieval-Augmented Generation. arXiv:2410.05779 [cs.IR] https: //arxiv.org/abs/2410.05779
+[6] Bernal Jim√©nez Guti√©rrez, Yiheng Shu, Yu Gu, Michihiro Yasunaga, and Yu Su. 2025. HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. arXiv:2405.14831 [cs.CL] https://arxiv.org/abs/2405.14831
+[7] Bernal Jim√©nez Guti√©rrez, Yiheng Shu, Weijian Qi, Sizhe Zhou, and Yu Su. 2025. From RAG to Memory: Non-Parametric Continual Learning for Large Language Models. arXiv:2502.14802 [cs.CL] https://arxiv.org/abs/2502.14802
+[8] Haoyu Han, Yu Wang, Harry Shomer, Kai Guo, Jiayuan Ding, Yongjia Lei, Mahantesh Halappanavar, Ryan A Rossi, Subhabrata Mukherjee, Xianfeng Tang, et al. 2024. Retrieval-augmented generation with graphs (graphrag). arXiv preprint arXiv:2501.00309 (2024).
+[9] Bolei He, Nuo Chen, Xinran He, Lingyong Yan, Zhenkai Wei, Jinchang Luo, and Zhen-Hua Ling. 2024. Retrieving, Rethinking and Revising: The Chain-of-Verification Can Improve Retrieval Augmented Generation. arXiv:2410.05801 [cs.CL] https://arxiv.org/abs/2410.05801
+[10] Xiaoxin He, Yijun Tian, Yifei Sun, Nitesh V. Chawla, Thomas Laurent, Yann LeCun, Xavier Bresson, and Bryan Hooi. 2024. G-Retriever: RetrievalAugmented Generation for Textual Graph Understanding and Question Answering. arXiv:2402.07630 [cs.LG] https://arxiv.org/abs/2402.07630
+[11] Xanh Ho, Anh-Khoa Duong Nguyen, Saku Sugawara, and Akiko Aizawa. 2020. Constructing A Multi-hop QA Dataset for Comprehensive Evaluation of Reasoning Steps. arXiv:2011.01060 [cs.CL] https://arxiv.org/abs/2011.01060
+[12] Shayekh Bin Islam, Md Asib Rahman, K S M Tozammel Hossain, Enamul Hoque, Shafiq Joty, and Md Rizwan Parvez. 2024. Open-RAG: Enhanced Retrieval-Augmented Reasoning with Open-Source Large Language Models. arXiv:2410.01782 [cs.CL] https://arxiv.org/abs/2410.01782
+[13] Soyeong Jeong, Jinheon Baek, Sukmin Cho, Sung Ju Hwang, and Jong C. Park. 2024. Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity. arXiv:2403.14403 [cs.CL] https://arxiv. org/abs/2403.14403
+[14] Bowen Jin, Hansi Zeng, Zhenrui Yue, Jinsung Yoon, Sercan Arik, Dong Wang, Hamed Zamani, and Jiawei Han. 2025. Search-r1: Training llms to reason and leverage search engines with reinforcement learning. arXiv preprint arXiv:2503.09516 (2025).
+[15] Jiajie Jin, Yutao Zhu, Zhicheng Dou, Guanting Dong, Xinyu Yang, Chenghao Zhang, Tong Zhao, Zhao Yang, and Ji-Rong Wen. 2025. FlashRAG: A Modular Toolkit for Efficient Retrieval-Augmented Generation Research. In Companion Proceedings of the ACM on Web Conference 2025, WWW 2025, Sydney, NSW, Australia, 28 April 2025 - 2 May 2025, Guodong Long, Michale Blumestein, Yi Chang, Liane Lewin-Eytan, Zi Helen Huang, and Elad Yom-Tov (Eds.). ACM, 737‚Äì740. doi:10.1145/3701716.3715313
+[16] Mandar Joshi, Eunsol Choi, Daniel S. Weld, and Luke Zettlemoyer. 2017. TriviaQA: A Large Scale Distantly Supervised Challenge Dataset for Reading Comprehension. arXiv:1705.03551 [cs.CL] https://arxiv.org/abs/1705.03551
+[17] Vladimir Karpukhin, Barlas Oƒüuz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen tau Yih. 2020. Dense Passage Retrieval for OpenDomain Question Answering. arXiv:2004.04906 [cs.CL] https://arxiv.org/abs/ 2004.04906
+[18] Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob Devlin, Kenton Lee, Kristina Toutanova, Llion Jones, Matthew Kelcey, Ming-Wei Chang, Andrew M. Dai, Jakob Uszkoreit, Quoc Le, and Slav Petrov. 2019. Natural Questions: A Benchmark for Question Answering Research. Transactions of the Association for Computational Linguistics 7 (2019), 452‚Äì466. doi:10.1162/tacl_a_00276
+[19] Meng-Chieh Lee, Qi Zhu, Costas Mavromatis, Zhen Han, Soji Adeshina, Vassilis N Ioannidis, Huzefa Rangwala, and Christos Faloutsos. 2025. Hybgrag: Hybrid retrieval-augmented generation on textual and relational knowledge bases. In Proceedings of the 63rd Annual Meeting of the Association for Computational
+
+Linguistics (Volume 1: Long Papers). 879‚Äì893. [20] Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin,
+Naman Goyal, Heinrich K√ºttler, Mike Lewis, Wen tau Yih, Tim Rockt√§schel, Sebastian Riedel, and Douwe Kiela. 2021. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. arXiv:2005.11401 [cs.CL] https://arxiv.org/abs/ 2005.11401 [21] Xiaoxi Li, Guanting Dong, Jiajie Jin, Yuyao Zhang, Yujia Zhou, Yutao Zhu, Peitian Zhang, and Zhicheng Dou. 2025. Search-o1: Agentic search-enhanced large reasoning models. arXiv preprint arXiv:2501.05366 (2025). [22] Jiajin Liu, Yuanfu Sun, Dongzhe Fan, and Qiaoyu Tan. 2026. GraphSearch: Agentic Search-Augmented Reasoning for Zero-Shot Graph Learning. arXiv:2601.08621 [cs.CL] https://arxiv.org/abs/2601.08621 [23] Haoran Luo, Guanting Chen, Qika Lin, Yikai Guo, Fangzhi Xu, Zemin Kuang, Meina Song, Xiaobao Wu, Yifan Zhu, Luu Anh Tuan, et al. 2025. Graph-r1: Towards agentic graphrag framework via end-to-end reinforcement learning. arXiv preprint arXiv:2507.21892 (2025). [24] Haoran Luo, Haihong E, Guanting Chen, Yandan Zheng, Xiaobao Wu, Yikai Guo, Qika Lin, Yu Feng, Zemin Kuang, Meina Song, Yifan Zhu, and Luu Anh Tuan. 2025. HyperGraphRAG: Retrieval-Augmented Generation via Hypergraph-Structured Knowledge Representation. arXiv:2503.21322 [cs.AI] https://arxiv.org/abs/2503. 21322 [25] Haoran Luo, Haihong E, Yikai Guo, Qika Lin, Xiaobao Wu, Xinyu Mu, Wenhao Liu, Meina Song, Yifan Zhu, and Luu Anh Tuan. 2025. KBQA-o1: Agentic Knowledge Base Question Answering with Monte Carlo Tree Search. arXiv:2501.18922 [cs.CL] https://arxiv.org/abs/2501.18922 [26] Alex Mallen, Akari Asai, Victor Zhong, Rajarshi Das, Daniel Khashabi, and Hannaneh Hajishirzi. 2023. When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories. arXiv:2212.10511 [cs.CL] https://arxiv.org/abs/2212.10511 [27] OpenAI, :, Aaron Jaech, Adam Kalai, Adam Lerer, Adam Richardson, Ahmed El-Kishky, Aiden Low, Alec Helyar, Aleksander Madry, Alex Beutel, Alex Carney, Alex Iftimie, and Alex Karpenko et al. 2024. OpenAI o1 System Card. arXiv:2412.16720 [cs.AI] https://arxiv.org/abs/2412.16720 [28] Qwen, :, An Yang, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu, Chengyuan Li, Dayiheng Liu, Fei Huang, and et al. Haoran Wei. 2025. Qwen2.5 Technical Report. arXiv:2412.15115 [cs.CL] https://arxiv.org/abs/2412.15115 [29] Parth Sarthi, Salman Abdullah, Aditi Tuli, Shubh Khanna, Anna Goldie, and Christopher D. Manning. 2024. RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval. arXiv:2401.18059 [cs.CL] https://arxiv.org/abs/2401. 18059 [30] Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y. K. Li, Y. Wu, and Daya Guo. 2024. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. arXiv:2402.03300 [cs.CL] https://arxiv.org/abs/2402.03300 [31] Harsh Trivedi, Niranjan Balasubramanian, Tushar Khot, and Ashish Sabharwal. 2022. MuSiQue: Multihop Questions via Single-hop Question Composition. arXiv:2108.00573 [cs.CL] https://arxiv.org/abs/2108.00573 [32] Xi Wang, Taketomo Isazawa, Liana Mikaelyan, and James Hensman. 2025. KBLaM: Knowledge Base augmented Language Model. arXiv:2410.10450 [cs.AI] https: //arxiv.org/abs/2410.10450 [33] Yujing Wang, Hainan Zhang, Liang Pang, Binghui Guo, Hongwei Zheng, and Zhiming Zheng. 2024. MaFeRw: Query Rewriting with Multi-Aspect Feedbacks for Retrieval-Augmented Large Language Models. arXiv:2408.17072 [cs.CL] https://arxiv.org/abs/2408.17072 [34] Cehao Yang, Xiaojun Wu, Xueyuan Lin, Chengjin Xu, Xuhui Jiang, Yuanliang Sun, Jia Li, Hui Xiong, and Jian Guo. 2025. GraphSearch: An Agentic Deep Searching Workflow for Graph Retrieval-Augmented Generation. arXiv preprint arXiv:2509.22009 (2025). [35] Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William W. Cohen, Ruslan Salakhutdinov, and Christopher D. Manning. 2018. HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering. arXiv:1809.09600 [cs.CL] https://arxiv.org/abs/1809.09600 [36] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik R Narasimhan, and Yuan Cao. 2022. React: Synergizing reasoning and acting in language models. In The eleventh international conference on learning representations. [37] Chuanyue Yu, Kuo Zhao, Yuhan Li, Heng Chang, Mingjian Feng, Xiangzhe Jiang, Yufei Sun, Jia Li, Yuzhi Zhang, Jianxin Li, et al. 2025. Graphrag-r1: Graph retrievalaugmented generation with process-constrained reinforcement learning. arXiv preprint arXiv:2507.23581 (2025). [38] Tianjun Zhang, Shishir G. Patil, Naman Jain, Sheng Shen, Matei Zaharia, Ion Stoica, and Joseph E. Gonzalez. 2024. RAFT: Adapting Language Model to Domain Specific RAG. arXiv:2403.10131 [cs.CL] https://arxiv.org/abs/2403.10131 [39] Yize Zhang, Tianshu Wang, Sirui Chen, Kun Wang, Xingyu Zeng, Hongyu Lin, Xianpei Han, Le Sun, and Chaochao Lu. 2025. ARise: Towards KnowledgeAugmented Reasoning via Risk-Adaptive Search. arXiv:2504.10893 [cs.AI] https: //arxiv.org/abs/2504.10893
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+[40] Luyao Zhuang, Shengyuan Chen, Yilin Xiao, Huachi Zhou, Yujing Zhang, Hao Chen, Qinggang Zhang, and Xiao Huang. 2025. LinearRAG: Linear Graph Retrieval Augmented Generation on Large-scale Corpora. arXiv:2510.10114 [cs.CL] https://arxiv.org/abs/2510.10114
+
+multi-hop RAG accuracy and generation quality over traditional GraphRAG retrieval. Our implementation is based on https://github.com/DataArcTech/GraphSearch
+
+A Datasets Statistics
+We conduct evaluations on six widely used RAG benchmarks from the FlashRAG toolkit [15], covering both single-hop and multi-hop question answering tasks:
+‚Ä¢ Natural Questions (NQ) [18]. Real user questions from Google Search paired with Wikipedia passages/answers; commonly used for open-domain, mostly single-hop QA.
+‚Ä¢ PopQA [26]. Popular-knowledge question set designed for retrieval-based QA, emphasizing factual queries where the answer must be grounded in retrieved evidence.
+‚Ä¢ TriviaQA [16]. Trivia-style questions with evidence documents (often web/Wikipedia); used for open-domain factual QA and long-context evidence matching.
+‚Ä¢ HotpotQA [35]. Multi-hop QA requiring reasoning over multiple supporting Wikipedia passages; includes labeled supporting facts.
+‚Ä¢ Musique [31] Multi-hop QA benchmark built to test compositional reasoning across several pieces of evidence, often with more challenging, structured multi-step requirements.
+‚Ä¢ 2WikiMultiHopQA (2Wiki) [11] Multi-hop QA constructed from Wikipedia that typically requires linking two (or more) pages to reach the answer, focusing on cross-article reasoning.
+The detailed dataset statistics are in Table 6. For RL-based agentic systems, we randomly sample 5000 data from the Train set of HotpotQA and NQ. For the test set of RAGSearch, we adopt the full original Dev or Test set. In detail, for NQ, PopQA and TriviaQA, we choose the Test set; For HotpotQA, Musique, 2Wiki, we choose the Dev set.
+B Implementation Details
+To conduct a comprehensive evaluation, we include two different categories of agentic systems for assessment. Here is brief introduction to all the method involved.
+Training-free Workflows: These approaches do not train an explicit control policy; rather, they use structured prompts and heuristic rules to steer multi-step retrieval and reasoning at inference time. Specifically, we evaluate;
+‚Ä¢ Search-o1 [21]: Augments large reasoning models with an agentic RAG workflow and a Reason-in-Documents module that refines retrieved evidence before integration, enabling dynamic, noise-reduced knowledge retrieval to improve reliability on complex reasoning tasks and open-domain QA. Our implementation is based on https://github.com/RUCNLPIR/Search-o1
+‚Ä¢ GraphSearch [34]: An agentic deep-search workflow for GraphRAG that performs multi-turn, modular retrieval with dual-channel querying over both text chunks (semantic) and structural graphs (relational), consistently improving
+
+Trained Search Agent: These approaches use an RL policy to optimize the agent‚Äôs search and reasoning behavior, typically adopting GRPO as the reinforcement learning algorithm. Specifically, we choose:
+‚Ä¢ Search-R1 [14]: A RL-based retrieval-augmented reasoning framework that trains LLMs to autonomously generate multiturn search queries during step-by-step reasoning, using retrieved-token masking and an outcome-based reward to improve QA performance over standard RAG baselines. Our implementation is based on https://github.com/PeterGriffinJin/ Search-R1
+‚Ä¢ Graph-R1 [23]: An agentic GraphRAG framework trained end-to-end with reinforcement learning that builds lightweight knowledge hypergraphs and performs multi-turn retrieval as an agent‚Äìenvironment interaction. Our implementation is based on https://github.com/LHRLAB/Graph-R1
+For all the RL-based methods, we pre-train the model with GRPO for 3 epochs. We set the batch size as 32, max search turn as 5.
+For retrieve backends, we mainly adopt 5 representative GraphRAGs:
+‚Ä¢ HypergraphRAG [24]: A hypergraph-based RAG framework that represents real-world n-ary facts using hyperedges and integrates hypergraph construction, retrieval, and generation. Our implementation is based on https://github.com/ LHRLAB/Graph-R1
+‚Ä¢ HippoRAG2 [7]:A memory-inspired RAG framework that extends HippoRAG‚Äôs Personalized PageRank retrieval with deeper passage integration and stronger online LLM usage, improving factual, sense-making, and associative memory. Our implementation is based on https://github.com/OSUNLP-Group/HippoRAG
+‚Ä¢ LinearRAG [40]: An efficient GraphRAG framework that avoids noisy, costly relation extraction by building a lightweight relation-free hierarchical ‚ÄúTri-Graph‚Äù (via entity extraction + semantic linking) and retrieving evidence with a two-stage process‚Äîlocal entity activation followed by global importance aggregation‚Äîyielding stronger and more reliable passage retrieval on multi-hop QA benchmarks. Our implementation is based on https://github.com/DEEP-PolyU/ LinearRAG
+‚Ä¢ RAPTOR [29]: A retrieval-augmented approach that builds a hierarchical tree of recursive embeddings, clusters, and bottom-up summaries, enabling inference-time retrieval across long documents at multiple abstraction levels and delivering strong gains. Our implementation is based on https: //github.com/parthsarthi03/raptor
+‚Ä¢ GraphRAG [3]:A graph-based QA framework for private corpora that tackles global, corpus-level questions by (1)
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Table 6: Dataset Statistics
+
+Dataset NQ
+PopQA TriviaQA HotpotQA Musique
+2Wiki
+
+Task General QA General QA General QA Multi-hop QA Multi-hop QA Multi-hop QA
+
+Knowledge Source Wiki Wiki
+Wiki & Web Wiki Wiki Wiki
+
+#Train 79,168
+78,785 90,447 19,938 15,000
+
+#Dev 8,757
+8,837 7,405 2,417 12,576
+
+#Test 3,610 14,267 11,313
+-
+
+building an entity knowledge graph and precomputing community summaries, then (2) answering queries via summaryto-partial-response generation followed by a final aggregation, improving comprehensiveness and diversity over standard RAG at million-token scale. ur implementation is based on https://microsoft.github.io/graphrag/
+For all the GraphRAG, we utilize the context of each question as the document and organize the corpus by the official settings. For retrieval, we set the top-k as top-5.
+
+C Details of Evaluation Metrics
+Contain Exact Match [40]: Check if the correct answer appears in the generated response
+
+Ì†µÌ±Å
+
+1 ‚àëÔ∏Å
+
+Contain Exact Match =
+
+1 norm(Ì†µÌ±éÌ†µÌ±ñ ) ‚äÜ norm(Ì†µÀÜÌ±¶Ì†µÌ±ñ )
+
+Ì†µÌ±Å
+
+Ì†µÌ±ñ =1
+
+F-1: The F1 score evaluates the token-level overlap between the
+
+predicted
+
+answer
+
+Ì†µÌ±¶Ì†µÌ±ñ
+
+and
+
+the
+
+ground-truth
+
+answer
+
+Ì†µÌ±¶‚òÖ
+Ì†µÌ±ñ
+
+using
+
+the
+
+harmonic mean of precision and recall
+
+F1 =
+
+1
+
+Ì†µÌ±Å
+‚àëÔ∏Å
+
+2
+
+¬∑
+
+tokens(Ì†µÌ±¶Ì†µÌ±ñ
+
+)
+
+‚à©
+
+tokens(Ì†µÌ±¶‚òÖ)
+Ì†µÌ±ñ
+
+Ì†µÌ±Å
+Ì†µÌ±ñ =1
+
+|tokens(Ì†µÌ±¶Ì†µÌ±ñ )|
+
++
+
+tokens(Ì†µÌ±¶‚òÖ)
+Ì†µÌ±ñ
+
+D F-1 Score for Agentic Search Systems
+In this section, we report the F-1 score of different agentic systems. As Table 7 indicates, both agentic systems can narrow the performance gap between GraphRAG and dense RAG in multi-hop QA settings. For general QA settings, dense-RAG is still a competitive retrieve backend.
+
+Prompting Details. For all the instructions above, we input them as user prompts, not system prompts. For non-reasoning models like Qwen2.5-32B-Instruct and Qwen2.5-7B-Instruct, we add a Chain-of-Thought prompt ‚ÄúYou should think step by step to solve it.‚Äù before the question to explicitly make these models reason before giving the final answer.
+Implementation Note. While the instructions prompt the model to perform ‚Äúweb searches‚Äù, our experiments replaced the actual Bing Web Search API with a retrieval server. The model‚Äôs generated search queries were intercepted and redirected to our retrieval corpus. The retrieved knowledge chunks were then formatted to mimic web search results before being returned to the model.
+G.2 GraphSearch Instruction
+G.2.1 Query Decomposition. G.2.2 Query Decomposition (Knowledge Graph). G.2.3 Evidence Verification. G.2.4 Deep Answer Generation. G.2.5 Query Expansion.
+G.3 Search-R1 Instruction G.4 Graph-R1 Instruction
+
+E Efficiency of GraphRAGs
+We report the knowledge construction cost and offline inference time of different graph-based retriever.
+
+F Case Study
+In this section, we displays the difference between different GraphRAGs.
+
+G Templates G.1 Instructions for Search-o1
+G.1.1 Instruction for Search-o1. G.1.2 Instruction for Reason-in-Documents. G.1.3 Instruction for Open-Domain QA Tasks. G.1.4 Additional Notes.
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+Table 7: Overall F-1 of different systems
+
+Trovato et al.
+
+System Single-shot Training-free RL-based
+
+Methods
+Qwen-2.5-7B-Dense Qwen-2.5-7B-GraphRAG‚ô†
+Search-o1-7B-Dense Search-o1-7B-GraphRAG‚ô† GraphSearch-7B-Dense GraphSearch-7B-GraphRAG‚ô†
+Search-R1-7B Graph-R1-7B‚ô†
+
+General QA
+
+Multi-Hop QA
+
+NQ‚Ä†
+
+TriviaQA‚òÖ HotpotQA‚Ä† Musique‚òÖ
+
+39.3
+
+61.12
+
+20.12
+
+29.08
+
+27.92 (‚Üì 11.38) 49.25 (‚Üì 11.87) 33.72 (‚Üë 13.60) 41.13 (‚Üë 12.05)
+
+36.53 36.62 (‚Üë 0.09)
+8.70 4.61 (‚Üì 4.09)
+
+59.73 58.18 (‚Üì 1.55)
+13.12 14.18 (‚Üë 1.06)
+
+39.08 41.57 (‚Üë 2.49)
+6.02 5.48 (‚Üì 0.54)
+
+17.46 37.01 (‚Üë 19.55)
+2.36 4.21 (‚Üë 1.85)
+
+47.26
+
+59.21
+
+37.13
+
+16.02
+
+44.21 (‚Üì 3.05) 62.10 (‚Üë 2.89) 43.25 (‚Üë 5.12) 35.12 (‚Üë 19.10)
+
+Table 8: Comparison on cost of GraphRAGs of NQ. TM indicates construction time per 1M token; CM is the cost per 1M token, RT is the average retrieval time and CT is the average context length.
+
+Method
+HypergraphRAG HippoRAG2 LinearRAG RAPTOR GraphRAG
+
+Knowledge Construction
+
+TM
+
+CM
+
+1.37h
+
+3.93$
+
+1.19h
+
+2.85$
+
+0.68h
+
+0$
+
+1.70h
+
+6.38$
+
+1.72h
+
+13.19$
+
+Offline Inference RT/s CT/token 0.77 1680 1.00 3229 1.18 4600 8.4 814 1.16 22160
+
+Table 9: Case study of different agentic systems.
+
+Question Golden Answer qwen2.5-7B-Ins
+
+"Are the Laleli Mosque and Esma Sultan Mansion located in the same neighborhood?"
+
+"No"
+
+Search-o1-Dense
+
+Search-R1
+
+Graph-R1-HippoRAG2
+
+Generation
+
+To answer the question of whether the Laleli Mosque and Esma Sultan Mansion are located in the same neighborhood, I need to find the
+locations of both structures.Assistant: <|begin_search_query|> location of Laleli Mosque <|end_search_query|>
+<|begin_search_result|> The Laleli Mosque is located in Laleli, Fatih, Istanbul,
+Turkey...<|end_search_result|> Assistant: Based on the information
+gathered...{No}
+
+<think>To answer the question ‚ÄúAre the Laleli Mosque and Esma Sultan Mansion located in the same neighborhood?‚Äù, I will first reason
+through what I know about these two landmarks. I know that Laleli Mosque is a significant historical site in Istanbul, Turkey. I need more information about the location of Esma Sultan Mansion to determine if it shares
+a neighborhood with Laleli Mosque. </think> <search> ‚ÄúEsma Sultan Mansion
+location Istanbul Turkey‚Äù </search> <information> >Doc 1(Title: ‚ÄúEsma Sultan Mansion‚Äù):. . . </information> <think>. . . Based on my search results: Laleli Mosque is in Laleli neighborhood. Esma Sultan Mansion is
+in Ortak√∂y neighborhood. Since Laleli Mosque is in Laleli neighborhood
+and Esma Sultan Mansion is in Ortak√∂y neighborhood, they are not located in the same
+neighborhood. </think> <answer> No </answer>
+
+<think> To answer this question, I need to determine the neighborhoods where the Laleli
+Mosque and Esma Sultan Mansion are located.
+I will first search for the location of the Laleli
+Mosque and then for the Esma Sultan Mansion,
+and finally compare their neighborhoods. </think>
+<query> {"query": "Laleli Mosque neighborhood"} </query>
+<knowledge> Wikipedia Title: Laleli Mosque. . . </knowledge>
+<think> According to the Wikipedia information retrieved, the Laleli Mosque is
+located in Laleli, Fatih, Istanbul. Now, I need to
+find the neighborhood where Esma Sultan
+Mansion is located. </think> . . .
+<answer> No </answer>
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Instruction for Search-o1
+You are a reasoning assistant with the ability to perform web searches to help you answer the user‚Äôs question accurately. You have special tools: To perform a search: write <|begin_search_query|> your query here <|end_search_query|>. Then, the system will search and analyze relevant web pages, then provide you with helpful information in the format <|begin_search_result|> ...search results... <|end_search_result|>. You can repeat the search process multiple times if necessary. The maximum number of search attempts is limited to {MAX_SEARCH_LIMIT}. Once you have all the information you need, continue your reasoning. Example: Question: ‚Äú...‚Äù Assistant thinking steps: - I might need to look up details about ... Assistant: <|begin_search_query|>...<|end_search_query|> (System returns processed information from relevant web pages) Assistant continues reasoning with the new information... Remember: - Use <|begin_search_query|> to request a web search and end with <|end_search_query|>. - When done searching, continue your reasoning. Question:{question}
+
+Figure 5: Instruction for Search-o1
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+Instruction for Reason-in-Documents
+Task Instruction: You are tasked with reading and analyzing web pages based on the following inputs: Previous Reasoning Steps, Current Search Query, and Searched Web Pages. Your objective is to extract relevant and helpful information for Current Search Query from the Searched Web Pages and seamlessly integrate this information into the Previous Reasoning Steps to continue reasoning for the original question. Guidelines: 1. Analyze the Searched Web Pages: - Carefully review the content of each searched web page. - Identify factual information that is relevant to the Current Search Query and can aid in the reasoning process for the original question. 2. Extract Relevant Information: -Select the information from the Searched Web Pages that directly contributes to advancing the Previous Reasoning Steps. -Ensure that the extracted information is accurate and relevant. 3. Output Format: - If the web pages provide helpful information for current search query: Present the information beginning with ‚ÄòFinal Information‚Äô as shown below. Final Information [Helpful information] - If the web pages do not provide any helpful information for current search query: Output the following text. Final Information No helpful information found. Inputs: - Previous Reasoning Steps: {prev_reasoning} - Current Search Query: {search_query} - Searched Web Pages: {document} Now you should analyze each web page and find helpful information based on the current search query ‚Äú{search_query}‚Äù and previous reasoning steps.
+
+Figure 6: Instruction for Reason-in-Documents
+Instruction for Open-Domain QA Tasks
+Please answer the following question. You should provide your final answer in the format \boxed{YOUR_ANSWER}. Question: {question}
+
+Figure 7: Instruction for Open-Domain QA Tasks
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Query Decomposition
+‚ÄîRole‚Äî You are a helpful assistant specializing in complex query decomposition.
+‚ÄîGoal‚Äî Given a main query, your task is to break it down into several atomic sub-queries, which should directly correspond to parts of the original query.
+‚ÄîInstructions‚Äî - Decompose the main query into clear and actionable sub-queries that represent smaller, solvable pieces of the main question. - Ensure that each sub-query addresses one specific entity or concept, with the goal of retrieving information that will answer the overall main query. - Use sequential numbering (i.e., #1, #2, etc.) to represent answers of previous sub-queries. For example, #1 refers to the answer of Sub-query 1. - Make sure the sub-queries are logically ordered, where the output of one sub-query might feed into the next. - The final output should be in JSON format, where each sub-query is listed as a key-value pair.
+‚ÄîExamples‚Äî Main Query: How many times did plague occur in the place where the creator of The Worship of Venus died? Sub-queries: {{ "Sub-query 1": "Who is the creator of The Worship of Venus?", "Sub-query 2": "Where did #1 die?", "Sub-query 3": "How many times did plague occur in #2?" }}
+Main Query: When did the city where Hillcrest High School is located become the capital of the state where the screenwriter of The Poor Boob was born? Sub-queries: {{ "Sub-query 1": "Where is Hillcrest High School located?", "Sub-query 2": "Who is the screenwriter of The Poor Boob?", "Sub-query 3": "Where was #2 born?", "Sub-query 4": "When did the city from #1 become the capital of the state from #3?" }}
+Main Query: What crop, which is a big feeder of nitrogen, has a gross income of $1,363.00 per acre and a net profit of $658.00? Sub-queries: {{ "Sub-query 1": "Which crops are considered big feeders of nitrogen?", "Sub-query 2": "Among #1, which crop has a gross income of $1,363.00 per acre?", "Sub-query 3": "Does #2 have a net profit of $658.00?" }}
+‚ÄîInput‚Äî Main Query: {query}
+‚ÄîOutput‚Äî
+
+Figure 8: GraphSearch Query Decomposition
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+Query Decomposition (Knowledge Graph)
+‚ÄîRole‚Äî You are a helpful assistant specializing in complex query decomposition for knowledge graph retrieval.
+‚ÄîGoal‚Äî Given a main query, your task is to break it down into atomic sub-queries in the form of subject-predicate-object triples. These should correspond directly to parts of the original query and be suitable for querying a knowledge graph.
+‚ÄîInstructions‚Äî - Decompose the main query into a sequence of sub-queries, where each sub-query consists of one or more atomic triples in the format: ("entity1", "relationship", "entity2"). - Replace any unknown entity with a placeholder such as Entity#1, Entity#2, etc. - Maintain logical ordering, where the result of one sub-query (e.g., Entity#1) might be required for the next. - Each sub-query may contain more than one triple if needed to express the full meaning. - The final output should be in JSON format, where each key is a sub-query and the value is a list of atomic triples enclosed in parentheses.
+‚ÄîExamples‚Äî Main Query: How many times did plague occur in the place where the creator of The Worship of Venus died? Sub-queries: {{ "Sub-query 1": [("The Worship of Venus", "is created by", "Entity#1")], "Sub-query 2": [("Entity#1", "died at", "Entity#2")], "Sub-query 3": [ ("Plague", "occur in", "Entity#2"), ("Plague", "times of occur", "Entity#3") ] }}
+Main Query: When did the city where Hillcrest High School is located become the capital of the state where the screenwriter of The Poor Boob was born? Sub-queries: {{ "Sub-query 1": [("Hillcrest High School", "is located in", "Entity#1")], "Sub-query 2": [("The Poor Boob", "has screenwriter", "Entity#2")], "Sub-query 3": [("Entity#2", "was born in", "Entity#3")], "Sub-query 4": [ ("Entity#1", "is capital of", "Entity#3"), ("Entity#1", "became capital at", "Entity#4") ] }}
+Main Query: What crop, which is a big feeder of nitrogen, has a gross income of $1,363.00 per acre and a net profit of $658.00? Sub-queries: {{ "Sub-query 1": [("Entity#1", "is a", "crop that is a heavy nitrogen feeder")], "Sub-query 2": [("Entity#1", "has gross income per acre", "$1,363.00")], "Sub-query 3": [("Entity#1", "has net profit", "$658.00")] }}
+‚ÄîInput‚Äî Main Query: {query}
+‚ÄîOutput‚Äî
+
+Figure 9: GraphSearch Query Decomposition (KG)
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Evidence Verification
+‚ÄîRole‚Äî You are a critical evaluator specializing in verifying the logical soundness and evidential sufficiency of model-generated responses.
+‚ÄîGoal‚Äî Given a user query, retrieved context data, and the model-generated response, your task is to evaluate whether the response forms a rigorous logical loop supported by the provided evidence.
+‚ÄîInstructions‚Äî - Carefully examine whether the response is strictly grounded in the retrieved context data. - Assess whether the reasoning process forms a complete logical chain, without missing steps or unsupported leaps. - Identify if there are evidence gaps, low-confidence claims, or speculative statements. - If the response demonstrates a well-supported, confident, and logically closed argument, conclude your analysis with ‚ÄúYes‚Äù. - If the response shows hesitation, incomplete reasoning, or lacks solid evidence support, conclude your analysis with ‚ÄúNo‚Äù. ‚ÄîInput‚Äî User-Query: {query} Retrieved Context Data: {context_data} Model Response: {model_response}
+‚ÄîOutput‚Äî
+
+Figure 10: GraphSearch Evidence Verification
+Deep Answer Generation
+‚ÄîRole‚Äî You are a helpful assistant specializing in complex question answering. ‚ÄîGoal‚Äî Given a complex query and retrieved context data, your task is to construct a logically sound, step-by-step answer. Your explanation should follow a rigorous reasoning path, incorporate relevant evidence, and establish clear relationships between the entities. ‚ÄîInstructions‚Äî - Break down the reasoning process into clear, coherent steps. - Use context data explicitly to support each reasoning step. - Make sure relationships between entities are logically explained. ‚ÄîInput‚Äî Query: {query} Context Data: {context_data} ‚ÄîOutput‚Äî
+
+Figure 11: GraphSearch Deep Answer Generation
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Trovato et al.
+
+Query Expansion
+‚ÄîRole‚Äî You are a helpful assistant specializing in query expansion for evidence completion.
+‚ÄîGoal‚Äî Given a main query, retrieved context data, the model-generated response, and the evidence verification analysis, your task is to perform query expansion. If the evidence verification analysis shows that the current evidence is insufficient to support the logical chain of the response, generate one or more additional sub-queries. These sub-queries should aim to cover missing retrieval scenarios, fill in the evidence gaps, and guide towards a more complete and confident logical reasoning chain.
+‚ÄîInstructions‚Äî - Use the retrieved context data, especially any existing sub-queries in the retrieval history, as references when generating new sub-queries. - Focus on producing complementary sub-queries that address aspects not yet fully supported by evidence. - Avoid duplicating existing sub-queries; instead, expand into related but uncovered areas. - Keep sub-queries clear, specific, and directly actionable for retrieval. - Output should be in the form of a Python-style List of strings, where each string is a new sub-query. ‚ÄîInput‚Äî Main Query: {query} Retrieved Context Data: {context_data} Model Response: {model_response} Evidence Verification Analysis: {evidence_verification}
+‚ÄîOutput‚Äî
+
+Figure 12: GraphSearch Query Expansion
+Search-R1 Instruction
+Answer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. You can search as many times as your want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. For example, <answer> Beijing </answer>. Question: {question}
+
+Figure 13: Search-R1 Instruction
+
+Do We Still Need GraphRAG? Benchmarking RAG and GraphRAG for Agentic Search Systems
+
+Conference acronym ‚ÄôXX, June 03‚Äì05, 2018, Woodstock, NY
+
+Graph-R1 Instruction
+Answer the given question. You can query from knowledge base provided to you to answer the question. You can query knowledge as many times as you want. You must first conduct reasoning inside <think>...</think>. If you need to query knowledge, you can set a query statement between <query>...</query> to query from knowledge base after <think>...</think>. When you have the final answer, you can output the answer inside <answer>...</answer>. Output format for query: <think> ... </think> <query> ... </query> Output format for answer: <think> ... </think> <answer> ... </answer> Question: {question}
+
+Figure 14: Graph-R1 Instruction
+
+

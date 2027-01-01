@@ -1,0 +1,9 @@
+model,rule,dev_known_groups,projected_test_known_groups,dev_estimate_pp,dev_ci95_half_width_pp,projected_test_ci95_half_width_pp,projected_test_ci90_half_width_pp
+qwen3-0.6b,strict,3,12,0.0,0.0,0.0,0.0
+qwen3-0.6b,lenient,23,92,-3.39,15.31,7.66,6.35
+qwen3-1.7b,strict,14,56,8.51,15.18,7.59,6.4
+qwen3-1.7b,lenient,53,212,1.39,6.69,3.34,2.79
+qwen3-4b,strict,28,112,14.61,11.93,5.96,5.03
+qwen3-4b,lenient,70,280,10.11,10.91,5.46,4.52
+qwen3-8b-fp8,strict,18,72,5.45,7.43,3.71,2.94
+qwen3-8b-fp8,lenient,110,441,4.92,4.67,2.33,1.94

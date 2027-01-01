@@ -7,7 +7,7 @@
 | Students | Md Redwan Hasan, Kawsar Ahmed Hridoy |
 | Supervisor | Fazle Rabbi Rakib |
 | Date | 2 December 2026 |
-| Status | Draft for supervisor approval |
+| Status | Approved by the supervisor (December 2026). Additional datasets may be used where the experiment needs them |
 | Supervisor's brief | A new method that is a small change to an existing pipeline, compared with that pipeline; acceptable even if it does not beat it. English only. |
 
 ---
@@ -99,9 +99,12 @@ Key numbers to reproduce first (Table 1, GSM8K, mean of 5 runs):
 
 **Why this base paper.** It manipulates exactly our main variable and gives a large, easy-to-check effect, so
 reproducing it validates our prompt-and-parse pipeline before we change the task. Its stated limitations (only two
-field orders, prompting only, four reasoning-style datasets) are the openings we use. If the supervisor prefers a
-peer-reviewed base paper, the fallback is Tam et al. (2024), which has public code and tests constrained decoding
-(see `docs/RELATED_WORK.md`).
+field orders, prompting only, four reasoning-style datasets) are the openings we use. The supervisor confirmed
+Structure Tax as the base paper.
+
+**Code for the pipeline check.** Structure Tax released no code. The inference pipeline was therefore first checked
+against the released code and results of a later study of the same field-order effect (Ashter, 2026, MIT licence),
+before the Structure Tax GSM8K comparison above is run with our own pipeline.
 
 ## 4. Gap
 
@@ -352,6 +355,8 @@ licences. Counterfactual documents are synthetic and are not presented as true f
 ## 17. References
 
 - Kumar, Kanishka, Mandora (2026). Structure Tax: How Structured Output affects LLMs Performance. arXiv:2610.12056.
+- Ashter (2026). The Schema Tax Is a Schema Design Tax. Zenodo, doi:10.5281/zenodo.23754532. Code used for the
+  pipeline check only.
 - Tam, Wu, Tsai, Lin, Lee, Chen (2024). Let Me Speak Freely? A Study on the Impact of Format Restrictions on
   Performance of Large Language Models. EMNLP 2024 Industry Track, 1218–1236. arXiv:2408.02442.
 - Lee, D'Antoni, Berg-Kirkpatrick (2026). The Format Tax. arXiv:2604.03616.

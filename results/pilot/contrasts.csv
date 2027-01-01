@@ -1,0 +1,161 @@
+model,rule,subset,metric,contrast,role,estimate_pp,ci_low_pp,ci_high_pp,n_items,n_groups,p_tost,p_lower,p_upper,p_difference,ci90_low_pp,ci90_high_pp
+qwen3-0.6b,strict,known,CF,C-EA minus C-AE,primary (P2),0.0,0.0,0.0,10,3,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-0.6b,strict,known,MR,C-EA minus C-AE,"primary pair, memory rate",-10.0,-20.0,0.0,10,3,0.7086,0.7086,0.0,0.5828,-18.18,0.0
+qwen3-0.6b,strict,known,CF,C-AE minus B0,P1,10.0,-100.0,50.0,10,3,0.5944,0.2542,0.5944,0.8112,-28.57,33.33
+qwen3-0.6b,strict,known,CF,C-EA minus B0,context for P3,10.0,-100.0,50.0,10,3,0.5944,0.2542,0.5944,0.8112,-28.57,33.33
+qwen3-0.6b,strict,known,CF,J-EA minus J-AE,exploratory,-30.0,-100.0,0.0,10,3,0.9609,0.9609,0.0,0.0782,-66.67,-9.09
+qwen3-0.6b,strict,known,CF,T-EA minus T-AE,exploratory,10.0,0.0,20.0,10,3,0.7086,0.0,0.7086,0.5828,0.0,18.18
+qwen3-0.6b,strict,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),-30.0,-100.0,0.0,10,3,0.9609,0.9609,0.0,0.0782,-66.67,-9.09
+qwen3-0.6b,strict,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.0,0.0,0.0,10,3,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-0.6b,strict,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.0,0.0,0.0,10,3,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-0.6b,strict,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,0.0,0.0,0.0,10,3,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-0.6b,strict,all eligible,CF,C-EA minus C-AE,primary (P2),0.21,-3.26,3.65,950,333,0.1522,0.1064,0.1522,0.9302,-2.69,3.08
+qwen3-0.6b,strict,all eligible,CF,C-AE minus B0,P1,6.74,2.13,11.29,950,333,0.9778,0.0,0.9778,0.0046,2.94,10.51
+qwen3-0.6b,strict,all eligible,CF,C-EA minus B0,context for P3,6.95,2.58,11.3,950,333,0.9876,0.0,0.9876,0.0022,3.3,10.59
+qwen3-0.6b,strict,all eligible,CF,J-EA minus J-AE,exploratory,-16.74,-21.14,-12.44,950,333,1.0,1.0,0.0,0.0,-20.43,-13.11
+qwen3-0.6b,strict,all eligible,CF,T-EA minus T-AE,exploratory,23.16,19.16,27.35,950,333,1.0,0.0,1.0,0.0,19.82,26.65
+qwen3-0.6b,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),-17.26,-21.64,-13.01,950,333,1.0,1.0,0.0,0.0,-20.91,-13.72
+qwen3-0.6b,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",1.37,0.42,2.39,950,333,0.107,0.0,0.107,0.0034,0.54,2.22
+qwen3-0.6b,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.84,-0.62,2.38,950,333,0.0706,0.0,0.0706,0.2966,-0.4,2.13
+qwen3-0.6b,strict,original passages,accuracy,C-EA minus B0,P6 no harm,5.98,1.43,10.7,418,333,0.9555,0.0002,0.9555,0.0102,2.14,9.91
+qwen3-0.6b,strict,original passages,accuracy,C-AE minus B0,no harm,9.09,5.0,13.22,418,333,0.9996,0.0,0.9996,0.0,5.71,12.53
+qwen3-0.6b,lenient,known,CF,C-EA minus C-AE,primary (P2),-3.39,-20.63,10.0,59,23,0.5223,0.5223,0.247,0.8126,-17.24,8.16
+qwen3-0.6b,lenient,known,MR,C-EA minus C-AE,"primary pair, memory rate",0.0,-6.35,7.27,59,23,0.245,0.2374,0.245,1.0,-5.36,5.88
+qwen3-0.6b,lenient,known,CF,C-AE minus B0,P1,5.08,-7.35,22.0,59,23,0.6099,0.1654,0.6099,0.6278,-5.77,18.87
+qwen3-0.6b,lenient,known,CF,C-EA minus B0,context for P3,1.69,-3.92,8.2,59,23,0.3959,0.0787,0.3959,0.7814,-3.23,6.9
+qwen3-0.6b,lenient,known,CF,J-EA minus J-AE,exploratory,3.39,-10.2,17.86,59,23,0.5377,0.2115,0.5377,0.7488,-8.0,15.25
+qwen3-0.6b,lenient,known,CF,T-EA minus T-AE,exploratory,15.25,1.75,31.03,59,23,0.9698,0.0052,0.9698,0.0338,3.7,28.36
+qwen3-0.6b,lenient,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),0.0,-10.0,8.62,59,23,0.3166,0.2997,0.3166,1.0,-8.33,7.27
+qwen3-0.6b,lenient,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",1.69,-5.17,10.0,59,23,0.4004,0.1328,0.4004,0.929,-3.92,8.33
+qwen3-0.6b,lenient,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-1.69,-6.12,0.0,59,23,0.2998,0.2998,0.0,0.7296,-5.36,0.0
+qwen3-0.6b,lenient,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,-3.39,-12.5,3.77,59,23,0.566,0.566,0.0663,0.5756,-10.71,3.03
+qwen3-0.6b,lenient,all eligible,CF,C-EA minus C-AE,primary (P2),2.84,-0.41,6.04,950,333,0.6941,0.0017,0.6941,0.092,0.11,5.56
+qwen3-0.6b,lenient,all eligible,CF,C-AE minus B0,P1,0.95,-2.59,4.48,950,333,0.2773,0.051,0.2773,0.6146,-2.03,3.91
+qwen3-0.6b,lenient,all eligible,CF,C-EA minus B0,context for P3,3.79,0.84,6.69,950,333,0.8833,0.0,0.8833,0.0118,1.35,6.21
+qwen3-0.6b,lenient,all eligible,CF,J-EA minus J-AE,exploratory,3.05,-0.43,6.63,950,333,0.7247,0.002,0.7247,0.0926,0.11,6.01
+qwen3-0.6b,lenient,all eligible,CF,T-EA minus T-AE,exploratory,13.37,9.46,17.33,950,333,1.0,0.0,1.0,0.0,10.06,16.72
+qwen3-0.6b,lenient,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),3.16,-0.1,6.32,950,333,0.7665,0.0011,0.7665,0.0592,0.52,5.81
+qwen3-0.6b,lenient,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",1.16,0.21,2.18,950,333,0.0509,0.0,0.0509,0.0234,0.33,2.01
+qwen3-0.6b,lenient,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",1.26,0.0,2.54,950,333,0.1237,0.0,0.1237,0.055,0.21,2.32
+qwen3-0.6b,lenient,original passages,accuracy,C-EA minus B0,P6 no harm,3.59,-0.47,7.55,418,333,0.7786,0.0021,0.7786,0.0874,0.24,6.93
+qwen3-0.6b,lenient,original passages,accuracy,C-AE minus B0,no harm,3.35,-0.49,7.21,418,333,0.7434,0.0037,0.7434,0.1016,0.0,6.56
+qwen3-1.7b,strict,known,CF,C-EA minus C-AE,primary (P2),8.51,-7.14,23.21,47,14,0.8083,0.1167,0.8083,0.371,-4.76,20.83
+qwen3-1.7b,strict,known,MR,C-EA minus C-AE,"primary pair, memory rate",-4.26,-13.04,0.0,47,14,0.6482,0.6482,0.0,0.7036,-11.76,0.0
+qwen3-1.7b,strict,known,CF,C-AE minus B0,P1,2.13,-25.49,30.95,47,14,0.5283,0.3828,0.5283,0.9116,-20.83,26.2
+qwen3-1.7b,strict,known,CF,C-EA minus B0,context for P3,10.64,-16.67,36.36,47,14,0.7514,0.1835,0.7514,0.4754,-12.0,32.08
+qwen3-1.7b,strict,known,CF,J-EA minus J-AE,exploratory,6.38,-10.42,22.73,47,14,0.7143,0.1779,0.7143,0.5306,-7.5,20.0
+qwen3-1.7b,strict,known,CF,T-EA minus T-AE,exploratory,21.28,0.0,46.67,47,14,0.9621,0.015,0.9621,0.0666,2.44,42.5
+qwen3-1.7b,strict,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),8.51,-7.5,23.91,47,14,0.8131,0.1092,0.8131,0.3464,-4.76,21.28
+qwen3-1.7b,strict,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.0,0.0,0.0,47,14,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-1.7b,strict,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",2.13,0.0,6.52,47,14,0.543,0.0,0.543,0.7086,0.0,5.77
+qwen3-1.7b,strict,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,2.13,0.0,6.52,47,14,0.543,0.0,0.543,0.7086,0.0,5.77
+qwen3-1.7b,strict,all eligible,CF,C-EA minus C-AE,primary (P2),2.74,-0.51,6.05,950,333,0.675,0.0018,0.675,0.1036,0.0,5.51
+qwen3-1.7b,strict,all eligible,CF,C-AE minus B0,P1,14.74,10.16,19.19,950,333,1.0,0.0,1.0,0.0,10.96,18.48
+qwen3-1.7b,strict,all eligible,CF,C-EA minus B0,context for P3,17.47,12.86,22.14,950,333,1.0,0.0,1.0,0.0,13.64,21.41
+qwen3-1.7b,strict,all eligible,CF,J-EA minus J-AE,exploratory,3.37,0.53,6.21,950,333,0.8312,0.0001,0.8312,0.0234,1.01,5.72
+qwen3-1.7b,strict,all eligible,CF,T-EA minus T-AE,exploratory,19.79,14.66,25.05,950,333,1.0,0.0,1.0,0.0,15.54,24.16
+qwen3-1.7b,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),3.37,0.54,6.17,950,333,0.827,0.0005,0.827,0.0246,0.96,5.74
+qwen3-1.7b,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.32,-1.05,0.31,950,333,0.0001,0.0001,0.0,0.4726,-0.92,0.21
+qwen3-1.7b,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.32,-1.22,0.62,950,333,0.0003,0.0003,0.0,0.5648,-1.07,0.43
+qwen3-1.7b,strict,original passages,accuracy,C-EA minus B0,P6 no harm,7.89,3.18,12.85,418,333,0.9932,0.0,0.9932,0.0014,3.9,12.02
+qwen3-1.7b,strict,original passages,accuracy,C-AE minus B0,no harm,9.09,4.37,14.0,418,333,0.9984,0.0,0.9984,0.0002,5.15,13.19
+qwen3-1.7b,lenient,known,CF,C-EA minus C-AE,primary (P2),1.39,-5.04,8.33,144,53,0.4309,0.1629,0.4309,0.7706,-4.03,7.14
+qwen3-1.7b,lenient,known,MR,C-EA minus C-AE,"primary pair, memory rate",-4.86,-12.5,1.32,144,53,0.7935,0.7935,0.0114,0.1704,-11.03,0.62
+qwen3-1.7b,lenient,known,CF,C-AE minus B0,P1,13.89,5.0,23.18,144,53,0.9964,0.0003,0.9964,0.0018,6.43,21.62
+qwen3-1.7b,lenient,known,CF,C-EA minus B0,context for P3,15.28,5.88,25.0,144,53,0.9971,0.0001,0.9971,0.0024,7.3,23.45
+qwen3-1.7b,lenient,known,CF,J-EA minus J-AE,exploratory,-0.69,-8.72,7.19,144,53,0.3897,0.3897,0.2511,0.9136,-7.19,5.84
+qwen3-1.7b,lenient,known,CF,T-EA minus T-AE,exploratory,-0.69,-9.09,6.67,144,53,0.3598,0.3598,0.2614,0.966,-7.53,5.52
+qwen3-1.7b,lenient,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),2.78,-5.11,11.43,144,53,0.5697,0.1357,0.5697,0.5866,-4.0,10.06
+qwen3-1.7b,lenient,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-2.78,-8.45,1.39,144,53,0.5929,0.5929,0.0083,0.368,-7.53,0.74
+qwen3-1.7b,lenient,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.69,0.0,2.26,144,53,0.0599,0.0,0.0599,0.7236,0.0,2.07
+qwen3-1.7b,lenient,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,3.47,-1.39,10.14,144,53,0.6638,0.0082,0.6638,0.3152,-0.73,8.89
+qwen3-1.7b,lenient,all eligible,CF,C-EA minus C-AE,primary (P2),2.63,-0.11,5.35,950,333,0.6709,0.0004,0.6709,0.0672,0.32,4.91
+qwen3-1.7b,lenient,all eligible,CF,C-AE minus B0,P1,4.32,1.43,7.25,950,333,0.943,0.0,0.943,0.0054,1.89,6.79
+qwen3-1.7b,lenient,all eligible,CF,C-EA minus B0,context for P3,6.95,3.72,10.28,950,333,0.9984,0.0,0.9984,0.0,4.25,9.73
+qwen3-1.7b,lenient,all eligible,CF,J-EA minus J-AE,exploratory,0.95,-1.73,3.58,950,333,0.2116,0.0161,0.2116,0.4998,-1.28,3.12
+qwen3-1.7b,lenient,all eligible,CF,T-EA minus T-AE,exploratory,4.74,1.61,7.83,950,333,0.9555,0.0,0.9555,0.003,2.08,7.33
+qwen3-1.7b,lenient,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),1.37,-1.43,4.12,950,333,0.329,0.0101,0.329,0.3614,-1.04,3.7
+qwen3-1.7b,lenient,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.63,-1.68,0.22,950,333,0.0076,0.0076,0.0,0.2216,-1.48,0.11
+qwen3-1.7b,lenient,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.21,-1.1,0.67,950,333,0.0,0.0,0.0,0.7258,-0.94,0.53
+qwen3-1.7b,lenient,original passages,accuracy,C-EA minus B0,P6 no harm,1.44,-2.18,5.09,418,333,0.3798,0.0304,0.3798,0.4752,-1.63,4.49
+qwen3-1.7b,lenient,original passages,accuracy,C-AE minus B0,no harm,2.87,-0.45,6.19,418,333,0.6978,0.0028,0.6978,0.0956,0.23,5.67
+qwen3-4b,strict,known,CF,C-EA minus C-AE,primary (P2),14.61,3.33,27.18,89,28,0.9888,0.0003,0.9888,0.0106,4.88,25.0
+qwen3-4b,strict,known,MR,C-EA minus C-AE,"primary pair, memory rate",-12.36,-25.27,-1.28,89,28,0.9715,0.9715,0.0021,0.0268,-23.16,-2.7
+qwen3-4b,strict,known,CF,C-AE minus B0,P1,0.0,-11.11,10.23,89,28,0.3825,0.3825,0.3687,1.0,-9.52,8.86
+qwen3-4b,strict,known,CF,C-EA minus B0,context for P3,14.61,-1.2,29.03,89,28,0.9468,0.0202,0.9468,0.0788,1.27,26.67
+qwen3-4b,strict,known,CF,J-EA minus J-AE,exploratory,13.48,-3.26,30.53,89,28,0.9144,0.035,0.9144,0.13,0.0,27.84
+qwen3-4b,strict,known,CF,T-EA minus T-AE,exploratory,11.24,0.0,24.72,89,28,0.9398,0.0087,0.9398,0.07,1.19,22.35
+qwen3-4b,strict,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),12.36,-4.17,29.35,89,28,0.8916,0.0457,0.8916,0.1662,-1.23,26.67
+qwen3-4b,strict,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.0,0.0,0.0,89,28,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-4b,strict,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-1.12,-3.85,0.0,89,28,0.2515,0.2515,0.0,0.743,-3.45,0.0
+qwen3-4b,strict,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,-1.12,-3.85,0.0,89,28,0.2515,0.2515,0.0,0.743,-3.45,0.0
+qwen3-4b,strict,all eligible,CF,C-EA minus C-AE,primary (P2),0.42,-3.21,4.1,950,333,0.2109,0.0973,0.2109,0.8168,-2.65,3.53
+qwen3-4b,strict,all eligible,CF,C-AE minus B0,P1,3.05,-0.63,6.75,950,333,0.7181,0.0043,0.7181,0.1072,0.0,6.18
+qwen3-4b,strict,all eligible,CF,C-EA minus B0,context for P3,3.47,-1.05,8.21,950,333,0.7417,0.0092,0.7417,0.1406,-0.32,7.42
+qwen3-4b,strict,all eligible,CF,J-EA minus J-AE,exploratory,-0.63,-4.06,2.85,950,333,0.2154,0.2154,0.0684,0.7506,-3.5,2.29
+qwen3-4b,strict,all eligible,CF,T-EA minus T-AE,exploratory,0.42,-3.88,4.61,950,333,0.231,0.1387,0.231,0.8766,-3.24,3.96
+qwen3-4b,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),-0.95,-4.45,2.5,950,333,0.2717,0.2717,0.0497,0.6268,-3.83,2.0
+qwen3-4b,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.32,0.0,0.72,950,333,0.0,0.0,0.0,0.1028,0.0,0.64
+qwen3-4b,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.0,-0.71,0.75,950,333,0.0,0.0,0.0,1.0,-0.57,0.63
+qwen3-4b,strict,original passages,accuracy,C-EA minus B0,P6 no harm,0.0,-4.64,4.91,418,333,0.2138,0.1969,0.2138,1.0,-3.93,4.15
+qwen3-4b,strict,original passages,accuracy,C-AE minus B0,no harm,2.63,-1.64,7.13,418,333,0.6183,0.015,0.6183,0.2474,-0.95,6.38
+qwen3-4b,lenient,known,CF,C-EA minus C-AE,primary (P2),10.11,-1.02,20.81,188,70,0.9293,0.0159,0.9293,0.076,1.05,19.15
+qwen3-4b,lenient,known,MR,C-EA minus C-AE,"primary pair, memory rate",-7.45,-14.29,-1.67,188,70,0.9696,0.9696,0.0,0.0092,-13.07,-2.52
+qwen3-4b,lenient,known,CF,C-AE minus B0,P1,14.36,3.94,24.35,188,70,0.9902,0.0013,0.9902,0.008,5.81,22.86
+qwen3-4b,lenient,known,CF,C-EA minus B0,context for P3,24.47,14.81,34.5,188,70,1.0,0.0,1.0,0.0,16.38,32.84
+qwen3-4b,lenient,known,CF,J-EA minus J-AE,exploratory,6.91,-2.51,16.47,188,70,0.8502,0.0333,0.8502,0.1732,-1.05,15.0
+qwen3-4b,lenient,known,CF,T-EA minus T-AE,exploratory,31.38,20.97,43.1,188,70,1.0,0.0,1.0,0.0,22.51,41.08
+qwen3-4b,lenient,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),5.85,-3.41,15.43,188,70,0.7942,0.0515,0.7942,0.2364,-2.06,13.89
+qwen3-4b,lenient,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.53,-1.76,0.0,188,70,0.0182,0.0182,0.0,0.716,-1.62,0.0
+qwen3-4b,lenient,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-1.6,-4.02,0.56,188,70,0.3675,0.3675,0.0006,0.247,-3.65,0.0
+qwen3-4b,lenient,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,-1.06,-3.68,1.57,188,70,0.2425,0.2425,0.0109,0.546,-3.24,1.09
+qwen3-4b,lenient,all eligible,CF,C-EA minus C-AE,primary (P2),5.79,2.68,8.94,950,333,0.9921,0.0,0.9921,0.001,3.18,8.46
+qwen3-4b,lenient,all eligible,CF,C-AE minus B0,P1,3.37,-0.1,6.78,950,333,0.7872,0.0008,0.7872,0.0588,0.53,6.21
+qwen3-4b,lenient,all eligible,CF,C-EA minus B0,context for P3,9.16,5.83,12.65,950,333,1.0,0.0,1.0,0.0,6.37,12.09
+qwen3-4b,lenient,all eligible,CF,J-EA minus J-AE,exploratory,2.32,-0.82,5.56,950,333,0.581,0.004,0.581,0.1514,-0.31,5.01
+qwen3-4b,lenient,all eligible,CF,T-EA minus T-AE,exploratory,15.68,11.94,19.47,950,333,1.0,0.0,1.0,0.0,12.47,18.87
+qwen3-4b,lenient,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),2.32,-0.74,5.49,950,333,0.5816,0.0037,0.5816,0.1504,-0.3,5.02
+qwen3-4b,lenient,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.32,-0.81,0.11,950,333,0.0,0.0,0.0,0.2478,-0.73,0.0
+qwen3-4b,lenient,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.32,-0.94,0.31,950,333,0.0,0.0,0.0,0.4088,-0.84,0.21
+qwen3-4b,lenient,original passages,accuracy,C-EA minus B0,P6 no harm,2.15,-1.2,5.56,418,333,0.5307,0.0068,0.5307,0.2312,-0.7,4.95
+qwen3-4b,lenient,original passages,accuracy,C-AE minus B0,no harm,1.91,-0.48,4.43,418,333,0.4599,0.0003,0.4599,0.1486,-0.23,4.03
+qwen3-8b-fp8,strict,known,CF,C-EA minus C-AE,primary (P2),5.45,-1.96,12.9,55,18,0.8017,0.025,0.8017,0.2246,0.0,11.76
+qwen3-8b-fp8,strict,known,MR,C-EA minus C-AE,"primary pair, memory rate",-1.82,-9.8,6.25,55,18,0.4501,0.4501,0.1623,0.8292,-8.47,4.92
+qwen3-8b-fp8,strict,known,CF,C-AE minus B0,P1,3.64,-10.87,18.46,55,18,0.5626,0.2268,0.5626,0.7448,-8.51,15.91
+qwen3-8b-fp8,strict,known,CF,C-EA minus B0,context for P3,9.09,-7.55,26.92,55,18,0.7752,0.1015,0.7752,0.3652,-5.08,23.94
+qwen3-8b-fp8,strict,known,CF,J-EA minus J-AE,exploratory,7.27,-6.38,19.15,55,18,0.7873,0.0769,0.7873,0.3238,-3.85,17.39
+qwen3-8b-fp8,strict,known,CF,T-EA minus T-AE,exploratory,7.27,-2.5,19.4,55,18,0.7962,0.0414,0.7962,0.28,-1.89,17.24
+qwen3-8b-fp8,strict,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),7.27,-6.38,19.15,55,18,0.7873,0.0769,0.7873,0.3238,-3.85,17.39
+qwen3-8b-fp8,strict,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.0,0.0,0.0,55,18,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,strict,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.0,0.0,0.0,55,18,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,strict,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,0.0,0.0,0.0,55,18,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,strict,all eligible,CF,C-EA minus C-AE,primary (P2),0.84,-3.23,4.92,950,333,0.2831,0.0847,0.2831,0.7098,-2.55,4.26
+qwen3-8b-fp8,strict,all eligible,CF,C-AE minus B0,P1,13.05,8.69,17.45,950,333,1.0,0.0,1.0,0.0,9.43,16.72
+qwen3-8b-fp8,strict,all eligible,CF,C-EA minus B0,context for P3,13.89,9.62,18.36,950,333,1.0,0.0,1.0,0.0,10.29,17.6
+qwen3-8b-fp8,strict,all eligible,CF,J-EA minus J-AE,exploratory,2.63,-0.42,5.65,950,333,0.6687,0.0012,0.6687,0.095,0.1,5.12
+qwen3-8b-fp8,strict,all eligible,CF,T-EA minus T-AE,exploratory,-8.84,-13.51,-4.16,950,333,0.9984,0.9984,0.0,0.0,-12.81,-4.87
+qwen3-8b-fp8,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),2.95,-0.21,6.13,950,333,0.7256,0.0012,0.7256,0.075,0.22,5.57
+qwen3-8b-fp8,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.53,-1.37,0.11,950,333,0.0012,0.0012,0.0,0.1766,-1.23,0.0
+qwen3-8b-fp8,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.21,-1.07,0.54,950,333,0.0001,0.0001,0.0,0.7332,-0.92,0.43
+qwen3-8b-fp8,strict,original passages,accuracy,C-EA minus B0,P6 no harm,9.81,5.12,14.56,418,333,0.9998,0.0,0.9998,0.0002,5.83,13.77
+qwen3-8b-fp8,strict,original passages,accuracy,C-AE minus B0,no harm,5.98,1.47,10.39,418,333,0.956,0.0002,0.956,0.0092,2.17,9.72
+qwen3-8b-fp8,lenient,known,CF,C-EA minus C-AE,primary (P2),4.92,0.32,9.67,325,110,0.8984,0.0014,0.8984,0.0382,1.18,8.94
+qwen3-8b-fp8,lenient,known,MR,C-EA minus C-AE,"primary pair, memory rate",-1.54,-3.55,0.32,325,110,0.3165,0.3165,0.0001,0.1614,-3.21,0.0
+qwen3-8b-fp8,lenient,known,CF,C-AE minus B0,P1,5.23,-0.31,10.71,325,110,0.878,0.0056,0.878,0.0738,0.6,9.8
+qwen3-8b-fp8,lenient,known,CF,C-EA minus B0,context for P3,10.15,4.13,16.3,325,110,0.9963,0.0002,0.9963,0.0014,5.04,15.29
+qwen3-8b-fp8,lenient,known,CF,J-EA minus J-AE,exploratory,1.85,-3.85,7.32,325,110,0.4878,0.0892,0.4878,0.5502,-2.83,6.43
+qwen3-8b-fp8,lenient,known,CF,T-EA minus T-AE,exploratory,4.31,-0.96,9.97,325,110,0.7963,0.0085,0.7963,0.1254,0.0,8.96
+qwen3-8b-fp8,lenient,known,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),1.85,-3.85,7.32,325,110,0.4878,0.0892,0.4878,0.5502,-2.83,6.43
+qwen3-8b-fp8,lenient,known,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",0.0,0.0,0.0,325,110,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,lenient,known,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",0.0,0.0,0.0,325,110,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,lenient,known,CF,(C-EA-ordered minus C-AE-ordered) minus (J-EA minus J-AE),P4,0.0,0.0,0.0,325,110,0.0,0.0,0.0,1.0,0.0,0.0
+qwen3-8b-fp8,lenient,all eligible,CF,C-EA minus C-AE,primary (P2),2.74,0.31,5.29,950,333,0.7149,0.0001,0.7149,0.0294,0.68,4.89
+qwen3-8b-fp8,lenient,all eligible,CF,C-AE minus B0,P1,4.21,1.34,7.06,950,333,0.9348,0.0001,0.9348,0.0034,1.82,6.62
+qwen3-8b-fp8,lenient,all eligible,CF,C-EA minus B0,context for P3,6.95,4.18,9.67,950,333,0.9997,0.0,0.9997,0.0,4.63,9.25
+qwen3-8b-fp8,lenient,all eligible,CF,J-EA minus J-AE,exploratory,2.53,-0.22,5.26,950,333,0.6493,0.0009,0.6493,0.0842,0.21,4.81
+qwen3-8b-fp8,lenient,all eligible,CF,T-EA minus T-AE,exploratory,4.74,1.87,7.71,950,333,0.9694,0.0,0.9694,0.001,2.29,7.22
+qwen3-8b-fp8,lenient,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),2.63,-0.32,5.52,950,333,0.6685,0.0017,0.6685,0.0816,0.21,5.08
+qwen3-8b-fp8,lenient,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.74,-1.59,-0.11,950,333,0.0035,0.0035,0.0,0.016,-1.42,-0.21
+qwen3-8b-fp8,lenient,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.63,-1.51,0.0,950,333,0.0028,0.0028,0.0,0.101,-1.34,0.0
+qwen3-8b-fp8,lenient,original passages,accuracy,C-EA minus B0,P6 no harm,0.96,-1.93,3.95,418,333,0.2398,0.0222,0.2398,0.5758,-1.45,3.5
+qwen3-8b-fp8,lenient,original passages,accuracy,C-AE minus B0,no harm,-0.72,-3.12,1.77,418,333,0.1403,0.1403,0.0158,0.6276,-2.7,1.41

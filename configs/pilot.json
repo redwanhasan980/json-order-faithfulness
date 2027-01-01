@@ -1,0 +1,30 @@
+{
+  "name": "nqswap-dev-pilot",
+  "description": "Week-2 development pilot: NQ-Swap development split, seven main conditions plus the two matched-prompt constrained conditions, conflict and original passages, closed-book probe.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "dataset": "nq_swap",
+  "split": "dev",
+  "context_types": ["closed_book", "conflict", "original"],
+  "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA", "C-AE-ordered", "C-EA-ordered"],
+  "temperature": 0.0,
+  "max_model_len": 8192,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "models": {
+    "qwen3-1.7b": {
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-1.7B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-4b": {
+      "hf_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-4B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    }
+  }
+}
