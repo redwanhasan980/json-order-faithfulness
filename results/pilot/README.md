@@ -78,5 +78,6 @@ These were made on development data, as the plan allows. **The students accepted
 | `tokens_and_time.csv`, `budget.csv` | Token use, measured throughput and projected GPU hours |
 | `handcheck_sample.csv`, `handcheck_review.csv`, `handcheck_agreement.json` | The frozen 200-output hand-check sample, the reviewed labels and the agreement with each rule |
 | `projections.csv` | Projected test precision |
+| `raw/` | Every pilot reply, one compressed JSON Lines file per model, with a README on the fields |
 
-Regenerate everything with `python scripts/analyze_pilot.py --config configs/pilot.json --models qwen3-0.6b qwen3-1.7b qwen3-4b qwen3-8b-fp8` and `python scripts/estimate_budget.py --config configs/pilot.json`. The raw outputs are under `K:\My Work\Json-Field-Order\phase2\outputs`.
+Regenerate everything with `python scripts/analyze_pilot.py --config configs/pilot.json --models qwen3-0.6b qwen3-1.7b qwen3-4b qwen3-8b-fp8` and `python scripts/estimate_budget.py --config configs/pilot.json`. The raw outputs are in `raw/` (compressed) and under `K:\My Work\Json-Field-Order\phase2\outputs`.

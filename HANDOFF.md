@@ -142,7 +142,8 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
 - Greedy decoding in vLLM differs with batch composition: at concurrency 64, 2–11% of raw outputs and up to 3% of
   labels changed between identical runs. `VLLM_BATCH_INVARIANT=1` (`serve_vllm.sh ... invariant`) made repeats
   identical on the RTX 4080 at a 6–14% speed cost. Record the batch settings; each record stores them.
-- Keep raw outputs out of git (`outputs/` is ignored); commit summary tables and figures in `results/`.
+- Keep raw outputs out of git (`outputs/` is ignored); commit summary tables and figures in `results/`. Exception:
+  the pilot's raw outputs are committed gzip-compressed in `results/pilot/raw/` (about 1.8 MB per model).
 
 ## 8. Record format (`outputs/records.jsonl`, one line per generation)
 
