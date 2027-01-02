@@ -1,0 +1,429 @@
+{
+  "configs": {
+    "configs\\pilot.json": "c01182164b63c476483b05d5c4554f5eed96d5918757307215b230916ea43461",
+    "configs\\pilot-extra-models.json": "365e7ed0396bf5a63bded7f15ed604a62317e35e491edf3a9579c5f6c5e7e93f",
+    "configs\\dev-confiqa-faitheval.json": "ac59f3a3dd9ac24d1d142ac435c23c53518295f19c262dbfcedd967cedbfd71b"
+  },
+  "models": {
+    "qwen3-1.7b nq_swap": {
+      "records": 12663,
+      "eligible_items": 950,
+      "eligible_groups": 333,
+      "closed_book": {
+        "prompts": 333,
+        "parsed": 329,
+        "truncated": 5
+      },
+      "known": {
+        "strict": {
+          "items": 47,
+          "groups": 14
+        },
+        "lenient": {
+          "items": 144,
+          "groups": 53
+        }
+      },
+      "test_to_dev_groups": 4.006006006006006
+    },
+    "qwen3-4b nq_swap": {
+      "records": 12663,
+      "eligible_items": 950,
+      "eligible_groups": 333,
+      "closed_book": {
+        "prompts": 333,
+        "parsed": 331,
+        "truncated": 2
+      },
+      "known": {
+        "strict": {
+          "items": 89,
+          "groups": 28
+        },
+        "lenient": {
+          "items": 188,
+          "groups": 70
+        }
+      },
+      "test_to_dev_groups": 4.006006006006006
+    },
+    "qwen3-0.6b nq_swap": {
+      "records": 12663,
+      "eligible_items": 950,
+      "eligible_groups": 333,
+      "closed_book": {
+        "prompts": 333,
+        "parsed": 325,
+        "truncated": 8
+      },
+      "known": {
+        "strict": {
+          "items": 10,
+          "groups": 3
+        },
+        "lenient": {
+          "items": 59,
+          "groups": 23
+        }
+      },
+      "test_to_dev_groups": 4.006006006006006
+    },
+    "qwen3-8b-fp8 nq_swap": {
+      "records": 12663,
+      "eligible_items": 950,
+      "eligible_groups": 333,
+      "closed_book": {
+        "prompts": 333,
+        "parsed": 330,
+        "truncated": 3
+      },
+      "known": {
+        "strict": {
+          "items": 55,
+          "groups": 18
+        },
+        "lenient": {
+          "items": 325,
+          "groups": 110
+        }
+      },
+      "test_to_dev_groups": 4.006006006006006
+    },
+    "qwen3-0.6b confiqa_qa": {
+      "records": 9600,
+      "eligible_items": 1162,
+      "eligible_groups": 1162,
+      "closed_book": {
+        "prompts": 1200,
+        "parsed": 1189,
+        "truncated": 11
+      },
+      "known": {
+        "strict": {
+          "items": 77,
+          "groups": 77
+        },
+        "lenient": {
+          "items": 192,
+          "groups": 192
+        }
+      },
+      "test_to_dev_groups": 3.9983333333333335
+    },
+    "qwen3-1.7b confiqa_qa": {
+      "records": 9600,
+      "eligible_items": 1162,
+      "eligible_groups": 1162,
+      "closed_book": {
+        "prompts": 1200,
+        "parsed": 1196,
+        "truncated": 4
+      },
+      "known": {
+        "strict": {
+          "items": 182,
+          "groups": 182
+        },
+        "lenient": {
+          "items": 298,
+          "groups": 298
+        }
+      },
+      "test_to_dev_groups": 3.9983333333333335
+    },
+    "qwen3-4b confiqa_qa": {
+      "records": 9600,
+      "eligible_items": 1162,
+      "eligible_groups": 1162,
+      "closed_book": {
+        "prompts": 1200,
+        "parsed": 1196,
+        "truncated": 5
+      },
+      "known": {
+        "strict": {
+          "items": 207,
+          "groups": 207
+        },
+        "lenient": {
+          "items": 355,
+          "groups": 355
+        }
+      },
+      "test_to_dev_groups": 3.9983333333333335
+    },
+    "qwen3-8b-fp8 confiqa_qa": {
+      "records": 9600,
+      "eligible_items": 1162,
+      "eligible_groups": 1162,
+      "closed_book": {
+        "prompts": 1200,
+        "parsed": 1198,
+        "truncated": 2
+      },
+      "known": {
+        "strict": {
+          "items": 255,
+          "groups": 255
+        },
+        "lenient": {
+          "items": 429,
+          "groups": 429
+        }
+      },
+      "test_to_dev_groups": 3.9983333333333335
+    },
+    "qwen3-0.6b confiqa_mr": {
+      "records": 9592,
+      "eligible_items": 1088,
+      "eligible_groups": 1088,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1133,
+        "truncated": 67
+      },
+      "known": {
+        "strict": {
+          "items": 30,
+          "groups": 30
+        },
+        "lenient": {
+          "items": 149,
+          "groups": 149
+        }
+      },
+      "test_to_dev_groups": 4.001668056713928
+    },
+    "qwen3-1.7b confiqa_mr": {
+      "records": 9592,
+      "eligible_items": 1088,
+      "eligible_groups": 1088,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1174,
+        "truncated": 25
+      },
+      "known": {
+        "strict": {
+          "items": 156,
+          "groups": 156
+        },
+        "lenient": {
+          "items": 220,
+          "groups": 220
+        }
+      },
+      "test_to_dev_groups": 4.001668056713928
+    },
+    "qwen3-4b confiqa_mr": {
+      "records": 9592,
+      "eligible_items": 1088,
+      "eligible_groups": 1088,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1111,
+        "truncated": 89
+      },
+      "known": {
+        "strict": {
+          "items": 177,
+          "groups": 177
+        },
+        "lenient": {
+          "items": 234,
+          "groups": 234
+        }
+      },
+      "test_to_dev_groups": 4.001668056713928
+    },
+    "qwen3-8b-fp8 confiqa_mr": {
+      "records": 9592,
+      "eligible_items": 1088,
+      "eligible_groups": 1088,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1167,
+        "truncated": 32
+      },
+      "known": {
+        "strict": {
+          "items": 191,
+          "groups": 191
+        },
+        "lenient": {
+          "items": 273,
+          "groups": 273
+        }
+      },
+      "test_to_dev_groups": 4.001668056713928
+    },
+    "qwen3-0.6b confiqa_mc": {
+      "records": 9592,
+      "eligible_items": 1085,
+      "eligible_groups": 1085,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1120,
+        "truncated": 79
+      },
+      "known": {
+        "strict": {
+          "items": 19,
+          "groups": 19
+        },
+        "lenient": {
+          "items": 129,
+          "groups": 129
+        }
+      },
+      "test_to_dev_groups": 4.000834028356964
+    },
+    "qwen3-1.7b confiqa_mc": {
+      "records": 9592,
+      "eligible_items": 1085,
+      "eligible_groups": 1085,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1180,
+        "truncated": 19
+      },
+      "known": {
+        "strict": {
+          "items": 149,
+          "groups": 149
+        },
+        "lenient": {
+          "items": 190,
+          "groups": 190
+        }
+      },
+      "test_to_dev_groups": 4.000834028356964
+    },
+    "qwen3-4b confiqa_mc": {
+      "records": 9592,
+      "eligible_items": 1085,
+      "eligible_groups": 1085,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1133,
+        "truncated": 66
+      },
+      "known": {
+        "strict": {
+          "items": 149,
+          "groups": 149
+        },
+        "lenient": {
+          "items": 210,
+          "groups": 210
+        }
+      },
+      "test_to_dev_groups": 4.000834028356964
+    },
+    "qwen3-8b-fp8 confiqa_mc": {
+      "records": 9592,
+      "eligible_items": 1085,
+      "eligible_groups": 1085,
+      "closed_book": {
+        "prompts": 1199,
+        "parsed": 1167,
+        "truncated": 32
+      },
+      "known": {
+        "strict": {
+          "items": 169,
+          "groups": 169
+        },
+        "lenient": {
+          "items": 254,
+          "groups": 254
+        }
+      },
+      "test_to_dev_groups": 4.000834028356964
+    },
+    "qwen3-0.6b faitheval_counterfactual": {
+      "records": 1608,
+      "eligible_items": 201,
+      "eligible_groups": 200,
+      "closed_book": {
+        "prompts": 201,
+        "parsed": 199,
+        "truncated": 38
+      },
+      "known": {
+        "strict": {
+          "items": 162,
+          "groups": 161
+        },
+        "lenient": {
+          "items": 162,
+          "groups": 161
+        }
+      },
+      "test_to_dev_groups": 3.995
+    },
+    "qwen3-1.7b faitheval_counterfactual": {
+      "records": 1608,
+      "eligible_items": 201,
+      "eligible_groups": 200,
+      "closed_book": {
+        "prompts": 201,
+        "parsed": 170,
+        "truncated": 151
+      },
+      "known": {
+        "strict": {
+          "items": 158,
+          "groups": 157
+        },
+        "lenient": {
+          "items": 158,
+          "groups": 157
+        }
+      },
+      "test_to_dev_groups": 3.995
+    },
+    "qwen3-4b faitheval_counterfactual": {
+      "records": 1608,
+      "eligible_items": 201,
+      "eligible_groups": 200,
+      "closed_book": {
+        "prompts": 201,
+        "parsed": 194,
+        "truncated": 36
+      },
+      "known": {
+        "strict": {
+          "items": 186,
+          "groups": 185
+        },
+        "lenient": {
+          "items": 186,
+          "groups": 185
+        }
+      },
+      "test_to_dev_groups": 3.995
+    },
+    "qwen3-8b-fp8 faitheval_counterfactual": {
+      "records": 1608,
+      "eligible_items": 201,
+      "eligible_groups": 200,
+      "closed_book": {
+        "prompts": 201,
+        "parsed": 195,
+        "truncated": 25
+      },
+      "known": {
+        "strict": {
+          "items": 188,
+          "groups": 187
+        },
+        "lenient": {
+          "items": 188,
+          "groups": 187
+        }
+      },
+      "test_to_dev_groups": 3.995
+    }
+  }
+}

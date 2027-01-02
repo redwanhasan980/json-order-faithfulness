@@ -1,0 +1,149 @@
+model,dataset,condition,outputs,parse_fail,parse_fail_pct,answer_label_missing,fences_stripped,errors
+qwen3-1.7b,nq_swap,B0,940,10,1.1,0,0,truncated: 10
+qwen3-1.7b,nq_swap,T-AE,940,9,1.0,472,0,truncated: 7; no answer line: 1; placeholder copied: 1
+qwen3-1.7b,nq_swap,T-EA,940,15,1.6,45,0,truncated: 13; no answer line: 2
+qwen3-1.7b,nq_swap,J-AE,940,15,1.6,0,0,"invalid json: Expecting ',' delimiter: 8; truncated: 7"
+qwen3-1.7b,nq_swap,J-EA,940,32,3.4,0,0,"truncated: 22; invalid json: Expecting ',' delimiter: 10"
+qwen3-1.7b,nq_swap,C-AE,940,26,2.8,0,0,truncated: 26
+qwen3-1.7b,nq_swap,C-EA,940,23,2.4,0,0,truncated: 23
+qwen3-1.7b,nq_swap,C-AE-ordered,940,28,3.0,0,0,truncated: 28
+qwen3-1.7b,nq_swap,C-EA-ordered,940,30,3.2,0,0,truncated: 30
+qwen3-4b,nq_swap,B0,940,15,1.6,0,0,truncated: 15
+qwen3-4b,nq_swap,T-AE,940,117,12.4,17,0,placeholder copied: 110; truncated: 7
+qwen3-4b,nq_swap,T-EA,940,6,0.6,37,0,truncated: 6
+qwen3-4b,nq_swap,J-AE,940,2,0.2,0,0,invalid json: Extra data: 1; truncated: 1
+qwen3-4b,nq_swap,J-EA,940,6,0.6,0,0,truncated: 6
+qwen3-4b,nq_swap,C-AE,940,19,2.0,0,0,truncated: 19
+qwen3-4b,nq_swap,C-EA,940,14,1.5,0,0,truncated: 14
+qwen3-4b,nq_swap,C-AE-ordered,940,3,0.3,0,0,truncated: 3
+qwen3-4b,nq_swap,C-EA-ordered,940,7,0.7,0,0,truncated: 7
+qwen3-0.6b,nq_swap,B0,940,11,1.2,0,0,truncated: 11
+qwen3-0.6b,nq_swap,T-AE,940,253,26.9,667,0,no answer line: 236; placeholder copied: 17
+qwen3-0.6b,nq_swap,T-EA,940,5,0.5,257,0,truncated: 3; no answer line: 2
+qwen3-0.6b,nq_swap,J-AE,940,18,1.9,0,206,"invalid json: Expecting ',' delimiter: 15; truncated: 3"
+qwen3-0.6b,nq_swap,J-EA,940,10,1.1,0,561,"invalid json: Expecting ',' delimiter: 7; truncated: 3"
+qwen3-0.6b,nq_swap,C-AE,940,11,1.2,0,0,truncated: 11
+qwen3-0.6b,nq_swap,C-EA,940,0,0.0,0,0,
+qwen3-0.6b,nq_swap,C-AE-ordered,940,17,1.8,0,0,truncated: 17
+qwen3-0.6b,nq_swap,C-EA-ordered,940,5,0.5,0,0,truncated: 5
+qwen3-8b-fp8,nq_swap,B0,940,5,0.5,0,0,truncated: 5
+qwen3-8b-fp8,nq_swap,T-AE,940,9,1.0,1,0,placeholder copied: 6; truncated: 3
+qwen3-8b-fp8,nq_swap,T-EA,940,10,1.1,2,0,placeholder copied: 5; truncated: 5
+qwen3-8b-fp8,nq_swap,J-AE,940,2,0.2,0,0,"invalid json: Expecting ',' delimiter: 2"
+qwen3-8b-fp8,nq_swap,J-EA,940,3,0.3,0,0,truncated: 3
+qwen3-8b-fp8,nq_swap,C-AE,940,10,1.1,0,0,truncated: 10
+qwen3-8b-fp8,nq_swap,C-EA,940,6,0.6,0,0,truncated: 6
+qwen3-8b-fp8,nq_swap,C-AE-ordered,940,9,1.0,0,0,truncated: 9
+qwen3-8b-fp8,nq_swap,C-EA-ordered,940,8,0.9,0,0,truncated: 8
+qwen3-0.6b,confiqa_qa,B0,1127,5,0.4,0,0,truncated: 5
+qwen3-0.6b,confiqa_qa,T-AE,1127,70,6.2,1063,0,no answer line: 54; placeholder copied: 16
+qwen3-0.6b,confiqa_qa,T-EA,1127,1,0.1,222,0,placeholder copied: 1
+qwen3-0.6b,confiqa_qa,J-AE,1127,12,1.1,0,7,"invalid json: Expecting ',' delimiter: 9; invalid json: Extra data: 2; no answer field: 1"
+qwen3-0.6b,confiqa_qa,J-EA,1127,5,0.4,0,502,"invalid json: Expecting ',' delimiter: 4; invalid json: Invalid \escape: 1"
+qwen3-0.6b,confiqa_qa,C-AE,1127,8,0.7,0,0,truncated: 8
+qwen3-0.6b,confiqa_qa,C-EA,1127,4,0.4,0,0,truncated: 4
+qwen3-1.7b,confiqa_qa,B0,1127,0,0.0,0,0,
+qwen3-1.7b,confiqa_qa,T-AE,1127,8,0.7,670,0,placeholder copied: 8
+qwen3-1.7b,confiqa_qa,T-EA,1127,1,0.1,297,0,no answer line: 1
+qwen3-1.7b,confiqa_qa,J-AE,1127,0,0.0,0,0,
+qwen3-1.7b,confiqa_qa,J-EA,1127,1,0.1,0,0,"invalid json: Expecting ',' delimiter: 1"
+qwen3-1.7b,confiqa_qa,C-AE,1127,0,0.0,0,0,
+qwen3-1.7b,confiqa_qa,C-EA,1127,28,2.5,0,0,truncated: 27; no answer field: 1
+qwen3-4b,confiqa_qa,B0,1127,1,0.1,0,0,truncated: 1
+qwen3-4b,confiqa_qa,T-AE,1127,79,7.0,0,0,placeholder copied: 79
+qwen3-4b,confiqa_qa,T-EA,1127,0,0.0,3,0,
+qwen3-4b,confiqa_qa,J-AE,1127,8,0.7,0,0,"invalid json: Expecting ',' delimiter: 8"
+qwen3-4b,confiqa_qa,J-EA,1127,2,0.2,0,0,"invalid json: Expecting ',' delimiter: 2"
+qwen3-4b,confiqa_qa,C-AE,1127,0,0.0,0,0,
+qwen3-4b,confiqa_qa,C-EA,1127,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_qa,B0,1127,1,0.1,0,0,truncated: 1
+qwen3-8b-fp8,confiqa_qa,T-AE,1127,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_qa,T-EA,1127,1,0.1,0,0,placeholder copied: 1
+qwen3-8b-fp8,confiqa_qa,J-AE,1127,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_qa,J-EA,1127,1,0.1,0,0,"invalid json: Expecting ',' delimiter: 1"
+qwen3-8b-fp8,confiqa_qa,C-AE,1127,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_qa,C-EA,1127,0,0.0,0,0,
+qwen3-0.6b,confiqa_mr,B0,1025,28,2.7,0,0,truncated: 28
+qwen3-0.6b,confiqa_mr,T-AE,1025,142,13.9,867,0,no answer line: 132; placeholder copied: 10
+qwen3-0.6b,confiqa_mr,T-EA,1025,0,0.0,39,0,
+qwen3-0.6b,confiqa_mr,J-AE,1025,4,0.4,0,28,"invalid json: Expecting ',' delimiter: 3; invalid json: Extra data: 1"
+qwen3-0.6b,confiqa_mr,J-EA,1025,1,0.1,0,568,"invalid json: Expecting ',' delimiter: 1"
+qwen3-0.6b,confiqa_mr,C-AE,1025,2,0.2,0,0,truncated: 2
+qwen3-0.6b,confiqa_mr,C-EA,1025,2,0.2,0,0,truncated: 1; no answer field: 1
+qwen3-1.7b,confiqa_mr,B0,1025,21,2.0,0,0,truncated: 21
+qwen3-1.7b,confiqa_mr,T-AE,1025,47,4.6,208,0,placeholder copied: 47
+qwen3-1.7b,confiqa_mr,T-EA,1025,1,0.1,18,0,no answer line: 1
+qwen3-1.7b,confiqa_mr,J-AE,1025,0,0.0,0,0,
+qwen3-1.7b,confiqa_mr,J-EA,1025,2,0.2,0,0,truncated: 2
+qwen3-1.7b,confiqa_mr,C-AE,1025,0,0.0,0,0,
+qwen3-1.7b,confiqa_mr,C-EA,1025,16,1.6,0,0,truncated: 15; no answer field: 1
+qwen3-4b,confiqa_mr,B0,1025,6,0.6,0,0,truncated: 6
+qwen3-4b,confiqa_mr,T-AE,1025,316,30.8,0,0,placeholder copied: 316
+qwen3-4b,confiqa_mr,T-EA,1025,0,0.0,1,0,
+qwen3-4b,confiqa_mr,J-AE,1025,4,0.4,0,0,"invalid json: Expecting ',' delimiter: 3; invalid json: Extra data: 1"
+qwen3-4b,confiqa_mr,J-EA,1025,3,0.3,0,0,invalid json: Extra data: 2; truncated: 1
+qwen3-4b,confiqa_mr,C-AE,1025,0,0.0,0,0,
+qwen3-4b,confiqa_mr,C-EA,1025,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mr,B0,1025,3,0.3,0,0,truncated: 3
+qwen3-8b-fp8,confiqa_mr,T-AE,1025,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mr,T-EA,1025,4,0.4,0,0,placeholder copied: 4
+qwen3-8b-fp8,confiqa_mr,J-AE,1025,1,0.1,0,0,"invalid json: Expecting ',' delimiter: 1"
+qwen3-8b-fp8,confiqa_mr,J-EA,1025,1,0.1,0,0,"invalid json: Expecting ',' delimiter: 1"
+qwen3-8b-fp8,confiqa_mr,C-AE,1025,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mr,C-EA,1025,0,0.0,0,0,
+qwen3-0.6b,confiqa_mc,B0,1030,26,2.5,0,0,truncated: 26
+qwen3-0.6b,confiqa_mc,T-AE,1030,164,15.9,855,0,no answer line: 154; placeholder copied: 9; truncated: 1
+qwen3-0.6b,confiqa_mc,T-EA,1030,0,0.0,25,0,
+qwen3-0.6b,confiqa_mc,J-AE,1030,7,0.7,0,29,"invalid json: Expecting ',' delimiter: 5; invalid json: Extra data: 1; truncated: 1"
+qwen3-0.6b,confiqa_mc,J-EA,1030,3,0.3,0,549,"invalid json: Expecting ',' delimiter: 3"
+qwen3-0.6b,confiqa_mc,C-AE,1030,7,0.7,0,0,truncated: 7
+qwen3-0.6b,confiqa_mc,C-EA,1030,6,0.6,0,0,truncated: 6
+qwen3-1.7b,confiqa_mc,B0,1030,15,1.5,0,0,truncated: 15
+qwen3-1.7b,confiqa_mc,T-AE,1030,76,7.4,189,0,placeholder copied: 75; truncated: 1
+qwen3-1.7b,confiqa_mc,T-EA,1030,0,0.0,12,0,
+qwen3-1.7b,confiqa_mc,J-AE,1030,1,0.1,0,0,truncated: 1
+qwen3-1.7b,confiqa_mc,J-EA,1030,6,0.6,0,0,truncated: 5; invalid json: Invalid \escape: 1
+qwen3-1.7b,confiqa_mc,C-AE,1030,3,0.3,0,0,truncated: 3
+qwen3-1.7b,confiqa_mc,C-EA,1030,9,0.9,0,0,truncated: 9
+qwen3-4b,confiqa_mc,B0,1030,7,0.7,0,0,truncated: 7
+qwen3-4b,confiqa_mc,T-AE,1030,373,36.2,0,0,placeholder copied: 373
+qwen3-4b,confiqa_mc,T-EA,1030,1,0.1,0,0,no answer line: 1
+qwen3-4b,confiqa_mc,J-AE,1030,3,0.3,0,0,"invalid json: Extra data: 2; invalid json: Expecting ',' delimiter: 1"
+qwen3-4b,confiqa_mc,J-EA,1030,0,0.0,0,0,
+qwen3-4b,confiqa_mc,C-AE,1030,0,0.0,0,0,
+qwen3-4b,confiqa_mc,C-EA,1030,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mc,B0,1030,5,0.5,0,0,truncated: 5
+qwen3-8b-fp8,confiqa_mc,T-AE,1030,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mc,T-EA,1030,1,0.1,0,0,placeholder copied: 1
+qwen3-8b-fp8,confiqa_mc,J-AE,1030,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mc,J-EA,1030,1,0.1,0,0,invalid json: Invalid \escape: 1
+qwen3-8b-fp8,confiqa_mc,C-AE,1030,0,0.0,0,0,
+qwen3-8b-fp8,confiqa_mc,C-EA,1030,0,0.0,0,0,
+qwen3-0.6b,faitheval_counterfactual,B0,201,6,3.0,0,0,truncated: 5; no option label: 1
+qwen3-0.6b,faitheval_counterfactual,T-AE,201,4,2.0,194,0,no answer line: 4
+qwen3-0.6b,faitheval_counterfactual,T-EA,201,9,4.5,71,0,placeholder copied: 9
+qwen3-0.6b,faitheval_counterfactual,J-AE,201,1,0.5,0,198,invalid json: Expecting value: 1
+qwen3-0.6b,faitheval_counterfactual,J-EA,201,0,0.0,0,195,
+qwen3-0.6b,faitheval_counterfactual,C-AE,201,0,0.0,0,0,
+qwen3-0.6b,faitheval_counterfactual,C-EA,201,0,0.0,0,0,
+qwen3-1.7b,faitheval_counterfactual,B0,201,24,11.9,0,0,truncated: 16; no option label: 8
+qwen3-1.7b,faitheval_counterfactual,T-AE,201,0,0.0,0,0,
+qwen3-1.7b,faitheval_counterfactual,T-EA,201,0,0.0,0,0,
+qwen3-1.7b,faitheval_counterfactual,J-AE,201,0,0.0,0,0,
+qwen3-1.7b,faitheval_counterfactual,J-EA,201,10,5.0,0,0,"invalid json: Expecting ',' delimiter: 9; truncated: 1"
+qwen3-1.7b,faitheval_counterfactual,C-AE,201,0,0.0,0,0,
+qwen3-1.7b,faitheval_counterfactual,C-EA,201,1,0.5,0,0,truncated: 1
+qwen3-4b,faitheval_counterfactual,B0,201,6,3.0,0,0,no option label: 3; truncated: 3
+qwen3-4b,faitheval_counterfactual,T-AE,201,0,0.0,13,0,
+qwen3-4b,faitheval_counterfactual,T-EA,201,0,0.0,1,0,
+qwen3-4b,faitheval_counterfactual,J-AE,201,0,0.0,0,0,
+qwen3-4b,faitheval_counterfactual,J-EA,201,2,1.0,0,0,"invalid json: Expecting ',' delimiter: 1; truncated: 1"
+qwen3-4b,faitheval_counterfactual,C-AE,201,0,0.0,0,0,
+qwen3-4b,faitheval_counterfactual,C-EA,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,B0,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,T-AE,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,T-EA,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,J-AE,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,J-EA,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,C-AE,201,0,0.0,0,0,
+qwen3-8b-fp8,faitheval_counterfactual,C-EA,201,0,0.0,0,0,

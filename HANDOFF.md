@@ -33,8 +33,8 @@ Read in this order: `PROPOSAL.md` → this file → `prompts/PROMPTS.md` → `do
 | Supervisor approval | **Approved** (December 2026). Structure Tax is the base paper. Any further datasets the experiment needs may be used |
 | Git repository | Private GitHub repository under `redwanhasan980/json-order-faithfulness` |
 | Phase 1 | Pipeline check on Qwen3-1.7B and Qwen3-4B with released code from a later field-order study, since Structure Tax has none (`docs/IMPLEMENTATION_PLAN.md`, `PROGRESS.md`). The Structure Tax GSM8K comparison (step 1 below) still needs Gemma-3-4B or Llama-3.1-8B access |
-| Phase 2, steps 0–7 below | Done on 30 December 2026: datasets pinned and splits frozen (`data/splits/`), experiment code in `src/jof/` with 36 tests, NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. Summary and open decisions: `results/pilot/README.md` |
-| Step 8, freeze | **Ready.** The hand check was accepted on 31 December (lenient rule, 97.0% agreement). Also accepted: the parser fixes, batch-invariant serving, default JSON whitespace, and the T-AE prompt unchanged. The supervisor allows ConFiQA and FaithEval in the main analysis |
+| Phase 2, steps 0–7 below | Done on 30 December 2026: datasets pinned and splits frozen (`data/splits/`), experiment code in `src/jof/` with 36 tests (53 since 2 January), NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. Summary and open decisions: `results/pilot/README.md` |
+| Step 8, freeze | **Drafted, not frozen (2 January 2027).** Accepted on 31 December: lenient rule (97.0% on NQ-Swap), the first parser fixes, batch-invariant serving, default JSON whitespace, the T-AE prompt unchanged, ConFiQA and FaithEval in the main analysis. A development check of ConFiQA and FaithEval (`results/dev-check/`) added four parser refinements and a proposed eligibility rule. `configs/frozen.json` and `docs/PREREGISTRATION.md` are drafts that wait on the four decisions listed there |
 | Test split | Not run and not looked at |
 | `PROGRESS.md` | Update after each step |
 
@@ -142,6 +142,11 @@ Do these in order. Log each step in `PROGRESS.md` (date, what was done, numbers,
 - Greedy decoding in vLLM differs with batch composition: at concurrency 64, 2–11% of raw outputs and up to 3% of
   labels changed between identical runs. `VLLM_BATCH_INVARIANT=1` (`serve_vllm.sh ... invariant`) made repeats
   identical on the RTX 4080 at a 6–14% speed cost. Record the batch settings; each record stores them.
+- The runner writes `<output>.lock` while it appends to an output file and refuses to start if the lock exists. A
+  crashed or killed run leaves the lock behind; delete it once no run is active. Stop background chains by process
+  tree, since stopping the parent shell can leave a client running (2 January 2027).
+- After `wsl -t SchemaTax-Phase1`, Windows takes 10–60 s to release the VM's memory. Check free RAM before loading the
+  next model; Qwen3-8B-FP8 drove free RAM from 5.0 GB to 0.3 GB while loading with 16 GB installed.
 - Keep raw outputs out of git (`outputs/` is ignored); commit summary tables and figures in `results/`. Exception:
   the pilot's raw outputs are committed gzip-compressed in `results/pilot/raw/` (about 1.8 MB per model).
 

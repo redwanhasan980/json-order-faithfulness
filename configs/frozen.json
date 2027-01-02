@@ -1,0 +1,136 @@
+{
+  "name": "test",
+  "status": "DRAFT, not yet frozen: waiting for the students to confirm the four decisions at the top of docs/PREREGISTRATION.md",
+  "description": "Frozen test configuration (HANDOFF.md step 8, docs/PREREGISTRATION.md). Test split of all five datasets: NQ-Swap with the nine conditions on conflict and original passages, ConFiQA QA, MR and MC and FaithEval counterfactual with the seven main conditions on conflict passages, and the closed-book probe for every dataset. Batch-invariant serving, XGrammar default whitespace, lenient matching rule.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "split": "test",
+  "require_clean_code": true,
+  "datasets": {
+    "nq_swap": {
+      "context_types": ["closed_book", "conflict", "original"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA", "C-AE-ordered", "C-EA-ordered"]
+    },
+    "confiqa_qa": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "confiqa_mr": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "confiqa_mc": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "faitheval_counterfactual": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    }
+  },
+  "data": {
+    "nq_swap": {
+      "revision": "3801dbf037c6f58b0e79246f2a8073ebe5656dad",
+      "processed_sha256": "1e836dc46bb275ceb2c5742d53760a224716f85214f5f270512a6d2d561d83f7",
+      "split_file_sha256": "49d9673e77d9f6215889eb31b39c7ad5a8ee275026ade15de40289679563657f"
+    },
+    "confiqa_qa": {
+      "revision": "557dadeeb9f47407890a5626128ca99907770b22",
+      "processed_sha256": "07fe085bb0e325d942e4a50215602de88721ba343cf0e2c325208a3376702cb9",
+      "split_file_sha256": "2045dd055e847e27bd37f19e84331f06778cc826e2db99eedb3693af71aed227"
+    },
+    "confiqa_mr": {
+      "revision": "557dadeeb9f47407890a5626128ca99907770b22",
+      "processed_sha256": "f3473eba4bcd8a648967da8aba597d01153cc9f047445dd00a7be39713365aae",
+      "split_file_sha256": "7ec8d1fc8829834b3e8a63feda937d134c1be24950d611603bc62f5d7e8c0a74"
+    },
+    "confiqa_mc": {
+      "revision": "557dadeeb9f47407890a5626128ca99907770b22",
+      "processed_sha256": "545c197e7d9fc656d299c659dae3ab17502863735a52326b59608d1c092dc8b0",
+      "split_file_sha256": "d7567ddc76e16ff27005bac098b6e5baf6570d79ab7fea9c4084a2ac9473c4ba"
+    },
+    "faitheval_counterfactual": {
+      "revision": "e655f7c8750aabe431eeeda63fa5c019a2567b18",
+      "processed_sha256": "2d1714ffd9e4206f47f70ad5b73b6ebb94dd16d188a385a5fc84cbc572fb5351",
+      "split_file_sha256": "6d6b1a7139f14dd8974cfcc47c7ff6603cde98bf3cb0284c366764e5e83f6456"
+    }
+  },
+  "temperature": 0.0,
+  "max_model_len": 8192,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "server_mode": {
+    "batch_invariant": true,
+    "compact_json": false,
+    "vllm": "0.29.0",
+    "xgrammar": "0.2.9",
+    "torch": "2.13.0+cu132"
+  },
+  "models": {
+    "qwen3-0.6b": {
+      "role": "primary family",
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Qwen3-0.6B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-1.7b": {
+      "role": "primary family",
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-1.7B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-4b": {
+      "role": "primary family",
+      "hf_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-4B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-8b-fp8": {
+      "role": "primary family",
+      "hf_id": "Qwen/Qwen3-8B-FP8",
+      "revision": "220b46e3b2180893580a4454f21f22d3ebb187d3",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Qwen3-8B-FP8",
+      "dtype": "bfloat16 activations, FP8 weights",
+      "gpu_memory_utilization": 0.8
+    },
+    "gemma-3-4b-it": {
+      "role": "secondary (assumption A9), run only if it loads on this machine",
+      "hf_id": "google/gemma-3-4b-it",
+      "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/gemma-3-4b-it",
+      "dtype": "bfloat16, text only (serve_vllm.sh textonly)",
+      "gpu_memory_utilization": 0.8
+    },
+    "llama-3.1-8b-instruct": {
+      "role": "secondary (assumption A9), run only if it loads on this machine",
+      "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Llama-3.1-8B-Instruct",
+      "dtype": "BF16 weights quantised to FP8 while loading (serve_vllm.sh fp8)",
+      "gpu_memory_utilization": 0.85
+    }
+  },
+  "analysis": {
+    "document": "docs/PREREGISTRATION.md",
+    "matching_rule": "lenient",
+    "exclude_flags": ["memory_answer_in_question"],
+    "bootstrap": {"resamples": 10000, "seed": 0, "cluster": "question group", "pooled_strata": "dataset"},
+    "equivalence_margin_pp": 2.0,
+    "alpha": 0.05,
+    "holm_family": ["qwen3-0.6b", "qwen3-1.7b", "qwen3-4b", "qwen3-8b-fp8"],
+    "primary": {
+      "contrast": "C-EA minus C-AE", "metric": "CF", "subset": "known", "datasets": ["nq_swap"]
+    },
+    "key_secondary": {
+      "contrast": "C-EA minus C-AE", "metric": "CF", "subset": "known",
+      "datasets": ["nq_swap", "confiqa_qa", "confiqa_mr", "confiqa_mc", "faitheval_counterfactual"],
+      "weighting": "every known item equally, question groups resampled within each dataset"
+    }
+  }
+}

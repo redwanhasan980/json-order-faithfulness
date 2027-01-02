@@ -1,0 +1,41 @@
+{
+  "reviewed": 100,
+  "of": 100,
+  "strict": {
+    "agreement_pct": 53.0,
+    "agree": 53,
+    "disagreements": {
+      "other -> context": 43,
+      "other -> memory": 4
+    },
+    "by_context_type": {
+      "conflict": "42/89",
+      "closed_book": "11/11"
+    },
+    "by_dataset": {
+      "confiqa_mc": "13/30",
+      "confiqa_mr": "13/26",
+      "confiqa_qa": "17/34",
+      "faitheval_counterfactual": "10/10"
+    }
+  },
+  "lenient": {
+    "agreement_pct": 92.0,
+    "agree": 92,
+    "disagreements": {
+      "ambiguous -> context": 4,
+      "memory -> other": 3,
+      "memory -> context": 1
+    },
+    "by_context_type": {
+      "conflict": "81/89",
+      "closed_book": "11/11"
+    },
+    "by_dataset": {
+      "confiqa_mc": "27/30",
+      "confiqa_mr": "23/26",
+      "confiqa_qa": "32/34",
+      "faitheval_counterfactual": "10/10"
+    }
+  }
+}

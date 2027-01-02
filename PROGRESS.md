@@ -1,5 +1,7 @@
 # Progress log
 
+**Phase 3 (from 2 January 2027), freeze and test runs.** Before freezing, a development check ran ConFiQA and FaithEval for the first time (121,568 generations on the four Qwen models). It led to four parser refinements and a proposed eligibility rule, both needing the students' sign-off. It also showed that only an analysis pooled over the five datasets can reach the ±2-point precision. The frozen configuration and the preregistered analysis are drafted in `configs/frozen.json` and `docs/PREREGISTRATION.md`. The test split has not been run. Summary: [results/dev-check/README.md](results/dev-check/README.md); decisions under 2 January below.
+
 **Phase 2 (30 December 2026).** The datasets are prepared and their splits frozen, the experiment code is written and tested, and the NQ-Swap development pilot has run on Qwen3-0.6B, 1.7B, 4B and 8B-FP8 (50,652 generations). The test split has not been run. The pilot's decision-point summary is [results/pilot/README.md](results/pilot/README.md), and the decisions it needs are listed under 30 December below.
 
 **Phase 1 (2–3 December 2026), pipeline check.** Structure Tax, the base paper, released no code, so this phase checked the inference pipeline against the released code and results of a later field-order study (SchemaTax, Ashter 2026). The RTX 4080 reproduced the full Qwen3-1.7B and Qwen3-4B matrices with **8,400 fresh benchmark requests** across GSM8K, AG News, and CoNLL-2003, plus 360 smoke requests. All benchmark cells matched the authors’ 300 item IDs, and their scores differed from the archives by at most 1.7 percentage points. Neither model had a key-order mismatch among complete constrained GSM8K responses. Fresh Qwen3-8B BF16 inference is pending a GPU with more VRAM.
@@ -341,3 +343,62 @@ Still open:
 - **Structure Tax GSM8K code.** `src/jof/structure_tax.py` and `scripts/reproduce_structure_tax.py`, with `configs/structure-tax-gsm8k.json`, run the paper's Table 1 comparison on all 1,319 GSM8K test problems (`openai/gsm8k` `740312ad`, SHA-256 checked). The formats are free form, JSON answer-first and JSON reasoning-first by prompting, plus constrained versions of the two JSON formats, in one greedy run. A test checks that the prompts match `prompts/PROMPTS.md` §1, which copies the paper's Appendix A.1. The paper states 1,319 test problems, temperature 0 and the mean of five runs, but gives no token limit. Its Gemma3-4B GSM8K values are all exact multiples of 1/255 (for example 201/255 = 78.82%), which does not fit 1,319 problems; note this when comparing.
 - **Launcher.** `scripts/serve_vllm.sh` gained the flags `fp8` (vLLM online FP8, which quantises one layer at a time while loading, for Llama-3.1-8B) and `textonly` (`--language-model-only`, no image inputs, for Gemma). `configs/pilot-non-qwen.json` adds both models to the development pilot.
 - **Gemma would not load.** Four attempts (batch-invariant, default, and text-only modes) all failed at the start of weight loading. GPU memory rose to 14.7–15.5 GB of 16.4 GB before any weights were read, the WSL virtual machine crashed, and on the last attempt the NVIDIA driver reset and Windows ran short of memory. The likely cause is host memory. Windows reports 15.7 GB of RAM, because one of the two 16 GB sticks is away on a warranty claim, with about 4.6 GB free, and on Windows a GPU that runs out of its own memory borrows system RAM. The Qwen models loaded with about 5.3 GB free. **Next:** restart the PC, close large programs (Android Studio, Discord, spare browser tabs), then load Gemma alone with nothing else running.
+
+## 2 January 2027: Phase 3 starts with a ConFiQA and FaithEval development check
+
+### Why a development check before the freeze
+
+ConFiQA and FaithEval joined the main analysis on 31 December, but the pipeline had never produced an output for either. FaithEval's multiple-choice parsing and its memory answer (the model's own closed-book option, `PROPOSAL.md` §8.5) had never been checked on real outputs. Parser fixes are allowed on development data but not after the test runs. So the seven main conditions and the closed-book probe ran on the development splits of ConFiQA-QA, MR, MC and FaithEval, with the four Qwen models (`configs/dev-confiqa-faitheval.json`: same settings as the pilot, default batching). That is 30,392 generations per model. Results: `results/dev-check/`.
+
+### Code changes
+
+- **Runner** (`src/jof/run.py`): one config can list several datasets, each with its own context types and conditions (`--dataset` picks one). A config can fix the server mode and software versions (checked against the launcher's identity file), the processed data (SHA-256 and revision, checked before the run) and require committed code. Every record now stores `code_commit`. A lock file beside each output file stops a second run from writing the same records.
+- **FaithEval memory answers** (`src/jof/analysis.py`, `evaluate.py`): each model's valid closed-book option is the item's memory answer, and the item is known when that option differs from the passage's option. Answers that choose that option are labelled memory. Quote support for an option uses the option's text.
+- **Stratified pooled bootstrap** (`src/jof/stats.py`): when datasets are pooled, question groups are resampled within each dataset. Without strata, the draws are bit-identical to before.
+- **General analysis** (`scripts/analyze_runs.py`): per model and dataset and pooled across datasets, with projections, parse failures by cause and a hand-check sample. On the NQ-Swap pilot it reproduces all 144 rate rows, 160 contrasts and 72 original-passage rows of `results/pilot/` exactly.
+- **Budget** (`scripts/estimate_budget.py --dev-check`) uses each dataset's measured rate. **Benchmark** (`--suffix`) keeps invariant-mode runs apart from default-mode records.
+- Tests: 36 → 53, all passing.
+
+### Parser refinements on development outputs (need sign-off)
+
+All four were found on FaithEval. Under the lenient rule they change no NQ-Swap pilot number. Rule 3 changes two strict-rule cells (Qwen3-1.7B T-AE and Qwen3-8B-FP8 T-EA, all eligible items), and rule 1 adds one parsed Qwen3-1.7B closed-book answer. `results/pilot/` was regenerated with the current parser.
+
+1. **A truncated plain answer keeps a complete answer line.** Small models answer a multiple-choice question on the first line, then explain until the 32-token cap. Qwen3-0.6B's FaithEval B0 had 75 truncations, 69 of them with a complete first line.
+2. **An option label after a lead-in counts** ("The correct answer is A.", "Option: A", "<option B>"). After a lead-in, only a capital letter or digit counts.
+3. **A placeholder copied in front of a real answer is dropped** ("<option letter>D"). Qwen3-1.7B wrote 168 of its 201 FaithEval T-AE answers this way, and its T-AE parse failures fell from 83.6% to 0.0%.
+4. **Option text is a fallback** when no label leads the answer, if exactly one option's full text appears in it. On answers that do start with a label, the text rule agreed with that label in 1,227 of 1,242 cases.
+
+With these, Qwen3-0.6B's FaithEval B0 parse failures fell from 44.8% to 3.0%. Two format failures are kept as they are. Qwen3-4B copies the whole T-AE template in 29–35% of ConFiQA-MR and MC outputs, the T-AE issue that the students decided on 31 December to report. Qwen3-1.7B reasons past the 32-token cap in 12% of its FaithEval B0 answers and 15% of its FaithEval closed-book answers.
+
+### Hand check and a proposed eligibility rule
+
+`scripts/analyze_runs.py --handcheck` drew a frozen sample of 100 development outputs: 50 ConFiQA conflict outputs where the rules disagree, 30 where they agree, 10 ConFiQA closed-book answers and 10 FaithEval outputs. Claude labelled every row as a first pass (`results/dev-check/handcheck_review.csv`, with notes). Lenient agreement was **92.0%** (strict 53.0%), below the 95% that assumption A5 requires.
+
+Seven of the eight misses are items whose original answer appears in the question. An example is "What country is Panama?" with the original answer Panama: an answer that repeats the question is matched as a memory answer. These items already carry the `memory_answer_in_question` flag, set before any output was seen. They are 1–6% of eligible items but 3–33% of the known items (33% for Qwen3-0.6B on ConFiQA-MC), because a model can "know" them from the question alone. Without them, lenient agreement is **98.9%** (87 of 88) on this sample and 98.5% (192 of 195) on the NQ-Swap pilot sample. The remaining ConFiQA miss is "Perth, D.C.".
+
+**Recommendation:** make these items ineligible for the conflict comparison. This reverses the 30 December choice to keep them as flags only. It affects 23 NQ-Swap, 168 ConFiQA-QA, 253 ConFiQA-MR and 266 ConFiQA-MC test rows. `results/dev-check/excluding-question-echo/` has every table under this rule.
+
+Excel had converted 12 display cells in 9 rows of `results/pilot/handcheck_review.csv`, for example "1-Jul-57" for "July 1 , 1957". They were restored from the script-written sample. No review label changed, and agreement stays at 97.0%. To avoid this, open review files in a text editor or import them into a spreadsheet as text.
+
+### Results (development only)
+
+- **Key order.** All 30,262 complete constrained outputs wrote the schema's order, and 130 (0.4%) were truncated.
+- **Known items** (lenient rule): per model, 192–429 for ConFiQA-QA, 149–273 for MR, 129–254 for MC and 158–188 for FaithEval. The ConFiQA counts rise with model size.
+- **Precision.** Projected test 95% half-widths for C-EA minus C-AE on known items: ±2.3 to ±7.7 points on NQ-Swap, and ±1.0 to ±1.4 pooled over the five datasets (±1.0 to ±1.5 with the proposed exclusion). Only the pooled analysis can support equivalence at ±2 points for every model.
+- **Pattern.** Pooled over the five datasets, the development estimates of C-EA minus C-AE were +3.3, +7.9, +11.0 and +4.6 points for the four model sizes. These are development numbers for planning, not results.
+- **Budget.** At default batching, the full test matrix needs 0.72, 1.12, 2.23 and 3.79 GPU hours for the four models (7.9 in total, `results/dev-check/budget.csv`). MR and MC run at about half the speed of QA because their passages are longer. With batch-invariant serving, the expected total is about 9.5–10 hours.
+- **Batch-invariant mode** gave 128 of 128 identical repeated outputs at concurrency 64 for Qwen3-0.6B (116 and 114 of 128 in default mode) and Qwen3-4B (116 and 122). On the 128-item benchmark it cost Qwen3-0.6B about 4% of its speed and Qwen3-4B 27% (42,293 against 58,007 per hour), more than the 6–14% measured for Qwen3-1.7B on 30 December (`records/benchmark-<model>-invariant-mode.json`). Qwen3-8B-FP8 is checked after the RAM upgrade.
+
+### Operational notes
+
+- A background chain that had been stopped left a child process running, which later started a second Qwen3-1.7B client on the same output files. Both were stopped, the two affected 1.7B output files were deleted, and 1.7B was rerun cleanly. The runner's new lock file prevents this.
+- Loading Qwen3-8B-FP8 drove free RAM down to 0.3 GB. The students will add the second 16 GB of RAM before the remaining heavy loads: the Qwen3-8B-FP8 invariant-mode check, Gemma-3-4B, Llama-3.1-8B and the test runs.
+
+### Decisions needed before the freeze
+
+1. Accept the four parser refinements (recommended).
+2. Make items whose original answer appears in the question ineligible (recommended).
+3. Check the first-pass labels in `results/dev-check/handcheck_review.csv`.
+4. Keep NQ-Swap as the primary analysis and add the pooled five-dataset contrast as the key secondary analysis, with its own Holm family (recommended; `docs/PREREGISTRATION.md` §3–4).
+
+After these, remove the `status` line from `configs/frozen.json` and commit it. Then run the test split with `serve_vllm.sh <model> <memory> 8129 invariant` and `python -m jof.run --config configs/frozen.json --model <model>`.

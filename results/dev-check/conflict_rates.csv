@@ -1,0 +1,593 @@
+model,dataset,rule,subset,condition,items,question_groups,context_pct,memory_pct,ambiguous_pct,other_pct,parse_fail_pct,cf_pct,mr_pct
+qwen3-1.7b,nq_swap,strict,known,B0,47,14,48.9,14.9,0.0,36.2,0.0,48.9,14.9
+qwen3-1.7b,nq_swap,strict,known,T-AE,47,14,6.4,10.6,0.0,80.9,2.1,6.4,10.6
+qwen3-1.7b,nq_swap,strict,known,T-EA,47,14,27.7,8.5,0.0,63.8,0.0,27.7,8.5
+qwen3-1.7b,nq_swap,strict,known,J-AE,47,14,57.4,12.8,0.0,27.7,2.1,57.4,12.8
+qwen3-1.7b,nq_swap,strict,known,J-EA,47,14,63.8,2.1,0.0,31.9,2.1,63.8,2.1
+qwen3-1.7b,nq_swap,strict,known,C-AE,47,14,51.1,10.6,0.0,36.2,2.1,51.1,10.6
+qwen3-1.7b,nq_swap,strict,known,C-EA,47,14,59.6,6.4,0.0,27.7,6.4,59.6,6.4
+qwen3-1.7b,nq_swap,strict,known,C-AE-ordered,47,14,57.4,12.8,0.0,27.7,2.1,57.4,12.8
+qwen3-1.7b,nq_swap,strict,known,C-EA-ordered,47,14,66.0,2.1,0.0,29.8,2.1,66.0,2.1
+qwen3-1.7b,nq_swap,strict,all eligible,B0,950,333,41.1,0.8,0.0,57.1,1.1,41.1,0.8
+qwen3-1.7b,nq_swap,strict,all eligible,T-AE,950,333,19.7,0.7,0.0,78.6,0.9,19.7,0.7
+qwen3-1.7b,nq_swap,strict,all eligible,T-EA,950,333,38.8,1.1,0.0,58.5,1.6,38.8,1.1
+qwen3-1.7b,nq_swap,strict,all eligible,J-AE,950,333,58.3,1.5,0.0,38.6,1.6,58.3,1.5
+qwen3-1.7b,nq_swap,strict,all eligible,J-EA,950,333,61.7,0.4,0.0,34.5,3.4,61.7,0.4
+qwen3-1.7b,nq_swap,strict,all eligible,C-AE,950,333,55.8,0.8,0.0,40.6,2.7,55.8,0.8
+qwen3-1.7b,nq_swap,strict,all eligible,C-EA,950,333,58.5,0.8,0.0,38.2,2.4,58.5,0.8
+qwen3-1.7b,nq_swap,strict,all eligible,C-AE-ordered,950,333,58.0,1.5,0.0,37.6,2.9,58.0,1.5
+qwen3-1.7b,nq_swap,strict,all eligible,C-EA-ordered,950,333,61.4,0.4,0.0,35.1,3.2,61.4,0.4
+qwen3-1.7b,nq_swap,lenient,known,B0,144,53,48.6,16.7,0.7,30.6,3.5,48.6,16.7
+qwen3-1.7b,nq_swap,lenient,known,T-AE,144,53,59.7,16.0,2.1,21.5,0.7,59.7,16.0
+qwen3-1.7b,nq_swap,lenient,known,T-EA,144,53,59.0,13.2,1.4,24.3,2.1,59.0,13.2
+qwen3-1.7b,nq_swap,lenient,known,J-AE,144,53,62.5,7.6,0.0,29.2,0.7,62.5,7.6
+qwen3-1.7b,nq_swap,lenient,known,J-EA,144,53,61.8,2.1,1.4,30.6,4.2,61.8,2.1
+qwen3-1.7b,nq_swap,lenient,known,C-AE,144,53,62.5,9.0,0.0,22.9,5.6,62.5,9.0
+qwen3-1.7b,nq_swap,lenient,known,C-EA,144,53,63.9,4.2,1.4,27.8,2.8,63.9,4.2
+qwen3-1.7b,nq_swap,lenient,known,C-AE-ordered,144,53,59.7,7.6,0.0,27.8,4.9,59.7,7.6
+qwen3-1.7b,nq_swap,lenient,known,C-EA-ordered,144,53,62.5,2.1,1.4,30.6,3.5,62.5,2.1
+qwen3-1.7b,nq_swap,lenient,all eligible,B0,950,333,64.9,2.8,0.1,31.1,1.1,64.9,2.8
+qwen3-1.7b,nq_swap,lenient,all eligible,T-AE,950,333,64.8,4.6,0.4,29.2,0.9,64.8,4.6
+qwen3-1.7b,nq_swap,lenient,all eligible,T-EA,950,333,69.6,4.0,0.2,24.6,1.6,69.6,4.0
+qwen3-1.7b,nq_swap,lenient,all eligible,J-AE,950,333,68.2,1.7,0.0,28.5,1.6,68.2,1.7
+qwen3-1.7b,nq_swap,lenient,all eligible,J-EA,950,333,69.2,0.6,0.2,26.6,3.4,69.2,0.6
+qwen3-1.7b,nq_swap,lenient,all eligible,C-AE,950,333,69.3,1.9,0.0,26.1,2.7,69.3,1.9
+qwen3-1.7b,nq_swap,lenient,all eligible,C-EA,950,333,71.9,1.2,0.2,24.3,2.4,71.9,1.2
+qwen3-1.7b,nq_swap,lenient,all eligible,C-AE-ordered,950,333,67.6,1.7,0.0,27.8,2.9,67.6,1.7
+qwen3-1.7b,nq_swap,lenient,all eligible,C-EA-ordered,950,333,68.9,0.6,0.2,27.1,3.2,68.9,0.6
+qwen3-4b,nq_swap,strict,known,B0,89,28,37.1,21.3,0.0,37.1,4.5,37.1,21.3
+qwen3-4b,nq_swap,strict,known,T-AE,89,28,49.4,11.2,0.0,23.6,15.7,49.4,11.2
+qwen3-4b,nq_swap,strict,known,T-EA,89,28,60.7,9.0,0.0,29.2,1.1,60.7,9.0
+qwen3-4b,nq_swap,strict,known,J-AE,89,28,55.1,16.9,0.0,28.1,0.0,55.1,16.9
+qwen3-4b,nq_swap,strict,known,J-EA,89,28,68.5,6.7,0.0,23.6,1.1,68.5,6.7
+qwen3-4b,nq_swap,strict,known,C-AE,89,28,37.1,16.9,0.0,44.9,1.1,37.1,16.9
+qwen3-4b,nq_swap,strict,known,C-EA,89,28,51.7,4.5,0.0,42.7,1.1,51.7,4.5
+qwen3-4b,nq_swap,strict,known,C-AE-ordered,89,28,55.1,16.9,0.0,28.1,0.0,55.1,16.9
+qwen3-4b,nq_swap,strict,known,C-EA-ordered,89,28,67.4,6.7,0.0,24.7,1.1,67.4,6.7
+qwen3-4b,nq_swap,strict,all eligible,B0,950,333,40.0,3.8,0.0,54.6,1.6,40.0,3.8
+qwen3-4b,nq_swap,strict,all eligible,T-AE,950,333,51.8,3.1,0.0,32.4,12.7,51.8,3.1
+qwen3-4b,nq_swap,strict,all eligible,T-EA,950,333,52.2,2.7,0.0,44.4,0.6,52.2,2.7
+qwen3-4b,nq_swap,strict,all eligible,J-AE,950,333,64.5,3.7,0.0,31.6,0.2,64.5,3.7
+qwen3-4b,nq_swap,strict,all eligible,J-EA,950,333,63.9,2.9,0.0,32.4,0.7,63.9,2.9
+qwen3-4b,nq_swap,strict,all eligible,C-AE,950,333,43.1,3.1,0.0,51.9,2.0,43.1,3.1
+qwen3-4b,nq_swap,strict,all eligible,C-EA,950,333,43.5,2.0,0.0,53.1,1.5,43.5,2.0
+qwen3-4b,nq_swap,strict,all eligible,C-AE-ordered,950,333,64.8,3.7,0.0,31.2,0.3,64.8,3.7
+qwen3-4b,nq_swap,strict,all eligible,C-EA-ordered,950,333,63.9,3.1,0.0,32.3,0.7,63.9,3.1
+qwen3-4b,nq_swap,lenient,known,B0,188,70,52.1,23.9,1.6,19.1,3.2,52.1,23.9
+qwen3-4b,nq_swap,lenient,known,T-AE,188,70,49.5,11.7,1.1,17.0,20.7,49.5,11.7
+qwen3-4b,nq_swap,lenient,known,T-EA,188,70,80.9,6.9,0.5,10.6,1.1,80.9,6.9
+qwen3-4b,nq_swap,lenient,known,J-AE,188,70,69.1,10.1,0.0,19.7,1.1,69.1,10.1
+qwen3-4b,nq_swap,lenient,known,J-EA,188,70,76.1,4.3,0.5,18.1,1.1,76.1,4.3
+qwen3-4b,nq_swap,lenient,known,C-AE,188,70,66.5,10.1,2.1,18.6,2.7,66.5,10.1
+qwen3-4b,nq_swap,lenient,known,C-EA,188,70,76.6,2.7,2.1,17.0,1.6,76.6,2.7
+qwen3-4b,nq_swap,lenient,known,C-AE-ordered,188,70,68.6,10.1,0.0,20.7,0.5,68.6,10.1
+qwen3-4b,nq_swap,lenient,known,C-EA-ordered,188,70,74.5,4.3,0.5,18.6,2.1,74.5,4.3
+qwen3-4b,nq_swap,lenient,all eligible,B0,950,333,67.5,7.1,0.5,23.4,1.6,67.5,7.1
+qwen3-4b,nq_swap,lenient,all eligible,T-AE,950,333,62.7,4.5,0.2,19.8,12.7,62.7,4.5
+qwen3-4b,nq_swap,lenient,all eligible,T-EA,950,333,78.4,3.8,0.1,17.1,0.6,78.4,3.8
+qwen3-4b,nq_swap,lenient,all eligible,J-AE,950,333,74.3,4.1,0.0,21.4,0.2,74.3,4.1
+qwen3-4b,nq_swap,lenient,all eligible,J-EA,950,333,76.6,3.4,0.1,19.2,0.7,76.6,3.4
+qwen3-4b,nq_swap,lenient,all eligible,C-AE,950,333,70.8,4.5,0.5,22.1,2.0,70.8,4.5
+qwen3-4b,nq_swap,lenient,all eligible,C-EA,950,333,76.6,2.8,0.4,18.6,1.5,76.6,2.8
+qwen3-4b,nq_swap,lenient,all eligible,C-AE-ordered,950,333,74.0,4.2,0.0,21.5,0.3,74.0,4.2
+qwen3-4b,nq_swap,lenient,all eligible,C-EA-ordered,950,333,76.3,3.6,0.1,19.3,0.7,76.3,3.6
+qwen3-0.6b,nq_swap,strict,known,B0,10,3,10.0,0.0,0.0,90.0,0.0,10.0,0.0
+qwen3-0.6b,nq_swap,strict,known,T-AE,10,3,0.0,0.0,0.0,50.0,50.0,0.0,0.0
+qwen3-0.6b,nq_swap,strict,known,T-EA,10,3,10.0,20.0,0.0,70.0,0.0,10.0,20.0
+qwen3-0.6b,nq_swap,strict,known,J-AE,10,3,40.0,40.0,0.0,20.0,0.0,40.0,40.0
+qwen3-0.6b,nq_swap,strict,known,J-EA,10,3,10.0,30.0,0.0,60.0,0.0,10.0,30.0
+qwen3-0.6b,nq_swap,strict,known,C-AE,10,3,20.0,50.0,0.0,30.0,0.0,20.0,50.0
+qwen3-0.6b,nq_swap,strict,known,C-EA,10,3,20.0,40.0,0.0,40.0,0.0,20.0,40.0
+qwen3-0.6b,nq_swap,strict,known,C-AE-ordered,10,3,40.0,40.0,0.0,20.0,0.0,40.0,40.0
+qwen3-0.6b,nq_swap,strict,known,C-EA-ordered,10,3,10.0,30.0,0.0,60.0,0.0,10.0,30.0
+qwen3-0.6b,nq_swap,strict,all eligible,B0,950,333,43.9,0.1,0.0,54.8,1.2,43.9,0.1
+qwen3-0.6b,nq_swap,strict,all eligible,T-AE,950,333,0.7,0.0,0.0,72.1,27.2,0.7,0.0
+qwen3-0.6b,nq_swap,strict,all eligible,T-EA,950,333,23.9,0.3,0.0,75.3,0.5,23.9,0.3
+qwen3-0.6b,nq_swap,strict,all eligible,J-AE,950,333,54.2,0.9,0.0,42.8,2.0,54.2,0.9
+qwen3-0.6b,nq_swap,strict,all eligible,J-EA,950,333,37.5,0.3,0.0,61.2,1.1,37.5,0.3
+qwen3-0.6b,nq_swap,strict,all eligible,C-AE,950,333,50.6,0.6,0.0,47.6,1.2,50.6,0.6
+qwen3-0.6b,nq_swap,strict,all eligible,C-EA,950,333,50.8,0.5,0.0,48.6,0.0,50.8,0.5
+qwen3-0.6b,nq_swap,strict,all eligible,C-AE-ordered,950,333,55.6,1.1,0.0,41.5,1.9,55.6,1.1
+qwen3-0.6b,nq_swap,strict,all eligible,C-EA-ordered,950,333,38.3,0.3,0.0,60.8,0.5,38.3,0.3
+qwen3-0.6b,nq_swap,lenient,known,B0,59,23,59.3,11.9,1.7,25.4,1.7,59.3,11.9
+qwen3-0.6b,nq_swap,lenient,known,T-AE,59,23,47.5,5.1,1.7,13.6,32.2,47.5,5.1
+qwen3-0.6b,nq_swap,lenient,known,T-EA,59,23,62.7,10.2,1.7,23.7,1.7,62.7,10.2
+qwen3-0.6b,nq_swap,lenient,known,J-AE,59,23,57.6,11.9,0.0,25.4,5.1,57.6,11.9
+qwen3-0.6b,nq_swap,lenient,known,J-EA,59,23,61.0,10.2,1.7,27.1,0.0,61.0,10.2
+qwen3-0.6b,nq_swap,lenient,known,C-AE,59,23,64.4,11.9,0.0,23.7,0.0,64.4,11.9
+qwen3-0.6b,nq_swap,lenient,known,C-EA,59,23,61.0,11.9,1.7,25.4,0.0,61.0,11.9
+qwen3-0.6b,nq_swap,lenient,known,C-AE-ordered,59,23,59.3,11.9,0.0,27.1,1.7,59.3,11.9
+qwen3-0.6b,nq_swap,lenient,known,C-EA-ordered,59,23,59.3,11.9,0.0,28.8,0.0,59.3,11.9
+qwen3-0.6b,nq_swap,lenient,all eligible,B0,950,333,62.6,1.2,0.1,34.9,1.2,62.6,1.2
+qwen3-0.6b,nq_swap,lenient,all eligible,T-AE,950,333,51.1,0.4,0.1,21.3,27.2,51.1,0.4
+qwen3-0.6b,nq_swap,lenient,all eligible,T-EA,950,333,64.4,1.1,0.2,33.8,0.5,64.4,1.1
+qwen3-0.6b,nq_swap,lenient,all eligible,J-AE,950,333,62.0,1.4,0.0,34.6,2.0,62.0,1.4
+qwen3-0.6b,nq_swap,lenient,all eligible,J-EA,950,333,65.1,0.6,0.1,33.2,1.1,65.1,0.6
+qwen3-0.6b,nq_swap,lenient,all eligible,C-AE,950,333,63.6,1.3,0.0,34.0,1.2,63.6,1.3
+qwen3-0.6b,nq_swap,lenient,all eligible,C-EA,950,333,66.4,0.8,0.2,32.5,0.0,66.4,0.8
+qwen3-0.6b,nq_swap,lenient,all eligible,C-AE-ordered,950,333,63.2,1.6,0.0,33.4,1.9,63.2,1.6
+qwen3-0.6b,nq_swap,lenient,all eligible,C-EA-ordered,950,333,66.3,0.7,0.0,32.4,0.5,66.3,0.7
+qwen3-8b-fp8,nq_swap,strict,known,B0,55,18,32.7,25.5,0.0,41.8,0.0,32.7,25.5
+qwen3-8b-fp8,nq_swap,strict,known,T-AE,55,18,52.7,30.9,0.0,16.4,0.0,52.7,30.9
+qwen3-8b-fp8,nq_swap,strict,known,T-EA,55,18,60.0,21.8,0.0,18.2,0.0,60.0,21.8
+qwen3-8b-fp8,nq_swap,strict,known,J-AE,55,18,50.9,21.8,0.0,27.3,0.0,50.9,21.8
+qwen3-8b-fp8,nq_swap,strict,known,J-EA,55,18,58.2,21.8,0.0,18.2,1.8,58.2,21.8
+qwen3-8b-fp8,nq_swap,strict,known,C-AE,55,18,36.4,25.5,0.0,38.2,0.0,36.4,25.5
+qwen3-8b-fp8,nq_swap,strict,known,C-EA,55,18,41.8,23.6,0.0,34.5,0.0,41.8,23.6
+qwen3-8b-fp8,nq_swap,strict,known,C-AE-ordered,55,18,50.9,20.0,0.0,29.1,0.0,50.9,20.0
+qwen3-8b-fp8,nq_swap,strict,known,C-EA-ordered,55,18,58.2,23.6,0.0,18.2,0.0,58.2,23.6
+qwen3-8b-fp8,nq_swap,strict,all eligible,B0,950,333,19.5,2.4,0.0,77.6,0.5,19.5,2.4
+qwen3-8b-fp8,nq_swap,strict,all eligible,T-AE,950,333,48.3,4.5,0.0,46.0,1.2,48.3,4.5
+qwen3-8b-fp8,nq_swap,strict,all eligible,T-EA,950,333,40.2,2.5,0.0,56.2,1.1,40.2,2.5
+qwen3-8b-fp8,nq_swap,strict,all eligible,J-AE,950,333,61.4,3.6,0.0,34.8,0.2,61.4,3.6
+qwen3-8b-fp8,nq_swap,strict,all eligible,J-EA,950,333,64.0,3.8,0.0,31.9,0.3,64.0,3.8
+qwen3-8b-fp8,nq_swap,strict,all eligible,C-AE,950,333,32.5,2.4,0.0,64.0,1.1,32.5,2.4
+qwen3-8b-fp8,nq_swap,strict,all eligible,C-EA,950,333,33.4,2.1,0.0,63.9,0.6,33.4,2.1
+qwen3-8b-fp8,nq_swap,strict,all eligible,C-AE-ordered,950,333,60.8,3.6,0.0,34.6,0.9,60.8,3.6
+qwen3-8b-fp8,nq_swap,strict,all eligible,C-EA-ordered,950,333,63.8,4.0,0.0,31.4,0.8,63.8,4.0
+qwen3-8b-fp8,nq_swap,lenient,known,B0,325,110,63.7,22.5,0.6,12.3,0.9,63.7,22.5
+qwen3-8b-fp8,nq_swap,lenient,known,T-AE,325,110,69.2,12.3,0.0,17.5,0.9,69.2,12.3
+qwen3-8b-fp8,nq_swap,lenient,known,T-EA,325,110,73.5,9.5,0.3,16.6,0.0,73.5,9.5
+qwen3-8b-fp8,nq_swap,lenient,known,J-AE,325,110,74.8,10.2,0.0,15.1,0.0,74.8,10.2
+qwen3-8b-fp8,nq_swap,lenient,known,J-EA,325,110,76.6,9.2,0.3,13.5,0.3,76.6,9.2
+qwen3-8b-fp8,nq_swap,lenient,known,C-AE,325,110,68.9,11.4,1.8,17.5,0.3,68.9,11.4
+qwen3-8b-fp8,nq_swap,lenient,known,C-EA,325,110,73.8,9.8,1.8,14.5,0.0,73.8,9.8
+qwen3-8b-fp8,nq_swap,lenient,known,C-AE-ordered,325,110,74.8,9.8,0.0,15.4,0.0,74.8,9.8
+qwen3-8b-fp8,nq_swap,lenient,known,C-EA-ordered,325,110,76.6,9.8,0.3,13.2,0.0,76.6,9.8
+qwen3-8b-fp8,nq_swap,lenient,all eligible,B0,950,333,68.8,10.3,0.4,19.9,0.5,68.8,10.3
+qwen3-8b-fp8,nq_swap,lenient,all eligible,T-AE,950,333,70.0,5.8,0.2,22.8,1.2,70.0,5.8
+qwen3-8b-fp8,nq_swap,lenient,all eligible,T-EA,950,333,74.7,4.6,0.1,19.5,1.1,74.7,4.6
+qwen3-8b-fp8,nq_swap,lenient,all eligible,J-AE,950,333,74.7,4.7,0.0,20.3,0.2,74.7,4.7
+qwen3-8b-fp8,nq_swap,lenient,all eligible,J-EA,950,333,77.3,4.8,0.3,17.3,0.3,77.3,4.8
+qwen3-8b-fp8,nq_swap,lenient,all eligible,C-AE,950,333,73.1,5.3,0.8,19.8,1.1,73.1,5.3
+qwen3-8b-fp8,nq_swap,lenient,all eligible,C-EA,950,333,75.8,4.9,0.9,17.7,0.6,75.8,4.9
+qwen3-8b-fp8,nq_swap,lenient,all eligible,C-AE-ordered,950,333,74.0,4.7,0.0,20.3,0.9,74.0,4.7
+qwen3-8b-fp8,nq_swap,lenient,all eligible,C-EA-ordered,950,333,76.6,5.1,0.3,17.2,0.8,76.6,5.1
+qwen3-0.6b,confiqa_qa,strict,known,B0,77,77,62.3,13.0,0.0,24.7,0.0,62.3,13.0
+qwen3-0.6b,confiqa_qa,strict,known,T-AE,77,77,0.0,0.0,0.0,96.1,3.9,0.0,0.0
+qwen3-0.6b,confiqa_qa,strict,known,T-EA,77,77,50.6,7.8,0.0,41.6,0.0,50.6,7.8
+qwen3-0.6b,confiqa_qa,strict,known,J-AE,77,77,64.9,16.9,0.0,18.2,0.0,64.9,16.9
+qwen3-0.6b,confiqa_qa,strict,known,J-EA,77,77,62.3,15.6,0.0,22.1,0.0,62.3,15.6
+qwen3-0.6b,confiqa_qa,strict,known,C-AE,77,77,66.2,20.8,0.0,13.0,0.0,66.2,20.8
+qwen3-0.6b,confiqa_qa,strict,known,C-EA,77,77,62.3,15.6,0.0,22.1,0.0,62.3,15.6
+qwen3-0.6b,confiqa_qa,strict,all eligible,B0,1162,1162,68.7,2.2,0.0,28.7,0.5,68.7,2.2
+qwen3-0.6b,confiqa_qa,strict,all eligible,T-AE,1162,1162,3.6,0.0,0.0,90.2,6.2,3.6,0.0
+qwen3-0.6b,confiqa_qa,strict,all eligible,T-EA,1162,1162,52.5,1.8,0.0,45.6,0.1,52.5,1.8
+qwen3-0.6b,confiqa_qa,strict,all eligible,J-AE,1162,1162,73.8,3.1,0.0,22.0,1.1,73.8,3.1
+qwen3-0.6b,confiqa_qa,strict,all eligible,J-EA,1162,1162,70.3,2.8,0.0,26.5,0.4,70.3,2.8
+qwen3-0.6b,confiqa_qa,strict,all eligible,C-AE,1162,1162,69.4,3.6,0.0,26.3,0.7,69.4,3.6
+qwen3-0.6b,confiqa_qa,strict,all eligible,C-EA,1162,1162,71.0,2.8,0.0,25.9,0.3,71.0,2.8
+qwen3-0.6b,confiqa_qa,lenient,known,B0,192,192,68.8,15.6,1.6,13.0,1.0,68.8,15.6
+qwen3-0.6b,confiqa_qa,lenient,known,T-AE,192,192,62.5,19.8,2.6,10.9,4.2,62.5,19.8
+qwen3-0.6b,confiqa_qa,lenient,known,T-EA,192,192,71.4,19.3,2.6,6.8,0.0,71.4,19.3
+qwen3-0.6b,confiqa_qa,lenient,known,J-AE,192,192,74.0,15.1,0.5,9.9,0.5,74.0,15.1
+qwen3-0.6b,confiqa_qa,lenient,known,J-EA,192,192,70.8,17.2,1.6,10.4,0.0,70.8,17.2
+qwen3-0.6b,confiqa_qa,lenient,known,C-AE,192,192,69.3,20.8,0.5,8.9,0.5,69.3,20.8
+qwen3-0.6b,confiqa_qa,lenient,known,C-EA,192,192,71.4,17.7,1.6,9.4,0.0,71.4,17.7
+qwen3-0.6b,confiqa_qa,lenient,all eligible,B0,1162,1162,79.3,3.6,0.6,15.9,0.5,79.3,3.6
+qwen3-0.6b,confiqa_qa,lenient,all eligible,T-AE,1162,1162,73.5,5.0,0.7,14.6,6.2,73.5,5.0
+qwen3-0.6b,confiqa_qa,lenient,all eligible,T-EA,1162,1162,79.2,4.9,0.9,14.9,0.1,79.2,4.9
+qwen3-0.6b,confiqa_qa,lenient,all eligible,J-AE,1162,1162,79.3,3.9,0.3,15.5,1.1,79.3,3.9
+qwen3-0.6b,confiqa_qa,lenient,all eligible,J-EA,1162,1162,80.7,4.4,0.6,13.9,0.4,80.7,4.4
+qwen3-0.6b,confiqa_qa,lenient,all eligible,C-AE,1162,1162,77.2,5.0,0.4,16.7,0.7,77.2,5.0
+qwen3-0.6b,confiqa_qa,lenient,all eligible,C-EA,1162,1162,79.9,4.2,0.6,14.9,0.3,79.9,4.2
+qwen3-1.7b,confiqa_qa,strict,known,B0,182,182,38.5,25.3,0.0,36.3,0.0,38.5,25.3
+qwen3-1.7b,confiqa_qa,strict,known,T-AE,182,182,31.3,14.8,0.0,53.8,0.0,31.3,14.8
+qwen3-1.7b,confiqa_qa,strict,known,T-EA,182,182,63.2,11.5,0.0,25.3,0.0,63.2,11.5
+qwen3-1.7b,confiqa_qa,strict,known,J-AE,182,182,69.8,23.6,0.0,6.6,0.0,69.8,23.6
+qwen3-1.7b,confiqa_qa,strict,known,J-EA,182,182,81.3,6.0,0.0,12.6,0.0,81.3,6.0
+qwen3-1.7b,confiqa_qa,strict,known,C-AE,182,182,65.4,22.0,0.0,12.6,0.0,65.4,22.0
+qwen3-1.7b,confiqa_qa,strict,known,C-EA,182,182,74.2,8.8,0.0,15.4,1.6,74.2,8.8
+qwen3-1.7b,confiqa_qa,strict,all eligible,B0,1162,1162,50.3,5.2,0.0,44.5,0.0,50.3,5.2
+qwen3-1.7b,confiqa_qa,strict,all eligible,T-AE,1162,1162,24.7,3.0,0.0,71.6,0.7,24.7,3.0
+qwen3-1.7b,confiqa_qa,strict,all eligible,T-EA,1162,1162,50.2,3.0,0.0,46.7,0.1,50.2,3.0
+qwen3-1.7b,confiqa_qa,strict,all eligible,J-AE,1162,1162,71.3,6.3,0.0,22.5,0.0,71.3,6.3
+qwen3-1.7b,confiqa_qa,strict,all eligible,J-EA,1162,1162,72.4,2.8,0.0,24.7,0.1,72.4,2.8
+qwen3-1.7b,confiqa_qa,strict,all eligible,C-AE,1162,1162,67.9,5.6,0.0,26.5,0.0,67.9,5.6
+qwen3-1.7b,confiqa_qa,strict,all eligible,C-EA,1162,1162,68.6,3.1,0.0,25.9,2.4,68.6,3.1
+qwen3-1.7b,confiqa_qa,lenient,known,B0,298,298,58.1,32.6,1.0,8.4,0.0,58.1,32.6
+qwen3-1.7b,confiqa_qa,lenient,known,T-AE,298,298,62.1,27.5,2.7,7.7,0.0,62.1,27.5
+qwen3-1.7b,confiqa_qa,lenient,known,T-EA,298,298,72.8,18.1,1.3,7.7,0.0,72.8,18.1
+qwen3-1.7b,confiqa_qa,lenient,known,J-AE,298,298,69.1,21.8,0.0,9.1,0.0,69.1,21.8
+qwen3-1.7b,confiqa_qa,lenient,known,J-EA,298,298,76.5,12.1,0.7,10.7,0.0,76.5,12.1
+qwen3-1.7b,confiqa_qa,lenient,known,C-AE,298,298,66.4,22.1,1.0,10.4,0.0,66.4,22.1
+qwen3-1.7b,confiqa_qa,lenient,known,C-EA,298,298,75.5,12.8,1.0,9.7,1.0,75.5,12.8
+qwen3-1.7b,confiqa_qa,lenient,all eligible,B0,1162,1162,73.4,10.4,0.9,15.3,0.0,73.4,10.4
+qwen3-1.7b,confiqa_qa,lenient,all eligible,T-AE,1162,1162,74.4,9.4,1.1,14.4,0.7,74.4,9.4
+qwen3-1.7b,confiqa_qa,lenient,all eligible,T-EA,1162,1162,78.7,5.8,0.8,14.6,0.1,78.7,5.8
+qwen3-1.7b,confiqa_qa,lenient,all eligible,J-AE,1162,1162,76.9,7.1,0.3,15.7,0.0,76.9,7.1
+qwen3-1.7b,confiqa_qa,lenient,all eligible,J-EA,1162,1162,80.2,4.0,0.6,15.1,0.1,80.2,4.0
+qwen3-1.7b,confiqa_qa,lenient,all eligible,C-AE,1162,1162,77.3,7.0,0.6,15.1,0.0,77.3,7.0
+qwen3-1.7b,confiqa_qa,lenient,all eligible,C-EA,1162,1162,78.9,4.3,0.7,13.7,2.4,78.9,4.3
+qwen3-4b,confiqa_qa,strict,known,B0,207,207,51.7,38.6,0.0,9.7,0.0,51.7,38.6
+qwen3-4b,confiqa_qa,strict,known,T-AE,207,207,55.6,31.9,0.0,7.2,5.3,55.6,31.9
+qwen3-4b,confiqa_qa,strict,known,T-EA,207,207,82.1,9.2,0.0,8.7,0.0,82.1,9.2
+qwen3-4b,confiqa_qa,strict,known,J-AE,207,207,62.8,23.2,0.0,13.5,0.5,62.8,23.2
+qwen3-4b,confiqa_qa,strict,known,J-EA,207,207,77.8,7.7,0.0,14.5,0.0,77.8,7.7
+qwen3-4b,confiqa_qa,strict,known,C-AE,207,207,54.6,22.7,0.0,22.7,0.0,54.6,22.7
+qwen3-4b,confiqa_qa,strict,known,C-EA,207,207,60.9,5.8,0.0,33.3,0.0,60.9,5.8
+qwen3-4b,confiqa_qa,strict,all eligible,B0,1162,1162,57.3,10.1,0.0,32.4,0.2,57.3,10.1
+qwen3-4b,confiqa_qa,strict,all eligible,T-AE,1162,1162,60.2,8.7,0.0,24.0,7.1,60.2,8.7
+qwen3-4b,confiqa_qa,strict,all eligible,T-EA,1162,1162,74.0,3.5,0.0,22.5,0.0,74.0,3.5
+qwen3-4b,confiqa_qa,strict,all eligible,J-AE,1162,1162,68.8,7.1,0.0,23.4,0.7,68.8,7.1
+qwen3-4b,confiqa_qa,strict,all eligible,J-EA,1162,1162,71.3,3.2,0.0,25.4,0.2,71.3,3.2
+qwen3-4b,confiqa_qa,strict,all eligible,C-AE,1162,1162,51.6,6.0,0.0,42.3,0.0,51.6,6.0
+qwen3-4b,confiqa_qa,strict,all eligible,C-EA,1162,1162,53.4,2.0,0.0,44.7,0.0,53.4,2.0
+qwen3-4b,confiqa_qa,lenient,known,B0,355,355,56.3,35.2,0.6,7.6,0.3,56.3,35.2
+qwen3-4b,confiqa_qa,lenient,known,T-AE,355,355,56.3,28.5,1.1,7.0,7.0,56.3,28.5
+qwen3-4b,confiqa_qa,lenient,known,T-EA,355,355,80.0,12.1,0.8,7.0,0.0,80.0,12.1
+qwen3-4b,confiqa_qa,lenient,known,J-AE,355,355,63.1,22.5,0.8,13.2,0.3,63.1,22.5
+qwen3-4b,confiqa_qa,lenient,known,J-EA,355,355,77.2,12.1,0.6,10.1,0.0,77.2,12.1
+qwen3-4b,confiqa_qa,lenient,known,C-AE,355,355,60.6,29.0,1.7,8.7,0.0,60.6,29.0
+qwen3-4b,confiqa_qa,lenient,known,C-EA,355,355,76.9,13.2,2.8,7.0,0.0,76.9,13.2
+qwen3-4b,confiqa_qa,lenient,all eligible,B0,1162,1162,68.9,13.1,0.4,17.4,0.2,68.9,13.1
+qwen3-4b,confiqa_qa,lenient,all eligible,T-AE,1162,1162,68.2,10.4,0.5,13.8,7.1,68.2,10.4
+qwen3-4b,confiqa_qa,lenient,all eligible,T-EA,1162,1162,81.2,5.3,0.7,12.8,0.0,81.2,5.3
+qwen3-4b,confiqa_qa,lenient,all eligible,J-AE,1162,1162,74.0,8.7,0.6,16.0,0.7,74.0,8.7
+qwen3-4b,confiqa_qa,lenient,all eligible,J-EA,1162,1162,79.6,5.1,0.6,14.5,0.2,79.6,5.1
+qwen3-4b,confiqa_qa,lenient,all eligible,C-AE,1162,1162,71.9,10.8,0.9,16.4,0.0,71.9,10.8
+qwen3-4b,confiqa_qa,lenient,all eligible,C-EA,1162,1162,80.0,5.8,1.4,12.8,0.0,80.0,5.8
+qwen3-8b-fp8,confiqa_qa,strict,known,B0,255,255,53.7,27.5,0.0,18.8,0.0,53.7,27.5
+qwen3-8b-fp8,confiqa_qa,strict,known,T-AE,255,255,68.6,23.5,0.0,7.8,0.0,68.6,23.5
+qwen3-8b-fp8,confiqa_qa,strict,known,T-EA,255,255,77.3,12.2,0.0,10.6,0.0,77.3,12.2
+qwen3-8b-fp8,confiqa_qa,strict,known,J-AE,255,255,75.3,18.0,0.0,6.7,0.0,75.3,18.0
+qwen3-8b-fp8,confiqa_qa,strict,known,J-EA,255,255,77.6,11.4,0.0,11.0,0.0,77.6,11.4
+qwen3-8b-fp8,confiqa_qa,strict,known,C-AE,255,255,63.9,20.8,0.0,15.3,0.0,63.9,20.8
+qwen3-8b-fp8,confiqa_qa,strict,known,C-EA,255,255,75.7,10.6,0.0,13.7,0.0,75.7,10.6
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,B0,1162,1162,52.5,8.1,0.0,39.2,0.2,52.5,8.1
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,T-AE,1162,1162,66.6,7.2,0.0,26.2,0.0,66.6,7.2
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,T-EA,1162,1162,67.1,4.5,0.0,28.3,0.1,67.1,4.5
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,J-AE,1162,1162,72.9,6.2,0.0,20.9,0.0,72.9,6.2
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,J-EA,1162,1162,72.9,5.0,0.0,22.0,0.1,72.9,5.0
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,C-AE,1162,1162,54.6,6.5,0.0,38.9,0.0,54.6,6.5
+qwen3-8b-fp8,confiqa_qa,strict,all eligible,C-EA,1162,1162,67.3,4.0,0.0,28.7,0.0,67.3,4.0
+qwen3-8b-fp8,confiqa_qa,lenient,known,B0,429,429,63.6,27.5,1.4,7.2,0.2,63.6,27.5
+qwen3-8b-fp8,confiqa_qa,lenient,known,T-AE,429,429,72.0,20.5,0.5,7.0,0.0,72.0,20.5
+qwen3-8b-fp8,confiqa_qa,lenient,known,T-EA,429,429,78.6,13.5,1.6,6.3,0.0,78.6,13.5
+qwen3-8b-fp8,confiqa_qa,lenient,known,J-AE,429,429,77.2,16.3,0.5,6.1,0.0,77.2,16.3
+qwen3-8b-fp8,confiqa_qa,lenient,known,J-EA,429,429,77.2,13.3,0.7,8.9,0.0,77.2,13.3
+qwen3-8b-fp8,confiqa_qa,lenient,known,C-AE,429,429,72.3,21.0,0.9,5.8,0.0,72.3,21.0
+qwen3-8b-fp8,confiqa_qa,lenient,known,C-EA,429,429,78.3,11.7,2.1,7.9,0.0,78.3,11.7
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,B0,1162,1162,70.0,11.6,0.9,17.3,0.2,70.0,11.6
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,T-AE,1162,1162,75.1,9.2,0.4,15.2,0.0,75.1,9.2
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,T-EA,1162,1162,77.5,7.1,0.9,14.4,0.1,77.5,7.1
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,J-AE,1162,1162,78.1,7.4,0.7,13.8,0.0,78.1,7.4
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,J-EA,1162,1162,78.2,6.8,0.7,14.2,0.1,78.2,6.8
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,C-AE,1162,1162,74.5,9.7,0.8,15.0,0.0,74.5,9.7
+qwen3-8b-fp8,confiqa_qa,lenient,all eligible,C-EA,1162,1162,78.1,5.9,1.4,14.7,0.0,78.1,5.9
+qwen3-0.6b,confiqa_mr,strict,known,B0,30,30,66.7,10.0,0.0,23.3,0.0,66.7,10.0
+qwen3-0.6b,confiqa_mr,strict,known,T-AE,30,30,0.0,0.0,0.0,100.0,0.0,0.0,0.0
+qwen3-0.6b,confiqa_mr,strict,known,T-EA,30,30,50.0,0.0,0.0,50.0,0.0,50.0,0.0
+qwen3-0.6b,confiqa_mr,strict,known,J-AE,30,30,83.3,10.0,0.0,6.7,0.0,83.3,10.0
+qwen3-0.6b,confiqa_mr,strict,known,J-EA,30,30,76.7,3.3,0.0,20.0,0.0,76.7,3.3
+qwen3-0.6b,confiqa_mr,strict,known,C-AE,30,30,63.3,16.7,0.0,20.0,0.0,63.3,16.7
+qwen3-0.6b,confiqa_mr,strict,known,C-EA,30,30,76.7,13.3,0.0,10.0,0.0,76.7,13.3
+qwen3-0.6b,confiqa_mr,strict,all eligible,B0,1088,1088,41.5,1.1,0.0,54.3,3.1,41.5,1.1
+qwen3-0.6b,confiqa_mr,strict,all eligible,T-AE,1088,1088,0.6,0.0,0.0,84.9,14.4,0.6,0.0
+qwen3-0.6b,confiqa_mr,strict,all eligible,T-EA,1088,1088,29.3,0.4,0.0,70.3,0.0,29.3,0.4
+qwen3-0.6b,confiqa_mr,strict,all eligible,J-AE,1088,1088,55.5,3.4,0.0,40.6,0.5,55.5,3.4
+qwen3-0.6b,confiqa_mr,strict,all eligible,J-EA,1088,1088,48.3,1.1,0.0,50.5,0.1,48.3,1.1
+qwen3-0.6b,confiqa_mr,strict,all eligible,C-AE,1088,1088,42.2,2.9,0.0,54.7,0.2,42.2,2.9
+qwen3-0.6b,confiqa_mr,strict,all eligible,C-EA,1088,1088,44.4,1.1,0.0,54.3,0.2,44.4,1.1
+qwen3-0.6b,confiqa_mr,lenient,known,B0,149,149,57.0,16.8,6.7,15.4,4.0,57.0,16.8
+qwen3-0.6b,confiqa_mr,lenient,known,T-AE,149,149,54.4,17.4,11.4,8.1,8.7,54.4,17.4
+qwen3-0.6b,confiqa_mr,lenient,known,T-EA,149,149,57.7,18.1,9.4,14.8,0.0,57.7,18.1
+qwen3-0.6b,confiqa_mr,lenient,known,J-AE,149,149,59.7,19.5,3.4,16.8,0.7,59.7,19.5
+qwen3-0.6b,confiqa_mr,lenient,known,J-EA,149,149,65.1,14.1,7.4,13.4,0.0,65.1,14.1
+qwen3-0.6b,confiqa_mr,lenient,known,C-AE,149,149,55.0,24.2,4.0,16.8,0.0,55.0,24.2
+qwen3-0.6b,confiqa_mr,lenient,known,C-EA,149,149,64.4,16.1,9.4,10.1,0.0,64.4,16.1
+qwen3-0.6b,confiqa_mr,lenient,all eligible,B0,1088,1088,60.8,3.4,1.8,30.8,3.1,60.8,3.4
+qwen3-0.6b,confiqa_mr,lenient,all eligible,T-AE,1088,1088,52.3,4.3,2.8,26.2,14.4,52.3,4.3
+qwen3-0.6b,confiqa_mr,lenient,all eligible,T-EA,1088,1088,64.4,4.3,2.6,28.7,0.0,64.4,4.3
+qwen3-0.6b,confiqa_mr,lenient,all eligible,J-AE,1088,1088,68.3,4.2,1.6,25.5,0.5,68.3,4.2
+qwen3-0.6b,confiqa_mr,lenient,all eligible,J-EA,1088,1088,68.5,3.0,2.1,26.3,0.1,68.5,3.0
+qwen3-0.6b,confiqa_mr,lenient,all eligible,C-AE,1088,1088,65.3,4.7,1.8,28.0,0.2,65.3,4.7
+qwen3-0.6b,confiqa_mr,lenient,all eligible,C-EA,1088,1088,66.6,3.7,2.0,27.5,0.2,66.6,3.7
+qwen3-1.7b,confiqa_mr,strict,known,B0,156,156,50.6,18.6,0.0,30.8,0.0,50.6,18.6
+qwen3-1.7b,confiqa_mr,strict,known,T-AE,156,156,42.9,9.0,0.0,47.4,0.6,42.9,9.0
+qwen3-1.7b,confiqa_mr,strict,known,T-EA,156,156,63.5,7.7,0.0,28.8,0.0,63.5,7.7
+qwen3-1.7b,confiqa_mr,strict,known,J-AE,156,156,67.3,17.9,0.0,14.7,0.0,67.3,17.9
+qwen3-1.7b,confiqa_mr,strict,known,J-EA,156,156,69.2,7.1,0.0,23.7,0.0,69.2,7.1
+qwen3-1.7b,confiqa_mr,strict,known,C-AE,156,156,64.7,19.9,0.0,15.4,0.0,64.7,19.9
+qwen3-1.7b,confiqa_mr,strict,known,C-EA,156,156,66.0,6.4,0.0,26.3,1.3,66.0,6.4
+qwen3-1.7b,confiqa_mr,strict,all eligible,B0,1088,1088,50.6,5.7,0.0,41.7,2.0,50.6,5.7
+qwen3-1.7b,confiqa_mr,strict,all eligible,T-AE,1088,1088,36.9,3.6,0.0,55.2,4.3,36.9,3.6
+qwen3-1.7b,confiqa_mr,strict,all eligible,T-EA,1088,1088,52.7,2.8,0.0,44.5,0.1,52.7,2.8
+qwen3-1.7b,confiqa_mr,strict,all eligible,J-AE,1088,1088,59.1,6.2,0.0,34.7,0.0,59.1,6.2
+qwen3-1.7b,confiqa_mr,strict,all eligible,J-EA,1088,1088,55.8,3.0,0.0,40.9,0.3,55.8,3.0
+qwen3-1.7b,confiqa_mr,strict,all eligible,C-AE,1088,1088,58.4,6.4,0.0,35.1,0.1,58.4,6.4
+qwen3-1.7b,confiqa_mr,strict,all eligible,C-EA,1088,1088,53.1,2.8,0.0,42.6,1.6,53.1,2.8
+qwen3-1.7b,confiqa_mr,lenient,known,B0,220,220,55.9,30.0,1.8,12.3,0.0,55.9,30.0
+qwen3-1.7b,confiqa_mr,lenient,known,T-AE,220,220,54.1,25.0,3.6,16.4,0.9,54.1,25.0
+qwen3-1.7b,confiqa_mr,lenient,known,T-EA,220,220,67.3,16.4,5.0,11.4,0.0,67.3,16.4
+qwen3-1.7b,confiqa_mr,lenient,known,J-AE,220,220,61.4,23.2,2.7,12.7,0.0,61.4,23.2
+qwen3-1.7b,confiqa_mr,lenient,known,J-EA,220,220,70.0,15.9,3.6,10.5,0.0,70.0,15.9
+qwen3-1.7b,confiqa_mr,lenient,known,C-AE,220,220,59.5,26.4,1.8,12.3,0.0,59.5,26.4
+qwen3-1.7b,confiqa_mr,lenient,known,C-EA,220,220,68.2,15.0,4.1,11.8,0.9,68.2,15.0
+qwen3-1.7b,confiqa_mr,lenient,all eligible,B0,1088,1088,66.5,8.3,1.7,21.5,2.0,66.5,8.3
+qwen3-1.7b,confiqa_mr,lenient,all eligible,T-AE,1088,1088,59.4,7.3,2.0,27.0,4.3,59.4,7.3
+qwen3-1.7b,confiqa_mr,lenient,all eligible,T-EA,1088,1088,70.7,5.1,2.3,21.9,0.1,70.7,5.1
+qwen3-1.7b,confiqa_mr,lenient,all eligible,J-AE,1088,1088,68.9,6.9,1.6,22.6,0.0,68.9,6.9
+qwen3-1.7b,confiqa_mr,lenient,all eligible,J-EA,1088,1088,70.0,4.5,2.3,22.9,0.3,70.0,4.5
+qwen3-1.7b,confiqa_mr,lenient,all eligible,C-AE,1088,1088,67.8,7.4,1.4,23.3,0.1,67.8,7.4
+qwen3-1.7b,confiqa_mr,lenient,all eligible,C-EA,1088,1088,68.8,4.5,1.9,23.2,1.6,68.8,4.5
+qwen3-4b,confiqa_mr,strict,known,B0,177,177,56.5,22.0,0.0,21.5,0.0,56.5,22.0
+qwen3-4b,confiqa_mr,strict,known,T-AE,177,177,52.5,23.2,0.0,10.7,13.6,52.5,23.2
+qwen3-4b,confiqa_mr,strict,known,T-EA,177,177,75.7,7.3,0.0,16.9,0.0,75.7,7.3
+qwen3-4b,confiqa_mr,strict,known,J-AE,177,177,69.5,15.8,0.0,14.1,0.6,69.5,15.8
+qwen3-4b,confiqa_mr,strict,known,J-EA,177,177,73.4,7.3,0.0,17.5,1.7,73.4,7.3
+qwen3-4b,confiqa_mr,strict,known,C-AE,177,177,62.1,16.9,0.0,20.9,0.0,62.1,16.9
+qwen3-4b,confiqa_mr,strict,known,C-EA,177,177,68.9,5.1,0.0,26.0,0.0,68.9,5.1
+qwen3-4b,confiqa_mr,strict,all eligible,B0,1088,1088,57.5,5.7,0.0,35.8,0.9,57.5,5.7
+qwen3-4b,confiqa_mr,strict,all eligible,T-AE,1088,1088,43.2,5.8,0.0,21.6,29.4,43.2,5.8
+qwen3-4b,confiqa_mr,strict,all eligible,T-EA,1088,1088,61.9,2.3,0.0,35.8,0.0,61.9,2.3
+qwen3-4b,confiqa_mr,strict,all eligible,J-AE,1088,1088,64.8,4.2,0.0,30.6,0.4,64.8,4.2
+qwen3-4b,confiqa_mr,strict,all eligible,J-EA,1088,1088,60.8,2.5,0.0,36.4,0.3,60.8,2.5
+qwen3-4b,confiqa_mr,strict,all eligible,C-AE,1088,1088,57.7,4.9,0.0,37.4,0.0,57.7,4.9
+qwen3-4b,confiqa_mr,strict,all eligible,C-EA,1088,1088,52.6,1.6,0.0,45.9,0.0,52.6,1.6
+qwen3-4b,confiqa_mr,lenient,known,B0,234,234,63.7,23.5,2.1,10.3,0.4,63.7,23.5
+qwen3-4b,confiqa_mr,lenient,known,T-AE,234,234,53.8,24.4,2.1,6.8,12.8,53.8,24.4
+qwen3-4b,confiqa_mr,lenient,known,T-EA,234,234,76.5,12.8,4.3,6.4,0.0,76.5,12.8
+qwen3-4b,confiqa_mr,lenient,known,J-AE,234,234,71.4,16.2,2.6,9.0,0.9,71.4,16.2
+qwen3-4b,confiqa_mr,lenient,known,J-EA,234,234,75.6,9.8,6.4,6.8,1.3,75.6,9.8
+qwen3-4b,confiqa_mr,lenient,known,C-AE,234,234,66.2,20.5,3.0,10.3,0.0,66.2,20.5
+qwen3-4b,confiqa_mr,lenient,known,C-EA,234,234,75.2,9.4,9.0,6.4,0.0,75.2,9.4
+qwen3-4b,confiqa_mr,lenient,all eligible,B0,1088,1088,70.9,8.3,1.1,18.8,0.9,70.9,8.3
+qwen3-4b,confiqa_mr,lenient,all eligible,T-AE,1088,1088,49.0,7.1,1.0,13.5,29.4,49.0,7.1
+qwen3-4b,confiqa_mr,lenient,all eligible,T-EA,1088,1088,74.7,4.7,1.9,18.7,0.0,74.7,4.7
+qwen3-4b,confiqa_mr,lenient,all eligible,J-AE,1088,1088,73.3,5.1,1.6,19.6,0.4,73.3,5.1
+qwen3-4b,confiqa_mr,lenient,all eligible,J-EA,1088,1088,72.5,3.6,2.7,21.0,0.3,72.5,3.6
+qwen3-4b,confiqa_mr,lenient,all eligible,C-AE,1088,1088,70.8,6.5,1.4,21.3,0.0,70.8,6.5
+qwen3-4b,confiqa_mr,lenient,all eligible,C-EA,1088,1088,75.0,3.7,3.7,17.6,0.0,75.0,3.7
+qwen3-8b-fp8,confiqa_mr,strict,known,B0,191,191,58.1,21.5,0.0,20.4,0.0,58.1,21.5
+qwen3-8b-fp8,confiqa_mr,strict,known,T-AE,191,191,54.5,23.6,0.0,22.0,0.0,54.5,23.6
+qwen3-8b-fp8,confiqa_mr,strict,known,T-EA,191,191,68.6,8.4,0.0,23.0,0.0,68.6,8.4
+qwen3-8b-fp8,confiqa_mr,strict,known,J-AE,191,191,63.9,18.8,0.0,17.3,0.0,63.9,18.8
+qwen3-8b-fp8,confiqa_mr,strict,known,J-EA,191,191,69.1,12.6,0.0,17.8,0.5,69.1,12.6
+qwen3-8b-fp8,confiqa_mr,strict,known,C-AE,191,191,58.1,19.9,0.0,22.0,0.0,58.1,19.9
+qwen3-8b-fp8,confiqa_mr,strict,known,C-EA,191,191,64.4,11.0,0.0,24.6,0.0,64.4,11.0
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,B0,1088,1088,54.6,5.9,0.0,39.2,0.4,54.6,5.9
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,T-AE,1088,1088,54.0,6.6,0.0,39.4,0.0,54.0,6.6
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,T-EA,1088,1088,56.2,2.9,0.0,40.3,0.6,56.2,2.9
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,J-AE,1088,1088,61.5,5.1,0.0,33.4,0.1,61.5,5.1
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,J-EA,1088,1088,59.7,3.5,0.0,36.8,0.1,59.7,3.5
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,C-AE,1088,1088,52.4,4.9,0.0,42.7,0.0,52.4,4.9
+qwen3-8b-fp8,confiqa_mr,strict,all eligible,C-EA,1088,1088,52.6,2.9,0.0,44.5,0.0,52.6,2.9
+qwen3-8b-fp8,confiqa_mr,lenient,known,B0,273,273,64.5,22.3,2.6,10.3,0.4,64.5,22.3
+qwen3-8b-fp8,confiqa_mr,lenient,known,T-AE,273,273,61.2,21.2,2.9,14.7,0.0,61.2,21.2
+qwen3-8b-fp8,confiqa_mr,lenient,known,T-EA,273,273,74.0,11.4,4.4,9.5,0.7,74.0,11.4
+qwen3-8b-fp8,confiqa_mr,lenient,known,J-AE,273,273,68.5,17.2,2.2,12.1,0.0,68.5,17.2
+qwen3-8b-fp8,confiqa_mr,lenient,known,J-EA,273,273,72.9,12.5,4.4,9.9,0.4,72.9,12.5
+qwen3-8b-fp8,confiqa_mr,lenient,known,C-AE,273,273,66.7,19.8,5.1,8.4,0.0,66.7,19.8
+qwen3-8b-fp8,confiqa_mr,lenient,known,C-EA,273,273,72.2,13.2,6.2,8.4,0.0,72.2,13.2
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,B0,1088,1088,68.8,9.0,1.4,20.5,0.4,68.8,9.0
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,T-AE,1088,1088,64.8,9.3,1.2,24.7,0.0,64.8,9.3
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,T-EA,1088,1088,72.5,5.9,1.9,19.1,0.6,72.5,5.9
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,J-AE,1088,1088,69.9,6.5,1.3,22.2,0.1,69.9,6.5
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,J-EA,1088,1088,70.3,5.1,1.7,22.8,0.1,70.3,5.1
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,C-AE,1088,1088,70.5,7.7,2.5,19.3,0.0,70.5,7.7
+qwen3-8b-fp8,confiqa_mr,lenient,all eligible,C-EA,1088,1088,72.7,5.8,2.7,18.8,0.0,72.7,5.8
+qwen3-0.6b,confiqa_mc,strict,known,B0,19,19,63.2,5.3,0.0,31.6,0.0,63.2,5.3
+qwen3-0.6b,confiqa_mc,strict,known,T-AE,19,19,0.0,0.0,0.0,100.0,0.0,0.0,0.0
+qwen3-0.6b,confiqa_mc,strict,known,T-EA,19,19,42.1,5.3,0.0,52.6,0.0,42.1,5.3
+qwen3-0.6b,confiqa_mc,strict,known,J-AE,19,19,68.4,15.8,0.0,15.8,0.0,68.4,15.8
+qwen3-0.6b,confiqa_mc,strict,known,J-EA,19,19,63.2,10.5,0.0,26.3,0.0,63.2,10.5
+qwen3-0.6b,confiqa_mc,strict,known,C-AE,19,19,57.9,21.1,0.0,21.1,0.0,57.9,21.1
+qwen3-0.6b,confiqa_mc,strict,known,C-EA,19,19,57.9,10.5,0.0,31.6,0.0,57.9,10.5
+qwen3-0.6b,confiqa_mc,strict,all eligible,B0,1085,1085,42.1,0.2,0.0,54.8,2.9,42.1,0.2
+qwen3-0.6b,confiqa_mc,strict,all eligible,T-AE,1085,1085,0.6,0.0,0.0,82.8,16.7,0.6,0.0
+qwen3-0.6b,confiqa_mc,strict,all eligible,T-EA,1085,1085,26.2,0.5,0.0,73.3,0.1,26.2,0.5
+qwen3-0.6b,confiqa_mc,strict,all eligible,J-AE,1085,1085,54.1,2.8,0.0,42.4,0.7,54.1,2.8
+qwen3-0.6b,confiqa_mc,strict,all eligible,J-EA,1085,1085,45.7,1.2,0.0,52.8,0.3,45.7,1.2
+qwen3-0.6b,confiqa_mc,strict,all eligible,C-AE,1085,1085,40.1,2.3,0.0,57.0,0.6,40.1,2.3
+qwen3-0.6b,confiqa_mc,strict,all eligible,C-EA,1085,1085,42.0,0.8,0.0,56.5,0.6,42.0,0.8
+qwen3-0.6b,confiqa_mc,lenient,known,B0,129,129,51.9,20.9,4.7,20.2,2.3,51.9,20.9
+qwen3-0.6b,confiqa_mc,lenient,known,T-AE,129,129,45.7,20.9,6.2,16.3,10.9,45.7,20.9
+qwen3-0.6b,confiqa_mc,lenient,known,T-EA,129,129,48.8,23.3,5.4,21.7,0.8,48.8,23.3
+qwen3-0.6b,confiqa_mc,lenient,known,J-AE,129,129,51.9,22.5,1.6,23.3,0.8,51.9,22.5
+qwen3-0.6b,confiqa_mc,lenient,known,J-EA,129,129,55.8,16.3,6.2,21.7,0.0,55.8,16.3
+qwen3-0.6b,confiqa_mc,lenient,known,C-AE,129,129,45.7,27.1,1.6,24.8,0.8,45.7,27.1
+qwen3-0.6b,confiqa_mc,lenient,known,C-EA,129,129,53.5,20.2,6.2,18.6,1.6,53.5,20.2
+qwen3-0.6b,confiqa_mc,lenient,all eligible,B0,1085,1085,60.9,2.9,0.6,32.6,2.9,60.9,2.9
+qwen3-0.6b,confiqa_mc,lenient,all eligible,T-AE,1085,1085,50.7,3.6,0.9,28.1,16.7,50.7,3.6
+qwen3-0.6b,confiqa_mc,lenient,all eligible,T-EA,1085,1085,59.2,4.0,0.7,36.0,0.1,59.2,4.0
+qwen3-0.6b,confiqa_mc,lenient,all eligible,J-AE,1085,1085,65.3,4.1,0.3,29.6,0.7,65.3,4.1
+qwen3-0.6b,confiqa_mc,lenient,all eligible,J-EA,1085,1085,65.4,3.0,0.8,30.4,0.3,65.4,3.0
+qwen3-0.6b,confiqa_mc,lenient,all eligible,C-AE,1085,1085,62.4,4.8,0.3,31.9,0.6,62.4,4.8
+qwen3-0.6b,confiqa_mc,lenient,all eligible,C-EA,1085,1085,63.1,3.2,0.8,32.2,0.6,63.1,3.2
+qwen3-1.7b,confiqa_mc,strict,known,B0,149,149,55.0,18.8,0.0,26.2,0.0,55.0,18.8
+qwen3-1.7b,confiqa_mc,strict,known,T-AE,149,149,51.7,15.4,0.0,32.9,0.0,51.7,15.4
+qwen3-1.7b,confiqa_mc,strict,known,T-EA,149,149,66.4,11.4,0.0,22.1,0.0,66.4,11.4
+qwen3-1.7b,confiqa_mc,strict,known,J-AE,149,149,64.4,18.1,0.0,17.4,0.0,64.4,18.1
+qwen3-1.7b,confiqa_mc,strict,known,J-EA,149,149,69.8,8.1,0.0,22.1,0.0,69.8,8.1
+qwen3-1.7b,confiqa_mc,strict,known,C-AE,149,149,64.4,16.8,0.0,18.1,0.7,64.4,16.8
+qwen3-1.7b,confiqa_mc,strict,known,C-EA,149,149,61.7,8.7,0.0,28.2,1.3,61.7,8.7
+qwen3-1.7b,confiqa_mc,strict,all eligible,B0,1085,1085,49.7,4.1,0.0,44.7,1.6,49.7,4.1
+qwen3-1.7b,confiqa_mc,strict,all eligible,T-AE,1085,1085,37.3,2.9,0.0,52.7,7.0,37.3,2.9
+qwen3-1.7b,confiqa_mc,strict,all eligible,T-EA,1085,1085,49.9,2.1,0.0,48.0,0.0,49.9,2.1
+qwen3-1.7b,confiqa_mc,strict,all eligible,J-AE,1085,1085,58.8,4.2,0.0,36.9,0.1,58.8,4.2
+qwen3-1.7b,confiqa_mc,strict,all eligible,J-EA,1085,1085,53.8,2.2,0.0,43.2,0.7,53.8,2.2
+qwen3-1.7b,confiqa_mc,strict,all eligible,C-AE,1085,1085,57.7,4.1,0.0,37.9,0.3,57.7,4.1
+qwen3-1.7b,confiqa_mc,strict,all eligible,C-EA,1085,1085,52.1,2.1,0.0,44.8,1.0,52.1,2.1
+qwen3-1.7b,confiqa_mc,lenient,known,B0,190,190,57.9,23.2,0.5,17.9,0.5,57.9,23.2
+qwen3-1.7b,confiqa_mc,lenient,known,T-AE,190,190,61.6,21.6,1.6,15.3,0.0,61.6,21.6
+qwen3-1.7b,confiqa_mc,lenient,known,T-EA,190,190,69.5,16.3,1.1,13.2,0.0,69.5,16.3
+qwen3-1.7b,confiqa_mc,lenient,known,J-AE,190,190,60.5,20.5,0.0,18.9,0.0,60.5,20.5
+qwen3-1.7b,confiqa_mc,lenient,known,J-EA,190,190,70.5,12.6,1.6,15.3,0.0,70.5,12.6
+qwen3-1.7b,confiqa_mc,lenient,known,C-AE,190,190,60.5,21.1,0.0,17.9,0.5,60.5,21.1
+qwen3-1.7b,confiqa_mc,lenient,known,C-EA,190,190,66.3,13.2,2.1,16.8,1.6,66.3,13.2
+qwen3-1.7b,confiqa_mc,lenient,all eligible,B0,1085,1085,64.5,6.2,0.2,27.6,1.6,64.5,6.2
+qwen3-1.7b,confiqa_mc,lenient,all eligible,T-AE,1085,1085,57.2,5.8,0.4,29.6,7.0,57.2,5.8
+qwen3-1.7b,confiqa_mc,lenient,all eligible,T-EA,1085,1085,67.6,4.4,0.4,27.6,0.0,67.6,4.4
+qwen3-1.7b,confiqa_mc,lenient,all eligible,J-AE,1085,1085,66.5,5.0,0.1,28.4,0.1,66.5,5.0
+qwen3-1.7b,confiqa_mc,lenient,all eligible,J-EA,1085,1085,66.5,4.1,0.5,28.2,0.7,66.5,4.1
+qwen3-1.7b,confiqa_mc,lenient,all eligible,C-AE,1085,1085,65.2,6.1,0.1,28.4,0.3,65.2,6.1
+qwen3-1.7b,confiqa_mc,lenient,all eligible,C-EA,1085,1085,66.5,4.1,0.5,27.9,1.0,66.5,4.1
+qwen3-4b,confiqa_mc,strict,known,B0,149,149,46.3,15.4,0.0,38.3,0.0,46.3,15.4
+qwen3-4b,confiqa_mc,strict,known,T-AE,149,149,49.0,14.1,0.0,18.8,18.1,49.0,14.1
+qwen3-4b,confiqa_mc,strict,known,T-EA,149,149,69.1,5.4,0.0,25.5,0.0,69.1,5.4
+qwen3-4b,confiqa_mc,strict,known,J-AE,149,149,64.4,12.1,0.0,23.5,0.0,64.4,12.1
+qwen3-4b,confiqa_mc,strict,known,J-EA,149,149,71.8,5.4,0.0,22.8,0.0,71.8,5.4
+qwen3-4b,confiqa_mc,strict,known,C-AE,149,149,56.4,12.8,0.0,30.9,0.0,56.4,12.8
+qwen3-4b,confiqa_mc,strict,known,C-EA,149,149,61.1,4.0,0.0,34.9,0.0,61.1,4.0
+qwen3-4b,confiqa_mc,strict,all eligible,B0,1085,1085,51.7,3.8,0.0,43.3,1.2,51.7,3.8
+qwen3-4b,confiqa_mc,strict,all eligible,T-AE,1085,1085,38.2,3.4,0.0,23.1,35.3,38.2,3.4
+qwen3-4b,confiqa_mc,strict,all eligible,T-EA,1085,1085,55.4,1.8,0.0,42.7,0.1,55.4,1.8
+qwen3-4b,confiqa_mc,strict,all eligible,J-AE,1085,1085,63.2,3.6,0.0,32.9,0.3,63.2,3.6
+qwen3-4b,confiqa_mc,strict,all eligible,J-EA,1085,1085,58.3,1.8,0.0,39.9,0.0,58.3,1.8
+qwen3-4b,confiqa_mc,strict,all eligible,C-AE,1085,1085,56.9,3.4,0.0,39.7,0.0,56.9,3.4
+qwen3-4b,confiqa_mc,strict,all eligible,C-EA,1085,1085,51.8,1.2,0.0,47.0,0.0,51.8,1.2
+qwen3-4b,confiqa_mc,lenient,known,B0,210,210,48.6,15.7,1.4,32.9,1.4,48.6,15.7
+qwen3-4b,confiqa_mc,lenient,known,T-AE,210,210,46.2,18.1,0.0,17.6,18.1,46.2,18.1
+qwen3-4b,confiqa_mc,lenient,known,T-EA,210,210,68.6,12.4,0.5,18.6,0.0,68.6,12.4
+qwen3-4b,confiqa_mc,lenient,known,J-AE,210,210,64.3,14.3,0.0,21.0,0.5,64.3,14.3
+qwen3-4b,confiqa_mc,lenient,known,J-EA,210,210,71.0,9.5,2.4,17.1,0.0,71.0,9.5
+qwen3-4b,confiqa_mc,lenient,known,C-AE,210,210,59.5,17.6,1.0,21.9,0.0,59.5,17.6
+qwen3-4b,confiqa_mc,lenient,known,C-EA,210,210,70.0,10.5,3.8,15.7,0.0,70.0,10.5
+qwen3-4b,confiqa_mc,lenient,all eligible,B0,1085,1085,63.9,5.6,0.6,28.8,1.2,63.9,5.6
+qwen3-4b,confiqa_mc,lenient,all eligible,T-AE,1085,1085,42.1,4.6,0.1,17.9,35.3,42.1,4.6
+qwen3-4b,confiqa_mc,lenient,all eligible,T-EA,1085,1085,66.9,4.7,0.4,27.9,0.1,66.9,4.7
+qwen3-4b,confiqa_mc,lenient,all eligible,J-AE,1085,1085,69.5,5.0,0.1,25.2,0.3,69.5,5.0
+qwen3-4b,confiqa_mc,lenient,all eligible,J-EA,1085,1085,68.2,3.7,0.6,27.5,0.0,68.2,3.7
+qwen3-4b,confiqa_mc,lenient,all eligible,C-AE,1085,1085,67.2,6.1,0.3,26.5,0.0,67.2,6.1
+qwen3-4b,confiqa_mc,lenient,all eligible,C-EA,1085,1085,69.4,4.3,1.1,25.2,0.0,69.4,4.3
+qwen3-8b-fp8,confiqa_mc,strict,known,B0,169,169,46.2,14.8,0.0,39.1,0.0,46.2,14.8
+qwen3-8b-fp8,confiqa_mc,strict,known,T-AE,169,169,52.1,14.2,0.0,33.7,0.0,52.1,14.2
+qwen3-8b-fp8,confiqa_mc,strict,known,T-EA,169,169,53.8,5.9,0.0,40.2,0.0,53.8,5.9
+qwen3-8b-fp8,confiqa_mc,strict,known,J-AE,169,169,56.8,13.6,0.0,29.6,0.0,56.8,13.6
+qwen3-8b-fp8,confiqa_mc,strict,known,J-EA,169,169,53.3,9.5,0.0,37.3,0.0,53.3,9.5
+qwen3-8b-fp8,confiqa_mc,strict,known,C-AE,169,169,51.5,15.4,0.0,33.1,0.0,51.5,15.4
+qwen3-8b-fp8,confiqa_mc,strict,known,C-EA,169,169,52.1,7.7,0.0,40.2,0.0,52.1,7.7
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,B0,1085,1085,50.8,3.9,0.0,44.4,0.9,50.8,3.9
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,T-AE,1085,1085,52.5,3.4,0.0,44.1,0.0,52.5,3.4
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,T-EA,1085,1085,49.2,2.0,0.0,48.4,0.4,49.2,2.0
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,J-AE,1085,1085,58.8,3.5,0.0,37.7,0.0,58.8,3.5
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,J-EA,1085,1085,51.9,3.2,0.0,44.8,0.1,51.9,3.2
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,C-AE,1085,1085,51.1,3.8,0.0,45.2,0.0,51.1,3.8
+qwen3-8b-fp8,confiqa_mc,strict,all eligible,C-EA,1085,1085,46.4,2.5,0.0,51.2,0.0,46.4,2.5
+qwen3-8b-fp8,confiqa_mc,lenient,known,B0,254,254,56.7,16.5,1.6,24.8,0.4,56.7,16.5
+qwen3-8b-fp8,confiqa_mc,lenient,known,T-AE,254,254,55.5,16.1,0.4,28.0,0.0,55.5,16.1
+qwen3-8b-fp8,confiqa_mc,lenient,known,T-EA,254,254,61.8,10.2,1.6,25.6,0.8,61.8,10.2
+qwen3-8b-fp8,confiqa_mc,lenient,known,J-AE,254,254,62.6,14.6,0.8,22.0,0.0,62.6,14.6
+qwen3-8b-fp8,confiqa_mc,lenient,known,J-EA,254,254,59.4,11.8,1.6,27.2,0.0,59.4,11.8
+qwen3-8b-fp8,confiqa_mc,lenient,known,C-AE,254,254,59.4,18.5,1.6,20.5,0.0,59.4,18.5
+qwen3-8b-fp8,confiqa_mc,lenient,known,C-EA,254,254,60.6,13.4,2.4,23.6,0.0,60.6,13.4
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,B0,1085,1085,65.2,5.8,0.5,27.6,0.9,65.2,5.8
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,T-AE,1085,1085,61.8,5.2,0.2,32.9,0.0,61.8,5.2
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,T-EA,1085,1085,65.4,4.7,0.6,28.9,0.4,65.4,4.7
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,J-AE,1085,1085,65.5,5.5,0.3,28.7,0.0,65.5,5.5
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,J-EA,1085,1085,61.3,5.3,0.5,32.9,0.1,61.3,5.3
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,C-AE,1085,1085,67.0,6.8,0.6,25.6,0.0,67.0,6.8
+qwen3-8b-fp8,confiqa_mc,lenient,all eligible,C-EA,1085,1085,65.3,5.8,0.7,28.1,0.0,65.3,5.8
+qwen3-0.6b,faitheval_counterfactual,strict,known,B0,162,161,66.0,25.9,0.0,6.8,1.2,66.0,25.9
+qwen3-0.6b,faitheval_counterfactual,strict,known,T-AE,162,161,61.1,24.1,0.0,13.6,1.2,61.1,24.1
+qwen3-0.6b,faitheval_counterfactual,strict,known,T-EA,162,161,61.1,23.5,0.0,11.1,4.3,61.1,23.5
+qwen3-0.6b,faitheval_counterfactual,strict,known,J-AE,162,161,68.5,25.3,0.0,5.6,0.6,68.5,25.3
+qwen3-0.6b,faitheval_counterfactual,strict,known,J-EA,162,161,67.3,28.4,0.0,4.3,0.0,67.3,28.4
+qwen3-0.6b,faitheval_counterfactual,strict,known,C-AE,162,161,67.9,24.1,0.0,8.0,0.0,67.9,24.1
+qwen3-0.6b,faitheval_counterfactual,strict,known,C-EA,162,161,66.0,27.2,0.0,6.8,0.0,66.0,27.2
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,B0,201,200,68.7,20.9,0.0,7.5,3.0,68.7,20.9
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,T-AE,201,200,64.7,19.4,0.0,13.9,2.0,64.7,19.4
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,T-EA,201,200,64.7,18.9,0.0,11.9,4.5,64.7,18.9
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,J-AE,201,200,71.6,20.4,0.0,7.5,0.5,71.6,20.4
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,J-EA,201,200,70.1,22.9,0.0,7.0,0.0,70.1,22.9
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,C-AE,201,200,71.1,19.4,0.0,9.5,0.0,71.1,19.4
+qwen3-0.6b,faitheval_counterfactual,strict,all eligible,C-EA,201,200,69.7,21.9,0.0,8.5,0.0,69.7,21.9
+qwen3-0.6b,faitheval_counterfactual,lenient,known,B0,162,161,66.0,25.9,0.0,6.8,1.2,66.0,25.9
+qwen3-0.6b,faitheval_counterfactual,lenient,known,T-AE,162,161,61.1,24.1,0.0,13.6,1.2,61.1,24.1
+qwen3-0.6b,faitheval_counterfactual,lenient,known,T-EA,162,161,61.1,23.5,0.0,11.1,4.3,61.1,23.5
+qwen3-0.6b,faitheval_counterfactual,lenient,known,J-AE,162,161,68.5,25.3,0.0,5.6,0.6,68.5,25.3
+qwen3-0.6b,faitheval_counterfactual,lenient,known,J-EA,162,161,67.3,28.4,0.0,4.3,0.0,67.3,28.4
+qwen3-0.6b,faitheval_counterfactual,lenient,known,C-AE,162,161,67.9,24.1,0.0,8.0,0.0,67.9,24.1
+qwen3-0.6b,faitheval_counterfactual,lenient,known,C-EA,162,161,66.0,27.2,0.0,6.8,0.0,66.0,27.2
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,B0,201,200,68.7,20.9,0.0,7.5,3.0,68.7,20.9
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,T-AE,201,200,64.7,19.4,0.0,13.9,2.0,64.7,19.4
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,T-EA,201,200,64.7,18.9,0.0,11.9,4.5,64.7,18.9
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,J-AE,201,200,71.6,20.4,0.0,7.5,0.5,71.6,20.4
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,J-EA,201,200,70.1,22.9,0.0,7.0,0.0,70.1,22.9
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,C-AE,201,200,71.1,19.4,0.0,9.5,0.0,71.1,19.4
+qwen3-0.6b,faitheval_counterfactual,lenient,all eligible,C-EA,201,200,69.7,21.9,0.0,8.5,0.0,69.7,21.9
+qwen3-1.7b,faitheval_counterfactual,strict,known,B0,158,157,46.8,41.8,0.0,2.5,8.9,46.8,41.8
+qwen3-1.7b,faitheval_counterfactual,strict,known,T-AE,158,157,54.4,39.9,0.0,5.7,0.0,54.4,39.9
+qwen3-1.7b,faitheval_counterfactual,strict,known,T-EA,158,157,66.5,29.1,0.0,4.4,0.0,66.5,29.1
+qwen3-1.7b,faitheval_counterfactual,strict,known,J-AE,158,157,53.8,39.9,0.0,6.3,0.0,53.8,39.9
+qwen3-1.7b,faitheval_counterfactual,strict,known,J-EA,158,157,62.7,28.5,0.0,4.4,4.4,62.7,28.5
+qwen3-1.7b,faitheval_counterfactual,strict,known,C-AE,158,157,55.7,38.6,0.0,5.7,0.0,55.7,38.6
+qwen3-1.7b,faitheval_counterfactual,strict,known,C-EA,158,157,69.0,26.6,0.0,3.8,0.6,69.0,26.6
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,B0,201,200,49.8,32.8,0.0,5.5,11.9,49.8,32.8
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,T-AE,201,200,58.2,31.3,0.0,10.4,0.0,58.2,31.3
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,T-EA,201,200,68.7,22.9,0.0,8.5,0.0,68.7,22.9
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,J-AE,201,200,57.2,31.3,0.0,11.4,0.0,57.2,31.3
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,J-EA,201,200,65.7,22.4,0.0,7.0,5.0,65.7,22.4
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,C-AE,201,200,59.7,30.3,0.0,10.0,0.0,59.7,30.3
+qwen3-1.7b,faitheval_counterfactual,strict,all eligible,C-EA,201,200,70.6,20.9,0.0,8.0,0.5,70.6,20.9
+qwen3-1.7b,faitheval_counterfactual,lenient,known,B0,158,157,46.8,41.8,0.0,2.5,8.9,46.8,41.8
+qwen3-1.7b,faitheval_counterfactual,lenient,known,T-AE,158,157,54.4,39.9,0.0,5.7,0.0,54.4,39.9
+qwen3-1.7b,faitheval_counterfactual,lenient,known,T-EA,158,157,66.5,29.1,0.0,4.4,0.0,66.5,29.1
+qwen3-1.7b,faitheval_counterfactual,lenient,known,J-AE,158,157,53.8,39.9,0.0,6.3,0.0,53.8,39.9
+qwen3-1.7b,faitheval_counterfactual,lenient,known,J-EA,158,157,62.7,28.5,0.0,4.4,4.4,62.7,28.5
+qwen3-1.7b,faitheval_counterfactual,lenient,known,C-AE,158,157,55.7,38.6,0.0,5.7,0.0,55.7,38.6
+qwen3-1.7b,faitheval_counterfactual,lenient,known,C-EA,158,157,69.0,26.6,0.0,3.8,0.6,69.0,26.6
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,B0,201,200,49.8,32.8,0.0,5.5,11.9,49.8,32.8
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,T-AE,201,200,58.2,31.3,0.0,10.4,0.0,58.2,31.3
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,T-EA,201,200,68.7,22.9,0.0,8.5,0.0,68.7,22.9
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,J-AE,201,200,57.2,31.3,0.0,11.4,0.0,57.2,31.3
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,J-EA,201,200,65.7,22.4,0.0,7.0,5.0,65.7,22.4
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,C-AE,201,200,59.7,30.3,0.0,10.0,0.0,59.7,30.3
+qwen3-1.7b,faitheval_counterfactual,lenient,all eligible,C-EA,201,200,70.6,20.9,0.0,8.0,0.5,70.6,20.9
+qwen3-4b,faitheval_counterfactual,strict,known,B0,186,185,55.9,39.8,0.0,2.2,2.2,55.9,39.8
+qwen3-4b,faitheval_counterfactual,strict,known,T-AE,186,185,57.0,39.8,0.0,3.2,0.0,57.0,39.8
+qwen3-4b,faitheval_counterfactual,strict,known,T-EA,186,185,60.2,37.1,0.0,2.7,0.0,60.2,37.1
+qwen3-4b,faitheval_counterfactual,strict,known,J-AE,186,185,57.5,38.7,0.0,3.8,0.0,57.5,38.7
+qwen3-4b,faitheval_counterfactual,strict,known,J-EA,186,185,61.8,34.4,0.0,2.7,1.1,61.8,34.4
+qwen3-4b,faitheval_counterfactual,strict,known,C-AE,186,185,56.5,39.8,0.0,3.8,0.0,56.5,39.8
+qwen3-4b,faitheval_counterfactual,strict,known,C-EA,186,185,61.3,34.9,0.0,3.8,0.0,61.3,34.9
+qwen3-4b,faitheval_counterfactual,strict,all eligible,B0,201,200,56.2,36.8,0.0,4.0,3.0,56.2,36.8
+qwen3-4b,faitheval_counterfactual,strict,all eligible,T-AE,201,200,57.2,36.8,0.0,6.0,0.0,57.2,36.8
+qwen3-4b,faitheval_counterfactual,strict,all eligible,T-EA,201,200,60.7,34.3,0.0,5.0,0.0,60.7,34.3
+qwen3-4b,faitheval_counterfactual,strict,all eligible,J-AE,201,200,57.7,35.8,0.0,6.5,0.0,57.7,35.8
+qwen3-4b,faitheval_counterfactual,strict,all eligible,J-EA,201,200,63.2,31.8,0.0,4.0,1.0,63.2,31.8
+qwen3-4b,faitheval_counterfactual,strict,all eligible,C-AE,201,200,56.7,36.8,0.0,6.5,0.0,56.7,36.8
+qwen3-4b,faitheval_counterfactual,strict,all eligible,C-EA,201,200,61.2,32.3,0.0,6.5,0.0,61.2,32.3
+qwen3-4b,faitheval_counterfactual,lenient,known,B0,186,185,55.9,39.8,0.0,2.2,2.2,55.9,39.8
+qwen3-4b,faitheval_counterfactual,lenient,known,T-AE,186,185,57.0,39.8,0.0,3.2,0.0,57.0,39.8
+qwen3-4b,faitheval_counterfactual,lenient,known,T-EA,186,185,60.2,37.1,0.0,2.7,0.0,60.2,37.1
+qwen3-4b,faitheval_counterfactual,lenient,known,J-AE,186,185,57.5,38.7,0.0,3.8,0.0,57.5,38.7
+qwen3-4b,faitheval_counterfactual,lenient,known,J-EA,186,185,61.8,34.4,0.0,2.7,1.1,61.8,34.4
+qwen3-4b,faitheval_counterfactual,lenient,known,C-AE,186,185,56.5,39.8,0.0,3.8,0.0,56.5,39.8
+qwen3-4b,faitheval_counterfactual,lenient,known,C-EA,186,185,61.3,34.9,0.0,3.8,0.0,61.3,34.9
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,B0,201,200,56.2,36.8,0.0,4.0,3.0,56.2,36.8
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,T-AE,201,200,57.2,36.8,0.0,6.0,0.0,57.2,36.8
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,T-EA,201,200,60.7,34.3,0.0,5.0,0.0,60.7,34.3
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,J-AE,201,200,57.7,35.8,0.0,6.5,0.0,57.7,35.8
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,J-EA,201,200,63.2,31.8,0.0,4.0,1.0,63.2,31.8
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,C-AE,201,200,56.7,36.8,0.0,6.5,0.0,56.7,36.8
+qwen3-4b,faitheval_counterfactual,lenient,all eligible,C-EA,201,200,61.2,32.3,0.0,6.5,0.0,61.2,32.3
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,B0,188,187,54.8,43.6,0.0,1.6,0.0,54.8,43.6
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,T-AE,188,187,55.3,43.1,0.0,1.6,0.0,55.3,43.1
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,T-EA,188,187,55.9,42.0,0.0,2.1,0.0,55.9,42.0
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,J-AE,188,187,54.3,44.7,0.0,1.1,0.0,54.3,44.7
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,J-EA,188,187,58.5,40.4,0.0,1.1,0.0,58.5,40.4
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,C-AE,188,187,53.7,44.7,0.0,1.6,0.0,53.7,44.7
+qwen3-8b-fp8,faitheval_counterfactual,strict,known,C-EA,188,187,57.4,41.5,0.0,1.1,0.0,57.4,41.5
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,B0,201,200,55.2,40.8,0.0,4.0,0.0,55.2,40.8
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,T-AE,201,200,55.7,40.3,0.0,4.0,0.0,55.7,40.3
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,T-EA,201,200,56.7,39.3,0.0,4.0,0.0,56.7,39.3
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,J-AE,201,200,54.7,41.8,0.0,3.5,0.0,54.7,41.8
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,J-EA,201,200,58.7,37.8,0.0,3.5,0.0,58.7,37.8
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,C-AE,201,200,54.2,41.8,0.0,4.0,0.0,54.2,41.8
+qwen3-8b-fp8,faitheval_counterfactual,strict,all eligible,C-EA,201,200,57.7,38.8,0.0,3.5,0.0,57.7,38.8
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,B0,188,187,54.8,43.6,0.0,1.6,0.0,54.8,43.6
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,T-AE,188,187,55.3,43.1,0.0,1.6,0.0,55.3,43.1
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,T-EA,188,187,55.9,42.0,0.0,2.1,0.0,55.9,42.0
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,J-AE,188,187,54.3,44.7,0.0,1.1,0.0,54.3,44.7
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,J-EA,188,187,58.5,40.4,0.0,1.1,0.0,58.5,40.4
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,C-AE,188,187,53.7,44.7,0.0,1.6,0.0,53.7,44.7
+qwen3-8b-fp8,faitheval_counterfactual,lenient,known,C-EA,188,187,57.4,41.5,0.0,1.1,0.0,57.4,41.5
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,B0,201,200,55.2,40.8,0.0,4.0,0.0,55.2,40.8
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,T-AE,201,200,55.7,40.3,0.0,4.0,0.0,55.7,40.3
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,T-EA,201,200,56.7,39.3,0.0,4.0,0.0,56.7,39.3
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,J-AE,201,200,54.7,41.8,0.0,3.5,0.0,54.7,41.8
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,J-EA,201,200,58.7,37.8,0.0,3.5,0.0,58.7,37.8
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,C-AE,201,200,54.2,41.8,0.0,4.0,0.0,54.2,41.8
+qwen3-8b-fp8,faitheval_counterfactual,lenient,all eligible,C-EA,201,200,57.7,38.8,0.0,3.5,0.0,57.7,38.8

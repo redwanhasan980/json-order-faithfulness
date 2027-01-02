@@ -1,0 +1,25 @@
+model,dataset,scheduled_generations,measured_generations_per_hour,rate_source,gpu_hours
+qwen3-0.6b,nq_swap,47576,174742,"pilot, all blocks",0.27
+qwen3-0.6b,confiqa_qa,38398,311688,"development check, all blocks",0.12
+qwen3-0.6b,confiqa_mr,38405,266362,"development check, all blocks",0.14
+qwen3-0.6b,confiqa_mc,38404,263557,"development check, all blocks",0.15
+qwen3-0.6b,faitheval_counterfactual,6392,208455,"development check, all blocks",0.03
+qwen3-0.6b,all,169175,236272,per dataset,0.72
+qwen3-1.7b,nq_swap,47576,111804,"pilot, all blocks",0.43
+qwen3-1.7b,confiqa_qa,38398,270783,"development check, all blocks",0.14
+qwen3-1.7b,confiqa_mr,38405,154467,"development check, all blocks",0.25
+qwen3-1.7b,confiqa_mc,38404,154724,"development check, all blocks",0.25
+qwen3-1.7b,faitheval_counterfactual,6392,110473,"development check, all blocks",0.06
+qwen3-1.7b,all,169175,150775,per dataset,1.12
+qwen3-4b,nq_swap,47576,56413,"pilot, all blocks",0.84
+qwen3-4b,confiqa_qa,38398,139761,"development check, all blocks",0.27
+qwen3-4b,confiqa_mr,38405,76931,"development check, all blocks",0.5
+qwen3-4b,confiqa_mc,38404,77053,"development check, all blocks",0.5
+qwen3-4b,faitheval_counterfactual,6392,55358,"development check, all blocks",0.12
+qwen3-4b,all,169175,75823,per dataset,2.23
+qwen3-8b-fp8,nq_swap,47576,32273,"pilot, all blocks",1.47
+qwen3-8b-fp8,confiqa_qa,38398,89298,"development check, all blocks",0.43
+qwen3-8b-fp8,confiqa_mr,38405,45198,"development check, all blocks",0.85
+qwen3-8b-fp8,confiqa_mc,38404,44763,"development check, all blocks",0.86
+qwen3-8b-fp8,faitheval_counterfactual,6392,35014,"development check, all blocks",0.18
+qwen3-8b-fp8,all,169175,44586,per dataset,3.79

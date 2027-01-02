@@ -10,7 +10,7 @@ from the document — and does an evidence-first schema (`{"evidence", "answer"}
 (arXiv:2610.12056) — field order changes accuracy on reasoning tasks. We extend it to knowledge conflicts,
 faithfulness metrics and constrained decoding.
 
-**Status (31 December 2026).** The supervisor approved the proposal and confirmed Structure Tax as the base paper. Phase 1 checked the inference pipeline on Qwen3-1.7B and Qwen3-4B against published field-order results, using released code from a later study because Structure Tax has none. Phase 2 has prepared the datasets, frozen the development/test splits and run the NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. The test runs wait on the decisions listed in `results/pilot/README.md`.
+**Status (2 January 2027).** The supervisor approved the proposal and confirmed Structure Tax as the base paper. Phase 1 checked the inference pipeline on Qwen3-1.7B and Qwen3-4B against published field-order results, using released code from a later study because Structure Tax has none. Phase 2 prepared the datasets, froze the development/test splits and ran the NQ-Swap development pilot on Qwen3-0.6B, 1.7B, 4B and 8B-FP8. Phase 3 began with a development check of ConFiQA and FaithEval. The frozen test configuration and the preregistered analysis are drafted (`configs/frozen.json`, `docs/PREREGISTRATION.md`) and wait on the decisions listed in `results/dev-check/README.md`.
 
 | File | Contents |
 |---|---|
@@ -19,6 +19,8 @@ faithfulness metrics and constrained decoding.
 | `docs/IMPLEMENTATION_PLAN.md` | Phase 1 pipeline-check checklist and target results |
 | `PROGRESS.md` | Decisions, dataset revisions, commands and run results for both phases |
 | `results/pilot/` | NQ-Swap development pilot: decision-point summary, tables and the matcher hand check |
+| `results/dev-check/` | ConFiQA and FaithEval development check: parser refinements, second hand check, precision and budget |
+| `docs/PREREGISTRATION.md` | Draft of the preregistered test analysis that the freeze makes binding |
 | `src/jof/`, `tests/` | Experiment code (loaders, prompts, parser, scorer, runner, statistics) and unit tests |
 | `scripts/` | Dataset preparation, vLLM launcher, throughput benchmark, pilot analysis, budget, Phase 1 runner and audit |
 | `configs/` | Run configurations for the pilot and the development checks |
