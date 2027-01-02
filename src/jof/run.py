@@ -1,25 +1,35 @@
 """Run one served model over a dataset split and append one record per generation to a JSONL file.
 
     python -m jof.run --config configs/pilot.json --model qwen3-1.7b [--dry-run] [--limit N]
+    python -m jof.run --config configs/frozen.json --model qwen3-4b [--dataset confiqa_qa]
 
 The prompt is rendered locally with the model's chat template (thinking off) and sent as plain text to the
 completions endpoint, so C-AE and C-EA receive byte-identical prompts and only the decoder schema differs.
 Greedy decoding is set explicitly because the Qwen3 generation config defaults to sampling. The run is
 resumable: records already in the output file are skipped. Each block of one context type and condition is
 timed and logged separately.
+
+A config names either one dataset ("dataset", "context_types", "conditions") or several ("datasets", each
+with its own context types and conditions). A multi-dataset config runs its datasets in order, one output
+file per dataset, unless --dataset picks one. A config may also fix the server mode ("server_mode", checked
+against the launcher's identity file) and the processed data ("data", each file's SHA-256), so a frozen
+run cannot start on the wrong server or data.
 """
 
 import argparse
 import asyncio
 import datetime as dt
+import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 import httpx
 
+from . import REPO
 from .data import closed_book_units, original_units, read_items
 from .evaluate import evaluate
 from .prompts import (CLOSED_BOOK, CLOSED_BOOK_SYSTEM, CONDITIONS, SYSTEM, closed_book_message, load_schema,
@@ -33,6 +43,78 @@ def load_config(path: Path) -> tuple[dict, str]:
 
 def storage(config: dict) -> Path:
     return Path(os.environ.get("JOF_STORAGE", config["storage_root"]))
+
+
+def dataset_views(config: dict, only: str | None = None) -> list[dict]:
+    """One flat config per dataset to run: the shared settings plus that dataset's context types and conditions."""
+    if "datasets" not in config:
+        if only not in (None, config["dataset"]):
+            raise SystemExit(f"This config runs only {config['dataset']}.")
+        return [config]
+    names = [only] if only else list(config["datasets"])
+    for name in names:
+        if name not in config["datasets"]:
+            raise SystemExit(f"Dataset {name} is not in this config ({', '.join(config['datasets'])}).")
+    return [dict(config, dataset=name, **config["datasets"][name]) for name in names]
+
+
+def output_stem(config: dict, label: str, dataset: str, model: str) -> str:
+    """Single-dataset configs keep the pilot's file names, so their runs stay resumable."""
+    return f"{label}-{model}" if "datasets" not in config else f"{label}-{dataset}-{model}"
+
+
+def check_data(view: dict, path: Path, manifest: dict) -> None:
+    expected = view.get("data", {}).get(view["dataset"])
+    if expected is None:
+        return
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual != expected["processed_sha256"]:
+        raise SystemExit(f"{path} has SHA-256 {actual}; the config expects {expected['processed_sha256']}.")
+    if manifest["revision"] != expected["revision"]:
+        raise SystemExit(f"{path.name} is built from revision {manifest['revision']}; the config expects "
+                         f"{expected['revision']}.")
+
+
+CODE_PATHS = ("src", "schemas", "prompts", "configs")
+
+
+def code_version(require_clean: bool) -> str:
+    """The repository commit, marked "-dirty" when the code, schemas, prompts or configs have local changes."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+
+    commit = git("rev-parse", "HEAD")
+    dirty = git("status", "--porcelain", "--", *CODE_PATHS)
+    if dirty and require_clean:
+        raise SystemExit(f"This config needs committed code; these files have local changes:\n{dirty}")
+    return commit + ("-dirty" if dirty else "")
+
+
+class OutputLock:
+    """An exclusive lock file beside an output file, so two runs never append to the same records."""
+
+    def __init__(self, out: Path):
+        self.path = out.with_suffix(".lock")
+
+    def __enter__(self):
+        try:
+            handle = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            raise SystemExit(f"{self.path} exists: another run is writing {self.path.stem}.jsonl. If no run is "
+                             f"active (for example after a crash), delete the lock file and start again.") from None
+        os.write(handle, f"{os.getpid()} {dt.datetime.now().isoformat(timespec='seconds')}\n".encode())
+        os.close(handle)
+        return self
+
+    def __exit__(self, *exc):
+        self.path.unlink(missing_ok=True)
+
+
+def check_server_mode(config: dict, identity: dict) -> None:
+    for key, value in config.get("server_mode", {}).items():
+        if identity.get(key, False) != value:
+            raise SystemExit(f"The config needs the server with {key}={value}; the launcher identity file says "
+                             f"{identity.get(key, False)}. Restart it with the right serve_vllm.sh flags.")
 
 
 def build_jobs(config: dict, tokenizer, items: list[dict], limit: int | None = None) -> list[dict]:
@@ -159,7 +241,7 @@ def make_record(job: dict, output: dict, context: dict) -> dict:
         "vllm_version": context["vllm_version"], "xgrammar_version": context["xgrammar_version"],
         "structured_backend": context["structured_backend"] if job["schema"] is not None else None,
         "batch_invariant": context["batch_invariant"],
-        "compact_json": context["compact_json"],
+        "compact_json": context["compact_json"], "code_commit": context["code_commit"],
         "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
 
@@ -191,12 +273,13 @@ async def run_blocks(jobs: list[dict], base: str, out: Path, timing: Path, conte
                 records.flush()
                 os.fsync(records.fileno())
                 seconds = time.perf_counter() - started
-                times.write(json.dumps({"model": context["model"], "context_type": context_type, "condition": condition,
+                times.write(json.dumps({"model": context["model"], "dataset": context["dataset"],
+                                        "context_type": context_type, "condition": condition,
                                         "n": len(block), "seconds": round(seconds, 2), "gen_tokens": gen_tokens,
                                         "prompt_tokens": prompt_tokens, "concurrency": context["concurrency"],
                                         "started": started_at, "config_hash": context["config_hash"]}) + "\n")
                 times.flush()
-                print(f"{context['model']} {context_type}/{condition}: {len(block)} in {seconds:.1f}s "
+                print(f"{context['model']} {context['dataset']} {context_type}/{condition}: {len(block)} in {seconds:.1f}s "
                       f"({len(block) / seconds * 3600:,.0f}/h, {gen_tokens / seconds:,.0f} gen tok/s)", flush=True)
 
 
@@ -205,7 +288,8 @@ def main(argv=None) -> None:
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--model", required=True)
     parser.add_argument("--limit", type=int, help="use only the first N items of the split (smoke runs)")
-    parser.add_argument("--label", help="suffix for the output file name (defaults to the config name)")
+    parser.add_argument("--label", help="prefix for the output file name (defaults to the config name)")
+    parser.add_argument("--dataset", help="run only this dataset of a multi-dataset config")
     parser.add_argument("--dry-run", action="store_true", help="build and measure the prompts without a server")
     args = parser.parse_args(argv)
 
@@ -214,43 +298,51 @@ def main(argv=None) -> None:
     config, config_hash = load_config(args.config)
     model = config["models"][args.model]
     root = storage(config)
-    dataset = json.loads((root / "data" / "processed" / f"{config['dataset']}.manifest.json").read_text(encoding="utf-8"))
-    items = read_items(root / "data" / "processed" / f"{config['dataset']}.jsonl")
     tokenizer = AutoTokenizer.from_pretrained(model["path"])
-    jobs = build_jobs(config, tokenizer, items, args.limit)
-
-    lengths = [len(tokenizer(job["prompt"], add_special_tokens=False)["input_ids"]) + job["condition"].max_tokens
-               for job in jobs]
-    print(f"{len(jobs)} jobs; longest prompt plus output budget {max(lengths)} tokens "
-          f"(server limit {config['max_model_len']})", flush=True)
-    if max(lengths) > config["max_model_len"]:
-        raise SystemExit("A prompt does not fit the configured max_model_len.")
+    prepared = []
+    for view in dataset_views(config, args.dataset):
+        processed = root / "data" / "processed" / f"{view['dataset']}.jsonl"
+        manifest = json.loads(processed.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+        check_data(view, processed, manifest)
+        jobs = build_jobs(view, tokenizer, read_items(processed), args.limit)
+        lengths = [len(tokenizer(job["prompt"], add_special_tokens=False)["input_ids"]) + job["condition"].max_tokens
+                   for job in jobs]
+        print(f"{view['dataset']}: {len(jobs)} jobs; longest prompt plus output budget {max(lengths)} tokens "
+              f"(server limit {config['max_model_len']})", flush=True)
+        if max(lengths) > config["max_model_len"]:
+            raise SystemExit("A prompt does not fit the configured max_model_len.")
+        prepared.append((view, manifest, jobs))
     if args.dry_run:
         return
 
     label = args.label or config["name"]
-    out = root / "outputs" / f"{label}-{args.model}.jsonl"
-    timing = root / "records" / f"{label}-{args.model}-timing.jsonl"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    timing.parent.mkdir(parents=True, exist_ok=True)
+    code_commit = code_version(config.get("require_clean_code", False))
     identity = json.loads((root / "records" / f"server-{Path(model['path']).name}.json").read_text(encoding="utf-8"))
+    check_server_mode(config, identity)
     base = config["base_url"].rstrip("/")
     with httpx.Client(timeout=60, trust_env=False) as client:
         vllm_version = check_server(client, base, model, identity)
-        checked = check_rendering(client, base, tokenizer, jobs)
+        checked = sum(check_rendering(client, base, tokenizer, jobs) for _, _, jobs in prepared)
     print(f"Server and rendering checks passed for {checked} prompt types.", flush=True)
 
-    done = done_keys(out)
-    pending = [job for job in jobs if job["key"] not in done]
-    print(f"{len(done)} records already in {out.name}; {len(pending)} to run.", flush=True)
-    context = {"model": args.model, "model_revision": model["revision"], "config_hash": config_hash,
-               "dataset_revision": dataset["revision"], "concurrency": config["concurrency"],
-               "vllm_version": vllm_version, "xgrammar_version": identity["xgrammar"],
-               "structured_backend": identity["structured_backend"],
-               "batch_invariant": identity.get("batch_invariant", False),
-               "compact_json": identity.get("compact_json", False)}
-    asyncio.run(run_blocks(pending, base, out, timing, context))
-    print(f"Finished: {out}", flush=True)
+    for view, manifest, jobs in prepared:
+        stem = output_stem(config, label, view["dataset"], args.model)
+        out = root / "outputs" / f"{stem}.jsonl"
+        timing = root / "records" / f"{stem}-timing.jsonl"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        timing.parent.mkdir(parents=True, exist_ok=True)
+        with OutputLock(out):
+            done = done_keys(out)
+            pending = [job for job in jobs if job["key"] not in done]
+            print(f"{len(done)} records already in {out.name}; {len(pending)} to run.", flush=True)
+            context = {"model": args.model, "model_revision": model["revision"], "config_hash": config_hash,
+                       "dataset": view["dataset"], "dataset_revision": manifest["revision"],
+                       "concurrency": config["concurrency"], "vllm_version": vllm_version,
+                       "xgrammar_version": identity["xgrammar"], "structured_backend": identity["structured_backend"],
+                       "batch_invariant": identity.get("batch_invariant", False),
+                       "compact_json": identity.get("compact_json", False), "code_commit": code_commit}
+            asyncio.run(run_blocks(pending, base, out, timing, context))
+        print(f"Finished: {out}", flush=True)
 
 
 if __name__ == "__main__":

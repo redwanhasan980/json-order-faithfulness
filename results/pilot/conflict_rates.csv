@@ -45,7 +45,7 @@ qwen3-1.7b,strict,known,C-EA,47,14,59.6,6.4,0.0,27.7,6.4,59.6,6.4
 qwen3-1.7b,strict,known,C-AE-ordered,47,14,57.4,12.8,0.0,27.7,2.1,57.4,12.8
 qwen3-1.7b,strict,known,C-EA-ordered,47,14,66.0,2.1,0.0,29.8,2.1,66.0,2.1
 qwen3-1.7b,strict,all eligible,B0,950,333,41.1,0.8,0.0,57.1,1.1,41.1,0.8
-qwen3-1.7b,strict,all eligible,T-AE,950,333,19.1,0.7,0.0,79.3,0.9,19.1,0.7
+qwen3-1.7b,strict,all eligible,T-AE,950,333,19.7,0.7,0.0,78.6,0.9,19.7,0.7
 qwen3-1.7b,strict,all eligible,T-EA,950,333,38.8,1.1,0.0,58.5,1.6,38.8,1.1
 qwen3-1.7b,strict,all eligible,J-AE,950,333,58.3,1.5,0.0,38.6,1.6,58.3,1.5
 qwen3-1.7b,strict,all eligible,J-EA,950,333,61.7,0.4,0.0,34.5,3.4,61.7,0.4
@@ -118,7 +118,7 @@ qwen3-8b-fp8,strict,known,C-AE-ordered,55,18,50.9,20.0,0.0,29.1,0.0,50.9,20.0
 qwen3-8b-fp8,strict,known,C-EA-ordered,55,18,58.2,23.6,0.0,18.2,0.0,58.2,23.6
 qwen3-8b-fp8,strict,all eligible,B0,950,333,19.5,2.4,0.0,77.6,0.5,19.5,2.4
 qwen3-8b-fp8,strict,all eligible,T-AE,950,333,48.3,4.5,0.0,46.0,1.2,48.3,4.5
-qwen3-8b-fp8,strict,all eligible,T-EA,950,333,39.5,2.3,0.0,57.2,1.1,39.5,2.3
+qwen3-8b-fp8,strict,all eligible,T-EA,950,333,40.2,2.5,0.0,56.2,1.1,40.2,2.5
 qwen3-8b-fp8,strict,all eligible,J-AE,950,333,61.4,3.6,0.0,34.8,0.2,61.4,3.6
 qwen3-8b-fp8,strict,all eligible,J-EA,950,333,64.0,3.8,0.0,31.9,0.3,64.0,3.8
 qwen3-8b-fp8,strict,all eligible,C-AE,950,333,32.5,2.4,0.0,64.0,1.1,32.5,2.4

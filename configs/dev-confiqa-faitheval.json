@@ -1,0 +1,59 @@
+{
+  "name": "dev-check",
+  "description": "Development check of ConFiQA (QA, MR, MC) and FaithEval counterfactual before the freeze: the seven main conditions on conflict passages plus the closed-book probe, the scope the test budget assumes. Development split only. Same settings as the NQ-Swap pilot.",
+  "storage_root": "K:/My Work/Json-Field-Order/phase2",
+  "split": "dev",
+  "datasets": {
+    "confiqa_qa": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "confiqa_mr": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "confiqa_mc": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    },
+    "faitheval_counterfactual": {
+      "context_types": ["closed_book", "conflict"],
+      "conditions": ["B0", "T-AE", "T-EA", "J-AE", "J-EA", "C-AE", "C-EA"]
+    }
+  },
+  "temperature": 0.0,
+  "max_model_len": 8192,
+  "concurrency": 64,
+  "base_url": "http://127.0.0.1:8129",
+  "structured_backend": "xgrammar",
+  "models": {
+    "qwen3-0.6b": {
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Qwen3-0.6B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-1.7b": {
+      "hf_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-1.7B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-4b": {
+      "hf_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "path": "K:/My Work/Json-Field-Order/phase1/models/Qwen3-4B",
+      "dtype": "bfloat16",
+      "gpu_memory_utilization": 0.75
+    },
+    "qwen3-8b-fp8": {
+      "hf_id": "Qwen/Qwen3-8B-FP8",
+      "revision": "220b46e3b2180893580a4454f21f22d3ebb187d3",
+      "path": "K:/My Work/Json-Field-Order/phase2/models/Qwen3-8B-FP8",
+      "dtype": "bfloat16 activations, FP8 weights",
+      "gpu_memory_utilization": 0.8
+    }
+  }
+}

@@ -50,6 +50,18 @@ def test_cluster_bootstrap_and_equivalence():
     assert equivalence(same["boot_pp"])["p_tost"] == 0.0
 
 
+def test_stratified_bootstrap_keeps_each_datasets_share():
+    # Dataset "a" always gains one point, dataset "b" never does; groups repeat across datasets on purpose.
+    groups = np.tile(np.arange(100), 2)
+    strata = np.repeat(["a", "b"], 100)
+    first, second = np.r_[np.ones(100), np.zeros(100)], np.zeros(200)
+    pooled = cluster_bootstrap(groups, first, second, n_boot=500, strata=strata)
+    assert pooled["n_groups"] == 200 and pooled["estimate_pp"] == 50
+    assert pooled["ci_low_pp"] == pooled["ci_high_pp"] == 50
+    unstratified = cluster_bootstrap([f"{s}{g}" for s, g in zip(strata, groups)], first, second, n_boot=500)
+    assert unstratified["ci_low_pp"] < 50 < unstratified["ci_high_pp"]
+
+
 def test_holm():
     adjusted = holm({"a": 0.01, "b": 0.04, "c": 0.03})
     assert adjusted == {"a": 0.03, "c": 0.06, "b": 0.06}

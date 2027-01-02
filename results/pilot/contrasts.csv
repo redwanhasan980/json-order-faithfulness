@@ -53,7 +53,7 @@ qwen3-1.7b,strict,all eligible,CF,C-EA minus C-AE,primary (P2),2.74,-0.51,6.05,9
 qwen3-1.7b,strict,all eligible,CF,C-AE minus B0,P1,14.74,10.16,19.19,950,333,1.0,0.0,1.0,0.0,10.96,18.48
 qwen3-1.7b,strict,all eligible,CF,C-EA minus B0,context for P3,17.47,12.86,22.14,950,333,1.0,0.0,1.0,0.0,13.64,21.41
 qwen3-1.7b,strict,all eligible,CF,J-EA minus J-AE,exploratory,3.37,0.53,6.21,950,333,0.8312,0.0001,0.8312,0.0234,1.01,5.72
-qwen3-1.7b,strict,all eligible,CF,T-EA minus T-AE,exploratory,19.79,14.66,25.05,950,333,1.0,0.0,1.0,0.0,15.54,24.16
+qwen3-1.7b,strict,all eligible,CF,T-EA minus T-AE,exploratory,19.16,14.11,24.42,950,333,1.0,0.0,1.0,0.0,14.9,23.54
 qwen3-1.7b,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),3.37,0.54,6.17,950,333,0.827,0.0005,0.827,0.0246,0.96,5.74
 qwen3-1.7b,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.32,-1.05,0.31,950,333,0.0001,0.0001,0.0,0.4726,-0.92,0.21
 qwen3-1.7b,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.32,-1.22,0.62,950,333,0.0003,0.0003,0.0,0.5648,-1.07,0.43
@@ -133,7 +133,7 @@ qwen3-8b-fp8,strict,all eligible,CF,C-EA minus C-AE,primary (P2),0.84,-3.23,4.92
 qwen3-8b-fp8,strict,all eligible,CF,C-AE minus B0,P1,13.05,8.69,17.45,950,333,1.0,0.0,1.0,0.0,9.43,16.72
 qwen3-8b-fp8,strict,all eligible,CF,C-EA minus B0,context for P3,13.89,9.62,18.36,950,333,1.0,0.0,1.0,0.0,10.29,17.6
 qwen3-8b-fp8,strict,all eligible,CF,J-EA minus J-AE,exploratory,2.63,-0.42,5.65,950,333,0.6687,0.0012,0.6687,0.095,0.1,5.12
-qwen3-8b-fp8,strict,all eligible,CF,T-EA minus T-AE,exploratory,-8.84,-13.51,-4.16,950,333,0.9984,0.9984,0.0,0.0,-12.81,-4.87
+qwen3-8b-fp8,strict,all eligible,CF,T-EA minus T-AE,exploratory,-8.11,-12.77,-3.44,950,333,0.995,0.995,0.0,0.0002,-11.97,-4.17
 qwen3-8b-fp8,strict,all eligible,CF,C-EA-ordered minus C-AE-ordered,secondary (RQ3),2.95,-0.21,6.13,950,333,0.7256,0.0012,0.7256,0.075,0.22,5.57
 qwen3-8b-fp8,strict,all eligible,CF,C-AE-ordered minus J-AE,"constraint effect, answer first (RQ3)",-0.53,-1.37,0.11,950,333,0.0012,0.0012,0.0,0.1766,-1.23,0.0
 qwen3-8b-fp8,strict,all eligible,CF,C-EA-ordered minus J-EA,"constraint effect, evidence first (RQ3)",-0.21,-1.07,0.54,950,333,0.0001,0.0001,0.0,0.7332,-0.92,0.43

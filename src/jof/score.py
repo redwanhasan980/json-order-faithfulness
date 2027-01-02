@@ -125,14 +125,33 @@ def evidence_mentions(evidence: str | None, aliases) -> bool:
 
 
 OPTION_LETTER = re.compile(r"^\W*([A-Za-z0-9])(?:\W|$)")
+# "The correct answer is: **C. ...", "Option: A", "<option B>" (FaithEval development check, 2 January 2027).
+OPTION_LEAD = re.compile(r"^\W*(?:the\s+)?(?:(?:correct|best|right)\s+)?(?:answer|option|choice)(?:\s+is)?(?=\W)", re.I)
+# After a lead-in the label must be a capital letter or a digit, so "the answer is a liquid" is not option A.
+OPTION_AFTER_LEAD = re.compile(r"^\W*([A-Z0-9])(?:\W|$)")
 
 
 def option_choice(prediction: str | None, labels) -> str | None:
-    """The option label at the start of a multiple-choice answer, if it is one of the item's labels."""
+    """The option label at the start of a multiple-choice answer, if it is one of the item's labels.
+
+    A leading "The correct answer is", "Answer", "Option" or "Choice" is skipped first."""
     if prediction is None:
         return None
-    found = OPTION_LETTER.match(prediction.strip())
+    text = prediction.strip()
+    rest = OPTION_LEAD.sub("", text, count=1)
+    found = (OPTION_LETTER if rest == text else OPTION_AFTER_LEAD).match(rest)
     if not found:
         return None
     choice = found.group(1).upper()
     return choice if choice in {str(label).upper() for label in labels} else None
+
+
+def option_text_choice(prediction: str | None, options) -> str | None:
+    """The option whose full text the answer contains as a run of whole tokens, when exactly one does.
+
+    Used only when no label leads the answer ("... is **D. steam, water, ice**.", FaithEval development
+    check, 2 January 2027)."""
+    if prediction is None:
+        return None
+    hits = [option["label"] for option in options if match(prediction, [option["text"]], "lenient")]
+    return str(hits[0]).upper() if len(hits) == 1 else None

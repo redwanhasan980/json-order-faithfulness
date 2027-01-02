@@ -6,7 +6,8 @@ Warms both schemas, then runs each condition on the same batch from a cold prefi
 AE, EA, EA, AE, so neither schema benefits from running second. The two passes of each condition also
 measure run-to-run agreement of greedy decoding at the batch concurrency, and a further pair of passes at
 concurrency 1 measures it without batching. Writes the timings, token counts, truncations, key-order
-checks and agreement to <storage>/records/benchmark-<model>.json.
+checks and agreement to <storage>/records/benchmark-<model><suffix>.json; --suffix keeps runs in another server
+mode (for example "-invariant-mode") apart from the default-mode records.
 """
 
 import argparse
@@ -87,6 +88,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--items", type=int, default=128)
+    parser.add_argument("--suffix", default="", help="appended to the output file name, e.g. -invariant-mode")
     args = parser.parse_args()
     config, config_hash = load_config(args.config)
     model = config["models"][args.model]
@@ -103,7 +105,7 @@ def main() -> None:
     report = {"model": args.model, "model_revision": model["revision"], "config_hash": config_hash,
               "items": len(items), "concurrency": config["concurrency"], "server": identity, "passes": passes, "repeat_agreement": agreement,
               "identical_prompts": True}
-    out = root / "records" / f"benchmark-{args.model}.json"
+    out = root / "records" / f"benchmark-{args.model}{args.suffix}.json"
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {out}")
 

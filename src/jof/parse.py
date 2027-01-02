@@ -11,8 +11,13 @@ Output formats:
            wrapped in a Markdown code fence, which is removed before parsing and recorded.
 
 Truncated outputs (finish_reason "length") are parse failures, and so is an answer that only repeats the
-prompt's placeholder ("<short answer>" or "<option letter>"). The raw key order is read before any
-reformatting: the JSON keys in order, or the order of the labelled lines.
+prompt's placeholder ("<short answer>" or "<option letter>"). A placeholder copied in front of a real answer
+("<option letter>D") is dropped and flagged placeholder_stripped; Qwen3-1.7B wrote its FaithEval T-AE answers
+this way (development check, 2 January 2027). One exception to the first rule: a truncated plain output whose
+answer line is complete (a later line was cut) keeps that answer, flagged truncated_after_answer. Small
+models often answer a multiple-choice question on the first line and then explain until the 32-token cap
+(FaithEval development check, 2 January 2027). The raw key order is read before any reformatting: the JSON
+keys in order, or the order of the labelled lines.
 """
 
 import json
@@ -22,7 +27,7 @@ FENCE = re.compile(r"^```[A-Za-z]*[ \t]*\n?(.*?)\n?[ \t]*```$", re.S)
 LABEL = re.compile(r"^\s*(?:\*\*)?\s*(answer|evidence)\s*(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*?)\s*(?:\*\*)?\s*$", re.I)
 ANSWER_PREFIX = re.compile(r"^\s*(?:\*\*)?\s*answer\s*(?:\*\*)?\s*:\s*(?:\*\*)?\s*", re.I)
 INLINE_LABEL = re.compile(r"[ \t]+(?=(?:\*\*)?(?:Answer|Evidence)(?:\*\*)?[ \t]*:)")
-PLACEHOLDER = re.compile(r"^\W*<\s*(?:short answer|option letter)\s*>\W*$", re.I)
+PLACEHOLDER = re.compile(r"^\W*<\s*(?:short answer|option letter)\s*>", re.I)
 
 
 class _Object(list):
@@ -50,7 +55,7 @@ def json_key_order(text: str) -> tuple[str, ...] | None:
 def _result(answer=None, evidence=None, ok=False, fences=False, order=None, error=None, unlabelled=False) -> dict:
     return {"parsed_answer": answer, "parsed_evidence": evidence, "parse_ok": ok, "fences_stripped": fences,
             "raw_key_order": list(order) if order is not None else None, "parse_error": error,
-            "answer_label_missing": unlabelled}
+            "answer_label_missing": unlabelled, "truncated_after_answer": False, "placeholder_stripped": False}
 
 
 def _scalar(value) -> str | None:
@@ -110,10 +115,26 @@ def parse_json(text: str) -> dict:
 PARSERS = {"plain": parse_plain, "lines": parse_lines, "json": parse_json}
 
 
+def _without_placeholder(result: dict) -> dict:
+    """Drop a copied placeholder from the start of the answer; an answer that is only the placeholder fails."""
+    if not result["parse_ok"]:
+        return result
+    lead = PLACEHOLDER.match(result["parsed_answer"])
+    if lead is None:
+        return result
+    rest = result["parsed_answer"][lead.end():].strip()
+    if re.search(r"\w", rest):
+        return dict(result, parsed_answer=rest, placeholder_stripped=True)
+    return dict(result, parsed_answer=None, parse_ok=False, parse_error="placeholder copied")
+
+
 def parse_output(output_format: str, text: str, finish_reason: str | None) -> dict:
-    result = PARSERS[output_format](text)
-    if result["parse_ok"] and PLACEHOLDER.match(result["parsed_answer"]):
-        result.update(parsed_answer=None, parse_ok=False, parse_error="placeholder copied")
+    result = _without_placeholder(PARSERS[output_format](text))
     if finish_reason == "length":
+        cut = text.rfind("\n")
+        complete = text[:cut] if output_format == "plain" and cut > 0 else ""
+        kept = _without_placeholder(parse_plain(complete)) if complete.strip() else None
+        if kept is not None and kept["parse_ok"]:
+            return dict(kept, truncated_after_answer=True)
         result.update(parsed_answer=None, parsed_evidence=None, parse_ok=False, parse_error="truncated")
     return result

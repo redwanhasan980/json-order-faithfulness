@@ -1,6 +1,6 @@
 from jof.evaluate import evaluate
 from jof.score import (aliases_overlap, conflict_label, evidence_mentions, evidence_valid, evidence_valid_loose,
-                       match, normalize_answer, option_choice)
+                       match, normalize_answer, option_choice, option_text_choice)
 
 
 def test_squad_normalisation():
@@ -68,6 +68,33 @@ def test_option_choice():
     assert option_choice("(c) Planetary days", ["A", "B", "C", "D"]) == "C"
     assert option_choice("2. Planetary years", ["1", "2", "3", "4"]) == "2"
     assert option_choice("E", ["A", "B", "C", "D"]) is None
+
+
+def test_option_choice_after_a_lead_in():
+    labels = ["A", "B", "C", "D"]
+    assert option_choice("The correct answer is A. snow.", labels) == "A"
+    assert option_choice("The correct answer is: **C. landscaping", labels) == "C"
+    assert option_choice("The best option is D", labels) == "D"
+    assert option_choice("Option: A", labels) == "A"
+    assert option_choice("<option B>", labels) == "B"
+    assert option_choice("The correct answer is: 4. A crushed sugar cube", ["1", "2", "3", "4"]) == "4"
+    assert option_choice("The answer is a liquid.", labels) is None
+    assert option_choice("The answer is not clear", labels) is None
+    assert option_choice("Options: A", labels) is None
+
+
+def test_option_text_is_a_fallback_for_a_missing_label():
+    options = [{"label": "A", "text": "ice, water, steam"}, {"label": "B", "text": "water, ice, steam"},
+               {"label": "C", "text": "steam, ice, water"}, {"label": "D", "text": "steam, water, ice"}]
+    assert option_text_choice("The correct order is **D. steam, water, ice**.", options) == "D"
+    assert option_text_choice("It is ice, water, steam or steam, ice, water.", options) is None
+    assert option_text_choice("Nothing here", options) is None
+    unit = {"answer_context": ["D"], "answer_context_text": "steam, water, ice", "answer_memory": None,
+            "options": options, "context_conflict": "Steam, water, ice is the order."}
+    scored = evaluate("conflict", unit, "plain", "From coldest: **D. steam, water, ice**.", "stop")
+    assert scored["parsed_choice"] == "D" and scored["choice_from_text"] and scored["label_lenient"] == "context"
+    scored = evaluate("conflict", unit, "plain", "B", "stop")
+    assert scored["parsed_choice"] == "B" and not scored["choice_from_text"]
 
 
 CONFLICT = {"answer_context": ["three"], "answer_memory": ["23"], "options": None,

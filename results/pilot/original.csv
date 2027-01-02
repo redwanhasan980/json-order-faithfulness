@@ -18,7 +18,7 @@ qwen3-0.6b,lenient,C-EA,418,73.4,0.0
 qwen3-0.6b,lenient,C-AE-ordered,418,71.3,1.7
 qwen3-0.6b,lenient,C-EA-ordered,418,73.7,0.2
 qwen3-1.7b,strict,B0,418,44.0,1.0
-qwen3-1.7b,strict,T-AE,418,20.3,1.0
+qwen3-1.7b,strict,T-AE,418,21.3,1.0
 qwen3-1.7b,strict,T-EA,418,37.1,1.0
 qwen3-1.7b,strict,J-AE,418,58.6,1.2
 qwen3-1.7b,strict,J-EA,418,59.3,3.3
@@ -55,7 +55,7 @@ qwen3-4b,lenient,C-AE-ordered,418,85.2,0.2
 qwen3-4b,lenient,C-EA-ordered,418,86.4,0.5
 qwen3-8b-fp8,strict,B0,418,24.6,1.0
 qwen3-8b-fp8,strict,T-AE,418,49.5,1.4
-qwen3-8b-fp8,strict,T-EA,418,38.3,0.5
+qwen3-8b-fp8,strict,T-EA,418,40.4,0.5
 qwen3-8b-fp8,strict,J-AE,418,62.2,0.5
 qwen3-8b-fp8,strict,J-EA,418,64.8,0.0
 qwen3-8b-fp8,strict,C-AE,418,30.6,1.0

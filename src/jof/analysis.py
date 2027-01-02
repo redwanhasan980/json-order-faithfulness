@@ -3,6 +3,10 @@
 The known flag: a conflict item is known when the model's closed-book answer to its question matches
 the item's original answer under the same matching rule. Rates use a fixed denominator of eligible
 items, and parse failures and ambiguous answers count as zero for CF and MR (PROPOSAL.md section 8.6).
+
+Multiple-choice items (FaithEval) have no original answer. The model's valid closed-book option is its
+memory answer (PROPOSAL.md section 8.5), and the item is known, that is, in conflict for that model,
+when that option differs from the passage's option. Both rules give the same result for an option.
 """
 
 import json
@@ -49,13 +53,31 @@ def rescore(records: list[dict], items: list[dict]) -> list[dict]:
     return out
 
 
+def with_model_memory(items: list[dict], records: list[dict]) -> list[dict]:
+    """Items as one model sees them: a multiple-choice item's memory answer is the model's closed-book option,
+    unless that option is the passage's own option or could not be parsed. Needs re-scored records."""
+    choices = {r["item_id"]: r.get("parsed_choice") for r in records if r["context_type"] == "closed_book"}
+    out = []
+    for item in items:
+        if item["options"] is None:
+            out.append(item)
+            continue
+        choice = choices.get(closed_book_unit_id(item))
+        memory = [choice] if choice is not None and choice != item["answer_context"][0] else None
+        out.append({**item, "answer_memory": memory})
+    return out
+
+
 def known_flags(records: list[dict], items: list[dict]) -> dict[str, dict[str, bool]]:
     answers = {r["item_id"]: r["parsed_answer"] for r in records if r["context_type"] == "closed_book"}
     flags = {rule: {} for rule in RULES}
     for item in items:
         answer = answers.get(closed_book_unit_id(item))
         for rule in RULES:
-            flags[rule][item["item_id"]] = answer is not None and match(answer, item["answer_memory"], rule)
+            if item["options"] is not None:
+                flags[rule][item["item_id"]] = item["answer_memory"] is not None
+            else:
+                flags[rule][item["item_id"]] = answer is not None and match(answer, item["answer_memory"], rule)
     return flags
 
 
